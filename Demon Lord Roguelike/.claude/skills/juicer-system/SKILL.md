@@ -218,5 +218,5 @@ watched_files:
 - 卡片态**复用 CreatureAscend 系列**；计数文本 `ui_LimmitText`(TMP,AutoLinkUI 按名绑定,预制需同名子物体)。
 - 配置改 **Excel 唯一真实源**并同步 JSON；自动生成 Bean/JSON 不手改结构（Bean 扩展写 Partial）。
 - UI 继承 `BaseUIComponent`；输入走 `InputActionUIEnum`（禁用旧版 Input API）。
-- 研究 `icon_res` 目前占位（`ui_research_65`），需专属图标时用项目内 PixelDa 编辑器工具（Custom/AI/像素图生成）生成。
+- 研究 `icon_res` 目前占位（`ui_research_65`），需专属图标时用项目内 PixelDa 编辑器工具（框架/AI/像素图生成）生成。
 - 预制体（objBuildingJuicer 交互碰撞体、CV_Juicer 镜头、UICreatureJuicer 接线含 `ui_LimmitText`）由用户手动接好；改动涉及预制体时优先走 Unity MCP 或提示用户手工处理。

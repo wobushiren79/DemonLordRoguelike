@@ -1,0 +1,63 @@
+{
+    "version": 1,
+    "prefabGuid": "b2bc56b8592010440aebe0fe233e4a76",
+    "prefabAssetPath": "Assets/LoadResources/Fbx/Building/Core/Core.prefab",
+    "exportDirectory": "Assets/Out/PrefabPhotos",
+    "exportFileName": "Core.png",
+    "outputWidth": 256,
+    "outputHeight": 256,
+    "cameraAngles": {
+        "x": 20.0,
+        "y": 20.0,
+        "z": 0.0
+    },
+    "fieldOfView": 30.799999237060548,
+    "frameMargin": 0.3700000047683716,
+    "cameraOffsetMode": 0,
+    "targetOffset": {
+        "x": 0.0,
+        "y": 2.0,
+        "z": 0.0
+    },
+    "lightColor": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "lightIntensity": 1.0,
+    "lightAngles": {
+        "x": 50.0,
+        "y": -30.0,
+        "z": 0.0
+    },
+    "shadowsEnabled": true,
+    "shadowStrength": 0.5,
+    "ambientColor": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "ambientIntensity": 1.0,
+    "backgroundMode": 0,
+    "solidBackgroundColor": {
+        "r": 0.11999999731779099,
+        "g": 0.11999999731779099,
+        "b": 0.11999999731779099,
+        "a": 1.0
+    },
+    "gradientColorA": {
+        "r": 0.10000000149011612,
+        "g": 0.11999999731779099,
+        "b": 0.18000000715255738,
+        "a": 1.0
+    },
+    "gradientColorB": {
+        "r": 0.550000011920929,
+        "g": 0.6000000238418579,
+        "b": 0.699999988079071,
+        "a": 1.0
+    },
+    "gradientAngle": 0.0
+}

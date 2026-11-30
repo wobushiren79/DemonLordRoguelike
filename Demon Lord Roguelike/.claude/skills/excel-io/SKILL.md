@@ -196,7 +196,7 @@ python .claude/scripts/excel_delete_row.py \
 2. `excel_find.py` 检查目标 id 是否已存在
 3. `excel_add_row.py --set ... --backup` 新增
 4. `excel_find.py --where id=<新id>` 验证
-5. Unity Editor → `Custom/工具弹窗/Excel编辑器` 重新导出 JSON
+5. Unity Editor → `框架/工具弹窗/Excel编辑器` 重新导出 JSON
 
 ### 工作流 B：批量调整某行数值
 1. `excel_find.py --where id=<id>` 看当前值
@@ -241,7 +241,7 @@ finally:
 
 ## 注意事项
 
-1. **配置表修改后必须重新导出 JSON**：Unity 编辑器菜单 `Custom/工具弹窗/Excel编辑器`
+1. **配置表修改后必须重新导出 JSON**：Unity 编辑器菜单 `框架/工具弹窗/Excel编辑器`
 2. **read_only=True**：只读场景下使用，性能更好，但不能修改
 3. **空行/表头**：数据从第 4 行开始，第 2 行是类型、第 3 行是中文说明
 4. **文件名含中文/方括号**：PowerShell 操作时使用 `Copy-Item -LiteralPath`、`Remove-Item -LiteralPath` 避免方括号被解析为通配符

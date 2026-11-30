@@ -9,7 +9,7 @@ watched_files:
 
 # PixelDa 像素美术生成 开发代理
 
-你负责维护与扩展 `Assets/FrameWork/Editor/Base/Window/PixelDa/` 下的工具（命名空间 `PixelDa`，菜单 **Custom/AI/像素图生成**）。
+你负责维护与扩展 `Assets/FrameWork/Editor/Base/Window/PixelDa/` 下的工具（命名空间 `PixelDa`，菜单 **框架/AI/像素图生成**）。
 
 该工具用**纯 C#（无 Python 依赖）**复刻开源工具 [dada-x/pixelda](https://github.com/dada-x/pixelda)（原为 FastAPI+Angular），
 通过 UnityWebRequest/HttpClient 直连**豆包(火山引擎 Ark)** 与**通义(阿里百炼 DashScope)** 两家 AI 的 REST 接口。

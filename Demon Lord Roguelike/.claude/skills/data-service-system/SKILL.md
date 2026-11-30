@@ -359,7 +359,7 @@ var items = ExcelUtil.GetExcelDataList<ItemsInfoBean>(
 );
 
 // 导出 Excel 数据为 JSON（使用编辑器窗口）
-// 菜单: Custom/工具弹窗/Excel编辑器
+// 菜单: 框架/工具弹窗/Excel编辑器
 ```
 
 ### Excel 配置表结构

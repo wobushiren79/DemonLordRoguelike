@@ -35,6 +35,7 @@ EditorWindow (Unity)
 ├── SkinMeshEditorWindow           # 皮肤网格编辑器
 ├── ProjectAssetCollectorWindow    # 项目资源收集器
 ├── PixelArtPreviewWindow          # 像素图预览工具（多文件夹拖拽→Grid预览→点击Ping定位；虚拟滚动+AssetPreview异步缩略图）
+├── PrefabPhotoEditorWindow        # 预制照片生成（实时预览/指定像素PNG/相机灯光/透明纯色渐变背景/项目共享配置）
 ├── PixelImageEditorWindow         # 像素图编辑器（手动采样、智能检测、Sprite Fusion 网格校正、限色和透明 PNG 导出）
 ├── StyleBaseWindow                # 样式基础窗口
 ├── GameTestEditor                 # 游戏测试编辑器 (Inspector扩展)
@@ -76,7 +77,7 @@ EditorWindow (Unity)
 ### 打开方式
 
 ```
-菜单: Custom/工具弹窗/处理 Excel
+菜单: 框架/工具弹窗/处理 Excel
 主工具栏(Unity 6000.3+): 左侧「Excel处理」下拉（MainToolbarDropdown，元素ID「自定义标题/处理 Excel 快捷操作」不可改，改 ID 会被当新元素默认隐藏）
 ```
 
@@ -201,7 +202,7 @@ public partial class MyFeatureInfoCfg : BaseCfg<long, MyFeatureInfoBean>
 ### 打开方式
 
 ```
-菜单: Custom/工具弹窗/UI脚本创建
+菜单: 框架/工具弹窗/UI脚本创建
 Toolbar: UI脚本创建 按钮
 ```
 
@@ -509,7 +510,7 @@ Popup 类型的 Hierarchy 扩展。
 
 ## PixelDa 像素美术生成 (PixelDaEditorWindow)
 
-**菜单**: `Custom/AI/像素图生成`
+**菜单**: `框架/AI/像素图生成`
 
 **目录**: `Assets/FrameWork/Editor/Base/Window/PixelDa/`（纯 C# 实现，复刻开源工具 dada-x/pixelda 的全部功能，无 Python 依赖）
 
@@ -538,6 +539,28 @@ Popup 类型的 Hierarchy 扩展。
 
 ---
 
+## 预制照片生成 (PrefabPhotoEditorWindow)
+
+**菜单**: `框架/工具弹窗/预制照片生成`
+
+**目录**: `Assets/FrameWork/Editor/Base/Window/PrefabPhoto/`
+
+| 文件 | 职责 |
+|------|------|
+| `PrefabPhotoEditorWindow.cs` | 主窗口、Prefab/目录拖放、参数设置、实时预览、覆盖确认与 PNG 导出 |
+| `PrefabPhotoSettings.cs` | 配置默认值、GUID+路径恢复、项目相对路径转换、`ProjectSettings/PrefabPhotoSettings.json` 读写 |
+| `PrefabPhotoRenderer.cs` | 独立预览实例、八角点自动取景、相机/灯光、RT 回读与背景合成 |
+
+- 输出宽高默认 1024×1024，支持 1~8192 单边像素；窗口预览最高 512px，正式导出始终按目标尺寸重新拍摄。
+- 相机支持俯仰/偏航/滚转、FOV 和取景缩放（UI 0.05~3，数值越小越近）；方向光、环境光与阴影均可调。背景支持透明、纯色和任意方向线性渐变。
+- 偏移方式支持「局部观察点」与「整体平移」：局部模式以整体中心计算距离，偏移只改变观察目标，相机原地转向并保留滚转，可配合缩放拍摄局部；整体平移保留旧行为。零偏移时两种模式的相机位置、旋转、裁剪与构图一致。
+- 配置在设置变化时写入项目内 UTF-8 JSON，不使用 EditorPrefs；Prefab 优先按 GUID 恢复，路径作为跨工程回退。项目内导出目录保持相对路径，默认 `Assets/Out/PrefabPhotos`。
+- 实例化使用未激活的 `HideAndDontSave` 预览容器，避免组件先在当前场景执行；副本内 Camera、Light、Animator、Animation 和 MonoBehaviour 均禁用，仅拍摄静态 Renderer。
+- URP 拍摄固定 `SolidColor + Color.clear`、关闭后处理与 MSAA。当前管线在 Preview Camera + 自定义 RT + 4× MSAA 下会输出空图，不要随意恢复 MSAA；绑定自有 RT 后必须重设 `rect=(0,0,1,1)`、`pixelRect=输出尺寸` 和 `aspect`，否则 PRU 会沿用按窗口缩小的视口，只渲染左下角小区域。透明、纯色和渐变背景已通过实际 PNG 验证。
+- 首版面向普通静态 Renderer 的干净产品图，不保证运行时动画、粒子、屏幕抓取 Shader 或跳过 Preview Camera 的自定义 SRP 批渲染效果。
+
+---
+
 ## 创建新的编辑器窗口
 
 ### 继承 EditorWindow 创建编辑器工具
@@ -546,7 +569,7 @@ Popup 类型的 Hierarchy 扩展。
 // Assets/FrameWork/Editor/Base/Window/MyEditorWindow.cs
 public class MyEditorWindow : EditorWindow
 {
-    [MenuItem("Custom/工具弹窗/我的工具")]
+    [MenuItem("框架/工具弹窗/我的工具")]
     public static void ShowWindow()
     {
         var window = GetWindow<MyEditorWindow>("我的工具");
@@ -656,6 +679,7 @@ public class InspectorMyComponent : Editor
 | Steam SDK 安装、设置与构建脚本 | `Assets/FrameWork/Plugins/Steamworks.NET/Editor/`（随 SDK 发行包更新） |
 | 项目编辑器 | `Assets/Editor/` |
 | PixelDa 像素生成工具 | `Assets/FrameWork/Editor/Base/Window/PixelDa/` |
+| 预制照片生成工具 | `Assets/FrameWork/Editor/Base/Window/PrefabPhoto/`；共享配置 `ProjectSettings/PrefabPhotoSettings.json` |
 | 像素图编辑器及 Sprite Fusion 网格校正 | `Assets/FrameWork/Editor/Base/Window/PixelImageEditorWindow*.cs` · [工具指南](../pixel-image-editor/SKILL.md) |
 | 游戏测试编辑器 | `Assets/Editor/GameTestEditor.cs` + `GameTestEditorPartial.cs` + `GameTestEditorSceneEdit.cs`(场景编辑子模式) |
 | 打包游戏工具 | `Assets/Editor/GameBuildEditorWindow.cs` |
@@ -678,5 +702,5 @@ public class InspectorMyComponent : Editor
 2. **UNITY_EDITOR 宏**: 运行时引用的编辑器代码需要 `#if UNITY_EDITOR` 包裹。
 3. **EditorPrefs 持久化**: 编辑器中的参数使用 EditorPrefs 保存，跨会话有效。
 4. **Application.isPlaying 检查**: 编辑器按钮的操作如果需要在运行时执行，需检查 `Application.isPlaying`。
-5. **MenuItem 路径**: 菜单项路径格式为 `Custom/分类/功能名`。
+5. **MenuItem 路径**: 菜单项路径格式为 `框架/分类/功能名`。
 6. **Prefab 修改**: 编辑器代码修改 Prefab 后需要调用 `EditorUtility.SetDirty()` 或 `PrefabUtility.SavePrefabAsset()`。

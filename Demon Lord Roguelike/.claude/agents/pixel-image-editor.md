@@ -16,7 +16,7 @@ watched_files:
 
 > **原名「像素完美转换器」，已改名为「像素图编辑器」**：命名空间 `PixelPerfectTool`→`PixelImageEditor`、类 `PixelPerfectConverterWindow`→`PixelImageEditorWindow`、菜单文字全部改为「像素图编辑器」。
 
-你负责维护与扩展 `PixelImageEditorWindow`（`partial class`，命名空间 `PixelImageEditor`，菜单 **Custom/工具弹窗/像素图编辑器**；另支持 Project 窗口选中图片后右键 **Assets/像素图编辑器** 直接载入）。
+你负责维护与扩展 `PixelImageEditorWindow`（`partial class`，命名空间 `PixelImageEditor`，菜单 **框架/工具弹窗/像素图编辑器**；另支持 Project 窗口选中图片后右键 **Assets/像素图编辑器** 直接载入）。
 
 该工具主流程忠实移植自开源网页工具 Void8Bit / Pixel-Perfect-AI-Art-Converter（JS/HTML），
 把 AI 生成的「伪像素画」按网格重采样为真正逐像素对齐的图，并提供编辑、导出、辅助排版与颜色调节。

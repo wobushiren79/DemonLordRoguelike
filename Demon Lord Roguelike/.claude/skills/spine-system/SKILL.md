@@ -33,7 +33,7 @@ SpineSkinBean             - 皮肤数据配置
 SpineAnimationStateEnum   - 动画状态枚举
 ```
 
-> **UI Spine 一律用 SkeletonGraphicExtend**（`Assets/FrameWork/Scripts/Component/UI/SkeletonGraphicExtend.cs`，继承 SkeletonGraphic）：原生组件被 RectMask2D 裁剪时只看 RectTransform 的 rect，rect 完全移出 mask 即整体隐藏——非居中骨架（幻化药 Mod 等）pos 偏移大时内容在 mask 内也被误隐藏。Extend 覆写 `Cull`：rect 与 mask 相交走原版快路径；rect 出 mask 时改用实时 mesh 包围盒判定，内容在 mask 内就照常渲染（mask 外仍由 EnableRectClipping 精确裁剪）。开关字段 `cullByMeshBounds` 默认开。预制体经菜单 `Custom/Spine/替换 SkeletonGraphic 为 SkeletonGraphicExtend` 批量升级（[SkeletonGraphicExtendMenu.cs](Assets/FrameWork/Editor/Base/SkeletonGraphicExtendMenu.cs)，SerializedObject 改写 m_Script 引用、组件 fileID/字段/外部引用零改动，幂等）；运行时 `SpineHandler.AddSkeletonGraphic` 已改产 Extend。
+> **UI Spine 一律用 SkeletonGraphicExtend**（`Assets/FrameWork/Scripts/Component/UI/SkeletonGraphicExtend.cs`，继承 SkeletonGraphic）：原生组件被 RectMask2D 裁剪时只看 RectTransform 的 rect，rect 完全移出 mask 即整体隐藏——非居中骨架（幻化药 Mod 等）pos 偏移大时内容在 mask 内也被误隐藏。Extend 覆写 `Cull`：rect 与 mask 相交走原版快路径；rect 出 mask 时改用实时 mesh 包围盒判定，内容在 mask 内就照常渲染（mask 外仍由 EnableRectClipping 精确裁剪）。开关字段 `cullByMeshBounds` 默认开。预制体经菜单 `框架/Spine/替换 SkeletonGraphic 为 SkeletonGraphicExtend` 批量升级（[SkeletonGraphicExtendMenu.cs](Assets/FrameWork/Editor/Base/SkeletonGraphicExtendMenu.cs)，SerializedObject 改写 m_Script 引用、组件 fileID/字段/外部引用零改动，幂等）；运行时 `SpineHandler.AddSkeletonGraphic` 已改产 Extend。
 
 ## 动画状态枚举
 
@@ -467,7 +467,7 @@ public SkeletonGraphic CreateUICharacter(GameObject parent, string assetName)
 
 ## SpineWindow 工具窗口（皮肤提取 + 动画预览）
 
-菜单 `Custom/工具弹窗/Spine工具` 打开，窗口含两个页签：**皮肤提取**（原有，批量导出皮肤贴图）与**动画预览**。
+菜单 `框架/工具弹窗/Spine工具` 打开，窗口含两个页签：**皮肤提取**（原有，批量导出皮肤贴图）与**动画预览**。
 
 ### 动画预览页签解决什么问题
 

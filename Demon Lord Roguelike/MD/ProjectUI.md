@@ -394,7 +394,7 @@ Assets/FrameWork/Scripts/Component/UI/
 ### 6.2 创建步骤
 
 1. **使用编辑器工具创建脚本**
-   - 菜单：`Custom/工具弹窗/UI脚本创建`
+   - 菜单：`框架/工具弹窗/UI脚本创建`
    - 或点击Toolbar上的`UI脚本创建`按钮
    - 选择脚本类型：UI / View / Dialog / Popup / Toast
 
@@ -491,7 +491,7 @@ public class UIDialogExample : DialogView
 ### 7.1 BaseUICreateWindow
 
 **打开方式：**
-- 菜单：`Custom/工具弹窗/UI脚本创建`
+- 菜单：`框架/工具弹窗/UI脚本创建`
 - Toolbar：`UI脚本创建`按钮
 
 **功能：**

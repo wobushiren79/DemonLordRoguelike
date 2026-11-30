@@ -9,7 +9,7 @@ watched_files:
 
 ## 概述
 
-`Assets/FrameWork/Editor/Base/Window/PixelDa/`（命名空间 `PixelDa`，菜单 **Custom/AI/像素图生成**）是一个 `EditorWindow`，
+`Assets/FrameWork/Editor/Base/Window/PixelDa/`（命名空间 `PixelDa`，菜单 **框架/AI/像素图生成**）是一个 `EditorWindow`，
 用**纯 C#（无 Python 依赖）**复刻开源工具 [dada-x/pixelda](https://github.com/dada-x/pixelda)（原 FastAPI 后端 + Angular 前端）。
 通过 HttpClient 直连**豆包(火山引擎 Ark)** 与**通义(阿里百炼 DashScope)** 的 REST 接口，把原工具的网页前端替换为编辑器窗口。
 
