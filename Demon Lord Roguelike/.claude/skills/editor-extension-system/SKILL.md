@@ -549,15 +549,16 @@ Popup 类型的 Hierarchy 扩展。
 |------|------|
 | `PrefabPhotoEditorWindow.cs` | 主窗口、Prefab/目录拖放、参数设置、实时预览、覆盖确认与 PNG 导出 |
 | `PrefabPhotoSettings.cs` | 配置默认值、GUID+路径恢复、项目相对路径转换、`ProjectSettings/PrefabPhotoSettings.json` 读写 |
-| `PrefabPhotoRenderer.cs` | 独立预览实例、八角点自动取景、相机/灯光、RT 回读与背景合成 |
+| `PrefabPhotoRenderer.cs` | 独立预览实例、VFX 定格取样、八角点自动取景、相机/灯光、RT 回读与背景合成 |
 
 - 输出宽高默认 1024×1024，支持 1~8192 单边像素；窗口预览最高 512px，正式导出始终按目标尺寸重新拍摄。
 - 相机支持俯仰/偏航/滚转、FOV 和取景缩放（UI 0.05~3，数值越小越近）；方向光、环境光与阴影均可调。背景支持透明、纯色和任意方向线性渐变。
 - 偏移方式支持「局部观察点」与「整体平移」：局部模式以整体中心计算距离，偏移只改变观察目标，相机原地转向并保留滚转，可配合缩放拍摄局部；整体平移保留旧行为。零偏移时两种模式的相机位置、旋转、裁剪与构图一致。
 - 配置在设置变化时写入项目内 UTF-8 JSON，不使用 EditorPrefs；Prefab 优先按 GUID 恢复，路径作为跨工程回退。项目内导出目录保持相对路径，默认 `Assets/Out/PrefabPhotos`。
-- 实例化使用未激活的 `HideAndDontSave` 预览容器，避免组件先在当前场景执行；副本内 Camera、Light、Animator、Animation 和 MonoBehaviour 均禁用，仅拍摄静态 Renderer。
+- 在未激活的 `HideAndDontSave` 预览容器中实例化 Prefab，再禁用副本内的 Camera、Light、Animator、Animation 和 MonoBehaviour，使游戏逻辑在拍摄期间保持关闭。
+- 拍摄静态模型时直接取景。若副本含活动的 `VisualEffect`，工具按固定步长模拟到 1.5 秒并暂停。编辑器完成这次模拟更新后，窗口生成预览并开放导出。两者使用同一份已定格的粒子状态，导出时按目标像素尺寸重新渲染。
 - URP 拍摄固定 `SolidColor + Color.clear`、关闭后处理与 MSAA。当前管线在 Preview Camera + 自定义 RT + 4× MSAA 下会输出空图，不要随意恢复 MSAA；绑定自有 RT 后必须重设 `rect=(0,0,1,1)`、`pixelRect=输出尺寸` 和 `aspect`，否则 PRU 会沿用按窗口缩小的视口，只渲染左下角小区域。透明、纯色和渐变背景已通过实际 PNG 验证。
-- 首版面向普通静态 Renderer 的干净产品图，不保证运行时动画、粒子、屏幕抓取 Shader 或跳过 Preview Camera 的自定义 SRP 批渲染效果。
+- 定格取样针对 VFX Graph 的 `VisualEffect`。运行时动画、传统 `ParticleSystem`、屏幕抓取 Shader，以及跳过 Preview Camera 的自定义 SRP 批渲染效果，需按各自的驱动和渲染方式另行处理。
 
 ---
 

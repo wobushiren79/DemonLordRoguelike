@@ -25,7 +25,7 @@ watched_files:
 - **AnimSearchWindow** - 动画搜索
 - **ImageResWindow** - 图片资源管理
 - **PixelArtPreviewWindow** - 像素图预览工具（多文件夹选择/拖拽 → Grid 预览全部图片 → 点击 Ping 定位；虚拟滚动 + AssetPreview 异步缩略图 + 预览缓存优化大量图片）
-- **PrefabPhotoEditorWindow** - 预制照片生成（Prefab/导出目录拖放、实时预览、指定像素 PNG、相机/FOV/局部观察点偏移与缩放/灯光/阴影、透明/纯色/渐变背景；设置存 `ProjectSettings/PrefabPhotoSettings.json`，实现位于 `Assets/FrameWork/Editor/Base/Window/PrefabPhoto/`）
+- **PrefabPhotoEditorWindow** - 预制照片生成，支持 Prefab/导出目录拖放、实时预览、指定像素 PNG、相机/FOV/局部观察点偏移与缩放/灯光/阴影，以及透明/纯色/渐变背景。预览与导出共用 VFX Graph 在 1.5 秒的定格画面。设置存于 `ProjectSettings/PrefabPhotoSettings.json`，实现位于 `Assets/FrameWork/Editor/Base/Window/PrefabPhoto/`。
 
 ### Inspector 扩展
 - **InspectorBaseUIComponent** - UI 组件 Inspector

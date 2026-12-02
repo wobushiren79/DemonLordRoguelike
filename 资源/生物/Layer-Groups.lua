@@ -18,6 +18,8 @@ local picker = nil
 local statusMessage = ""
 local groupSerial = 0
 local visibilityControls = {}
+local selectionButtons = {}
+local markedLayerId = nil
 
 local buildMainDialog
 local buildLayerPicker
@@ -251,6 +253,28 @@ local function layerVisibilityText(key)
   return isLayerActuallyVisible(entry.layer) and "● 显示中" or "○ 已隐藏"
 end
 
+local function activeLayerId()
+  local layer = app.layer
+  return layer and layer.id
+end
+
+local function selectionText(selected)
+  return selected and "✓ 已选中" or "选中"
+end
+
+local function refreshSelectionControls()
+  if not mainDialog then return end
+  local nextId = activeLayerId()
+  if nextId == markedLayerId then return end
+  for _, id in ipairs(selectionButtons[markedLayerId] or {}) do
+    mainDialog:modify{ id = id, text = selectionText(false) }
+  end
+  for _, id in ipairs(selectionButtons[nextId] or {}) do
+    mainDialog:modify{ id = id, text = selectionText(true) }
+  end
+  markedLayerId = nextId
+end
+
 local function refreshVisibilityControls()
   if not mainDialog then return end
   for _, control in ipairs(visibilityControls) do
@@ -323,6 +347,7 @@ local function selectLayer(key)
   if not selected then app.activeLayer = entry.layer end
   assert(app.layer == entry.layer, "Aseprite 未能切换活动图层：" .. entry.path)
 
+  refreshSelectionControls()
   app.refresh()
   persist()
   setStatus("已选中第 " .. targetFrame .. " 帧 / " .. entry.path)
@@ -382,6 +407,43 @@ local function createGroup()
   persist()
   statusMessage = "已新建自定义组「" .. name .. "」。"
   buildMainDialog()
+end
+
+local function reorderGroup(fromIndex)
+  local group = groups[fromIndex]
+  local positions = {}
+  for index, neighbor in ipairs(groups) do
+    local placement = "当前位置"
+    if index < fromIndex then
+      placement = "在「" .. neighbor.name .. "」前"
+    elseif index > fromIndex then
+      placement = "在「" .. neighbor.name .. "」后"
+    end
+    positions[index] = "第 " .. index .. " 位（" .. placement .. "）"
+  end
+
+  local dlg = Dialog{ title = "调整组顺序", parent = mainDialog }
+  dlg:label{ text = "移动「" .. group.name .. "」" }
+  dlg:newrow()
+  dlg:combobox{ id = "position", label = "移至", options = positions, option = positions[fromIndex] }
+  dlg:newrow()
+  dlg:button{ id = "confirm", text = "移动" }
+  dlg:button{ id = "cancel", text = "取消" }
+  dlg:show()
+
+  local choice = dlg.data
+  if not choice.confirm or choice.position == positions[fromIndex] then return end
+  for toIndex, position in ipairs(positions) do
+    if position == choice.position then
+      table.remove(groups, fromIndex)
+      table.insert(groups, toIndex, group)
+      if persist() then
+        statusMessage = "已将「" .. group.name .. "」移到第 " .. toIndex .. " 位。"
+      end
+      buildMainDialog(true)
+      return
+    end
+  end
 end
 
 local function deleteGroup(groupId)
@@ -530,11 +592,7 @@ buildLayerPicker = function()
   dlg:button{ text = "确定", onclick = function() guard(confirmPicker) end }
   dlg:button{ text = "取消" }
 
-  if oldBounds then
-    dlg:show{ wait = false, bounds = oldBounds }
-  else
-    dlg:show{ wait = false }
-  end
+  dlg:show{ wait = false, bounds = oldBounds, autoscrollbars = true }
 end
 
 local function openLayerPicker(groupId)
@@ -554,7 +612,7 @@ local function openLayerPicker(groupId)
   buildLayerPicker()
 end
 
-buildMainDialog = function()
+buildMainDialog = function(keepPickerOpen)
   local oldBounds = nil
   if mainDialog then
     oldBounds = mainDialog.bounds
@@ -562,16 +620,27 @@ buildMainDialog = function()
     mainDialog = nil
     oldDialog:close()
   end
-  closePicker()
+  if not keepPickerOpen then closePicker() end
   rebuildLayerIndex()
   visibilityControls = {}
+  selectionButtons = {}
+  markedLayerId = activeLayerId()
 
   local dlg
+  local siteListener
   dlg = Dialog{
     title = "层级分组工具",
+    -- 更新选中标识或状态文字时保留当前窗口高度。
+    autofit = Align.LEFT,
     onclose = function()
-      if mainDialog == dlg then mainDialog = nil end
-      closePicker()
+      if siteListener then
+        app.events:off(siteListener)
+        siteListener = nil
+      end
+      if mainDialog == dlg then
+        mainDialog = nil
+        closePicker()
+      end
     end
   }
   mainDialog = dlg
@@ -638,6 +707,9 @@ buildMainDialog = function()
         buildMainDialog()
       end)
     end }
+    dlg:button{ text = "排序…", enabled = #groups > 1, onclick = function()
+      guard(function() reorderGroup(currentGroupIndex) end)
+    end }
     dlg:button{ text = "删除组", onclick = function() guard(function() deleteGroup(currentGroup.id) end) end }
     dlg:newrow()
 
@@ -671,7 +743,15 @@ buildMainDialog = function()
           text = layerVisibilityText(key),
           onclick = function() guard(function() toggleSingleVisibility(key) end) end
         }
-        dlg:button{ text = "选中", onclick = function() guard(function() selectLayer(key) end) end }
+        local layerId = entry.layer.id
+        local selectId = "layer_select_" .. currentGroupIndex .. "_" .. currentMemberIndex
+        selectionButtons[layerId] = selectionButtons[layerId] or {}
+        table.insert(selectionButtons[layerId], selectId)
+        dlg:button{
+          id = selectId,
+          text = selectionText(layerId == markedLayerId),
+          onclick = function() guard(function() selectLayer(key) end) end
+        }
         dlg:button{ text = "移出", onclick = function()
           guard(function()
             for index, memberKey in ipairs(currentGroup.layerKeys) do
@@ -694,12 +774,9 @@ buildMainDialog = function()
   dlg:label{ id = "status", text = statusMessage ~= "" and statusMessage or "就绪。" }
   dlg:newrow()
   dlg:button{ text = "关闭工具" }
+  siteListener = app.events:on("sitechange", refreshSelectionControls)
 
-  if oldBounds then
-    dlg:show{ wait = false, bounds = oldBounds }
-  else
-    dlg:show{ wait = false }
-  end
+  dlg:show{ wait = false, bounds = oldBounds, autoscrollbars = true }
 end
 
 local function runSelfTest()
@@ -747,6 +824,23 @@ local function runSelfTest()
   toggleGroupVisibility("test")
   assert(groupVisibilityState(groups[1]) == "all", "Self-test: group toggle show")
 
+  -- 后台模式通过按钮文本核对同层跨组的标识，以及切换前一层时的复位。
+  app.layer = equipment
+  markedLayerId = activeLayerId()
+  selectionButtons = {
+    [equipment.id] = { "equipment" },
+    [layersByKey[bodyKey].layer.id] = { "body1", "body2" }
+  }
+  local buttonText = {}
+  mainDialog = { modify = function(_, control) buttonText[control.id] = control.text end }
+  selectLayer(bodyKey)
+  assert(buttonText.body1 == "✓ 已选中" and buttonText.body2 == buttonText.body1, "Self-test: mark all rows of selected layer")
+  assert(buttonText.equipment == "选中", "Self-test: clear previous layer selection")
+  app.layer = equipment
+  refreshSelectionControls()
+  assert(buttonText.equipment == "✓ 已选中" and buttonText.body1 == "选中" and buttonText.body2 == "选中", "Self-test: timeline selection")
+  mainDialog = nil
+  selectionButtons = {}
   selectLayer(bodyKey)
   assert(app.frame.frameNumber == 3, "Self-test: target frame")
   assert(app.layer == layersByKey[bodyKey].layer, "Self-test: active layer")
