@@ -5,6 +5,7 @@ metadata:
   watched_files:
     - .claude/scripts/run-aseprite.ps1
     - .claude/scripts/aseprite_tool.lua
+    - .claude/scripts/test-aseprite-delivery.ps1
 ---
 
 # Aseprite 像素源文件编辑
@@ -196,8 +197,20 @@ powershell.exe -NoProfile -File $runner -b `
 2. 输出 `.aseprite` 能重新打开，`inspect` 的画布、颜色模式、图层和帧符合预期。
 3. `recolor` 的修改像素数合理；`add_layer` 的图层名、帧号、PNG 尺寸和偏移合理。
 4. PNG 预览中透明背景、边缘、颜色、遮挡、各帧位置正确。绘制或修复的像素通过[完美像素检查](#完美像素检查)。
-5. 临时预览、报告与测试母版已清理；源文件和最终交付文件保留在明确位置。
+5. Windows 正式文件完成[桌面账户交付验收](#桌面账户交付验收)后，清理临时预览、报告与测试母版。
 6. 修改了 `run-aseprite.ps1` 或 `aseprite_tool.lua` 时，必须在同一任务同步更新本 Skill，并手动运行 `.claude/scripts/check-watched.ps1` 核对。
+
+### 桌面账户交付验收
+
+Windows 同卷移动可能把私有临时目录的访问权限一并带入正式目录。新增交付件时，在正式目标目录创建待发布副本，让文件继承该目录的权限，再改成正式文件名；替换已有文件时保留其原有访问权限。制作账户即使能回读，桌面用户仍可能遇到“拒绝访问”。
+
+写回后、清理备份前，用正在运行资源管理器的 Windows 登录账户以普通权限运行[交付检查脚本](../../scripts/test-aseprite-delivery.ps1)。按本批交付清单传入每一个正式 Aseprite 的路径，以及应交付的每张参考和预览 PNG 路径。脚本用官方 Aseprite 回读帧与图层，并解码每张 PNG、通过资源管理器接口 `THUMBNAILONLY` 取得实际缩略图。记录账户、回读帧数、图层数和成功张数。
+
+```powershell
+& './.claude/scripts/test-aseprite-delivery.ps1' -SpritePath $formalSprites -PngPath $expectedPngs
+```
+
+仅交付 Aseprite 时可省略 `-PngPath`。发生访问拒绝时，对照同目录可读旧件的 ACL 和目标目录的继承设置，仅修复本批受影响的文件，再用桌面账户重验。
 
 ## 十一、后续扩展规则
 

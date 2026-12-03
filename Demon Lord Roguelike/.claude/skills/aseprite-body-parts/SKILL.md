@@ -19,6 +19,7 @@ metadata:
 ## 检查母版和绘制部件
 
 制作人类发型、眼睛和嘴巴时，沿用[人类身体部件的图层、锚点和色调](../aseprite-human-backfill/SKILL.md#身体部件与图层)。
+制作人类坐骑的额毛、颈鬃、马尾和被毛外观时，使用[马匹子文件](../aseprite-human-backfill/references/horse.md)中的对应层。
 制作魅魔发型、眼睛、角和翅膀时，沿用[魅魔身体部件的图层、锚点和色调](../aseprite-succubus-backfill/SKILL.md#身体部件与图层)。左右翼成对确认，各留独立图层。
 
 1. 用 [Aseprite 基础工具](../aseprite-pixel-editor/SKILL.md) 检查原画布尺寸、颜色模式、图层、帧及 Cel 的位置。已有身体文件时也检查已收录的部件、命名和帧。选择姿势和朝向符合需求的基准帧，核对头部、眼位和发际线等相关锚点。
