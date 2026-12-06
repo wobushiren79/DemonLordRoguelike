@@ -646,7 +646,8 @@ buildMainDialog = function(keepPickerOpen)
   mainDialog = dlg
 
   local filename = sprite.filename:gsub("\\", "/"):match("([^/]+)$") or sprite.filename
-  dlg:button{ label = "当前文件：" .. filename, text = "切换文件", onclick = function()
+  dlg:label{ text = "当前文件：" .. filename }:samerow()
+  dlg:button{ text = "切换文件", onclick = function()
     guard(function()
       if bindActiveSprite() then buildMainDialog() end
     end)
@@ -654,9 +655,9 @@ buildMainDialog = function(keepPickerOpen)
   dlg:button{ text = "刷新状态", onclick = function() guard(buildMainDialog) end }
   dlg:newrow()
 
+  dlg:label{ text = "目标帧（1-" .. #sprite.frames .. "）", hexpand = false }:samerow()
   dlg:number{
     id = "targetFrame",
-    label = "目标帧（1-" .. #sprite.frames .. "）",
     text = tostring(targetFrame),
     decimals = 0,
     onchange = function()
@@ -668,7 +669,8 @@ buildMainDialog = function(keepPickerOpen)
   dlg:label{ text = "分组随母版保存（修改后请 Ctrl+S）；点击显隐状态可切换。" }
   dlg:newrow()
 
-  dlg:entry{ id = "newGroupName", label = "新组名", text = "" }
+  dlg:label{ text = "新组名", hexpand = false }:samerow()
+  dlg:entry{ id = "newGroupName", text = "" }:samerow()
   dlg:button{ text = "+ 新建自定义组", onclick = function() guard(createGroup) end }
   dlg:newrow()
   dlg:separator{ text = "自定义组（保存在当前母版的扩展属性中）" }
@@ -690,82 +692,99 @@ buildMainDialog = function(keepPickerOpen)
       groupId = currentGroup.id
     }
 
-    dlg:separator{
-      text = (currentGroup.expanded and "▼ " or "▶ ") .. "自定义组｜" .. currentGroup.name .. "（" .. #members .. " 层）"
-    }
-    dlg:newrow()
+    local foldId = "group_fold_" .. currentGroupIndex
+    local memberControls = {}
+    local function memberControl(options)
+      options.id = options.id or (foldId .. "_member_" .. (#memberControls + 1))
+      options.visible = currentGroup.expanded
+      memberControls[#memberControls + 1] = options.id
+      return options
+    end
+
+    -- 用非等宽行让箭头贴左，组名占用余下的空间。
+    dlg:label{ visible = false }:samerow()
+    dlg:button{
+      id = foldId,
+      text = currentGroup.expanded and "▼" or "▶",
+      hexpand = false,
+      onclick = function()
+        guard(function()
+          currentGroup.expanded = not currentGroup.expanded
+          dlg:modify{ id = foldId, text = currentGroup.expanded and "▼" or "▶" }
+          for _, id in ipairs(memberControls) do
+            dlg:modify{ id = id, visible = currentGroup.expanded }
+          end
+          persist()
+        end)
+      end
+    }:samerow()
+    dlg:label{ text = currentGroup.name .. "（" .. #members .. " 层）" }:samerow()
     dlg:button{
       id = groupControlId,
+      hexpand = false,
       text = groupVisibilityText(currentGroup),
       onclick = function() guard(function() toggleGroupVisibility(currentGroup.id) end) end
     }
-    dlg:button{ text = "编辑图层", onclick = function() guard(function() openLayerPicker(currentGroup.id) end) end }
-    dlg:button{ text = currentGroup.expanded and "收起组" or "展开组", onclick = function()
-      guard(function()
-        currentGroup.expanded = not currentGroup.expanded
-        persist()
-        buildMainDialog()
-      end)
-    end }
-    dlg:button{ text = "排序…", enabled = #groups > 1, onclick = function()
+    dlg:button{ text = "编辑图层", hexpand = false, onclick = function() guard(function() openLayerPicker(currentGroup.id) end) end }
+    dlg:button{ text = "排序…", hexpand = false, enabled = #groups > 1, onclick = function()
       guard(function() reorderGroup(currentGroupIndex) end)
     end }
-    dlg:button{ text = "删除组", onclick = function() guard(function() deleteGroup(currentGroup.id) end) end }
+    dlg:button{ text = "删除组", hexpand = false, onclick = function() guard(function() deleteGroup(currentGroup.id) end) end }
     dlg:newrow()
 
-    if currentGroup.expanded then
-      if #members == 0 then
-        dlg:label{ text = "　└─ 空组，点击“编辑图层”添加成员" }
-        dlg:newrow()
-      end
+    if #members == 0 then
+      dlg:label(memberControl{ text = "　└─ 空组，点击“编辑图层”添加成员" })
+      dlg:newrow()
+    end
 
-      local nameCounts = {}
-      for _, entry in ipairs(members) do
-        nameCounts[entry.name] = (nameCounts[entry.name] or 0) + 1
-      end
+    local nameCounts = {}
+    for _, entry in ipairs(members) do
+      nameCounts[entry.name] = (nameCounts[entry.name] or 0) + 1
+    end
 
-      for memberIndex, entry in ipairs(members) do
-        local key = entry.key
-        local currentMemberIndex = memberIndex
-        local displayName = nameCounts[entry.name] > 1 and entry.path or entry.name
-        if entry.layer.isGroup then displayName = "[原生组] " .. displayName end
-        local branch = currentMemberIndex == #members and "　└─ " or "　├─ "
-        local layerControlId = "layer_visibility_" .. currentGroupIndex .. "_" .. currentMemberIndex
-        visibilityControls[#visibilityControls + 1] = {
-          id = layerControlId,
-          kind = "layer",
-          key = key
-        }
+    for memberIndex, entry in ipairs(members) do
+      local key = entry.key
+      local currentMemberIndex = memberIndex
+      local displayName = nameCounts[entry.name] > 1 and entry.path or entry.name
+      if entry.layer.isGroup then displayName = "[原生组] " .. displayName end
+      local branch = currentMemberIndex == #members and "　└─ " or "　├─ "
+      local layerControlId = "layer_visibility_" .. currentGroupIndex .. "_" .. currentMemberIndex
+      visibilityControls[#visibilityControls + 1] = {
+        id = layerControlId,
+        kind = "layer",
+        key = key
+      }
 
-        dlg:button{
-          id = layerControlId,
-          label = branch .. displayName,
-          text = layerVisibilityText(key),
-          onclick = function() guard(function() toggleSingleVisibility(key) end) end
-        }
-        local layerId = entry.layer.id
-        local selectId = "layer_select_" .. currentGroupIndex .. "_" .. currentMemberIndex
-        selectionButtons[layerId] = selectionButtons[layerId] or {}
-        table.insert(selectionButtons[layerId], selectId)
-        dlg:button{
-          id = selectId,
-          text = selectionText(layerId == markedLayerId),
-          onclick = function() guard(function() selectLayer(key) end) end
-        }
-        dlg:button{ text = "移出", onclick = function()
-          guard(function()
-            for index, memberKey in ipairs(currentGroup.layerKeys) do
-              if memberKey == key then
-                table.remove(currentGroup.layerKeys, index)
-                break
-              end
+      dlg:label(memberControl{ text = branch .. displayName }):samerow()
+      dlg:button(memberControl{
+        id = layerControlId,
+        hexpand = false,
+        text = layerVisibilityText(key),
+        onclick = function() guard(function() toggleSingleVisibility(key) end) end
+      })
+      local layerId = entry.layer.id
+      local selectId = "layer_select_" .. currentGroupIndex .. "_" .. currentMemberIndex
+      selectionButtons[layerId] = selectionButtons[layerId] or {}
+      table.insert(selectionButtons[layerId], selectId)
+      dlg:button(memberControl{
+        id = selectId,
+        hexpand = false,
+        text = selectionText(layerId == markedLayerId),
+        onclick = function() guard(function() selectLayer(key) end) end
+      })
+      dlg:button(memberControl{ text = "移出", hexpand = false, onclick = function()
+        guard(function()
+          for index, memberKey in ipairs(currentGroup.layerKeys) do
+            if memberKey == key then
+              table.remove(currentGroup.layerKeys, index)
+              break
             end
-            persist()
-            buildMainDialog()
-          end)
-        end }
-        dlg:newrow()
-      end
+          end
+          persist()
+          buildMainDialog()
+        end)
+      end })
+      dlg:newrow()
     end
   end
 

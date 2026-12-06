@@ -2,6 +2,13 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
+/// <summary>提供可布阵水面的渲染器，使棋盘、选格射线与实际水位对齐。</summary>
+public interface IFightRoadSurface
+{
+    /// <summary>当前战场棋盘下方的水平表面。</summary>
+    Renderer RoadSurfaceRenderer { get; }
+}
+
 /// <summary>
 /// 普通战斗场景根组件，统一承接场景实例表现与生命周期。
 /// </summary>
@@ -9,6 +16,16 @@ using UnityEngine;
 public sealed class ScenePrefabForFight : ScenePrefabBase
 {
     #region 场景初始化
+
+    /// <summary>棋盘和选格射线使用相同的世界高度，生物仍站在原有战斗地面。</summary>
+    public float RoadSurfaceHeight
+    {
+        get
+        {
+            var surface = GetComponentInChildren<IFightRoadSurface>()?.RoadSurfaceRenderer;
+            return surface == null ? WorldManager.FightSceneRoadHeightY : surface.bounds.max.y + 0.001f;
+        }
+    }
 
     private const string PetalDriftName = "PetalDrift";
 

@@ -130,6 +130,8 @@ cardItem.SetData(creatureData, CardUseStateEnum.Show);
 
 ### 2. 战斗卡片使用
 
+有水面高度的棋盘在可见水面拾取 X/Z 格。拖卡和落点预览使用生物地面高度，删除标记按水面高度显示。
+
 撤下魔物后，`GameFightLogic.SelectCreatureDestoryHandle` 会按需刷新仍在场魔物的独行者属性。重生完成时原卡保持 Fighting。
 
 ```csharp

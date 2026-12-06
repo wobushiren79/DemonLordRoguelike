@@ -284,6 +284,7 @@ public class WorldHandler : BaseHandler<WorldHandler, WorldManager>
         string roadColorA;
         string roadColorB;
         float roadAlpha;
+        float roadHeight = WorldManager.FightSceneRoadHeightY;
         //如果议会 特殊加载议会场景
         if (fightData.gameFightType == GameFightTypeEnum.DoomCouncil)
         {
@@ -318,7 +319,15 @@ public class WorldHandler : BaseHandler<WorldHandler, WorldManager>
 
             //获取场景-----------------------------------------------------------
             string dataPath = $"{PathInfo.FightScenePrefabPath}/{fightSceneData.name_res}";
-            targetScene = await manager.GetFightScene(dataPath);
+#if UNITY_EDITOR
+            var editorTestPrefab = fightData.gameFightType == GameFightTypeEnum.Test && fightSceneData.IsEditorBattleTestScene()
+                ? UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(dataPath)
+                : null;
+            if (editorTestPrefab != null)
+                targetScene = Instantiate(editorTestPrefab);
+            else
+#endif
+                targetScene = await manager.GetFightScene(dataPath);
 
             targetScene.SetActive(true);
             targetScene.transform.position = new Vector3(0, WorldManager.FightSceneHeightY, -(fightData.sceneRoadNumMax - fightData.sceneRoadNum) / 2f);
@@ -329,6 +338,7 @@ public class WorldHandler : BaseHandler<WorldHandler, WorldManager>
             if (scenePrefabForFight == null)
                 scenePrefabForFight = targetScene.AddComponent<ScenePrefabForFight>();
             await scenePrefabForFight.InitSceneData();
+            roadHeight = scenePrefabForFight.RoadSurfaceHeight;
 
             //设置天空盒颜色
             ColorUtility.TryParseHtmlString("#00000000", out var targetColorSky);
@@ -337,6 +347,7 @@ public class WorldHandler : BaseHandler<WorldHandler, WorldManager>
             roadColorA = fightSceneData.road_color_a;
             roadColorB = fightSceneData.road_color_b;
             roadAlpha = fightSceneData.GetRoadAlpha();
+            VolumeHandler.Instance.ApplyFightGaussianDepthOfField(fightSceneData);
 
             //按场景配置开启内置雾（未配置 fog 则不开启，其它场景在卸载时已关闭）
             if (fightSceneData.HasFog && fightSceneData.GetFogParams(out var fogColor, out var fogStart, out var fogEnd, out var fogMode))
@@ -380,7 +391,7 @@ public class WorldHandler : BaseHandler<WorldHandler, WorldManager>
         //设置道路数据
         sceneRoad.transform.localScale = new Vector3(fightData.sceneRoadLength, fightData.sceneRoadNum, 1);
         sceneRoad.transform.eulerAngles = new Vector3(90, 0, 0);
-        sceneRoad.transform.position = new Vector3(fightData.sceneRoadLength / 2f + 0.5f, WorldManager.FightSceneRoadHeightY, fightData.sceneRoadNum / 2f + 0.5f);
+        sceneRoad.transform.position = new Vector3(fightData.sceneRoadLength / 2f + 0.5f, roadHeight, fightData.sceneRoadNum / 2f + 0.5f);
         var roadMR = sceneRoad.GetComponent<MeshRenderer>();
         //道路参数走 MaterialPropertyBlock 写入，避免 sharedMaterial 直接改共享材质资源（编辑器下会持久化污染 .mat，曾导致道路透明度串场景）
         var roadMPB = new MaterialPropertyBlock();
@@ -472,6 +483,7 @@ public class WorldHandler : BaseHandler<WorldHandler, WorldManager>
         if (gameSceneType == GameSceneTypeEnum.Fight)
         {
             VolumeHandler.Instance.SetFogActive(false);
+            VolumeHandler.Instance.RestoreFightGaussianDepthOfField();
             //还原进入战斗前的全局环境光（仅配置过 ambient_light 的场景有缓存）
             RestoreFightSceneAmbientLight();
             //停止战斗场景配置的环境音（仅配置了 environment_sound 的场景播放过，停止本身幂等）
@@ -508,6 +520,7 @@ public class WorldHandler : BaseHandler<WorldHandler, WorldManager>
         dicCurrentScene.Clear();
         //关闭内置雾，防止森林雾残留到其它场景
         VolumeHandler.Instance.SetFogActive(false);
+        VolumeHandler.Instance.RestoreFightGaussianDepthOfField();
         //还原进入战斗前的全局环境光
         RestoreFightSceneAmbientLight();
         //移除天空盒

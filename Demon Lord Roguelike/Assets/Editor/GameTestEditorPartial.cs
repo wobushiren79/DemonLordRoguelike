@@ -207,6 +207,7 @@ public partial class GameTestEditor
     private bool showFightFixedAttributeSettings = true;
 
     private const string PREFS_KEY_PREFIX = "GameTestEditor_";
+    private const string FIGHT_SCENE_ID_KEY = PREFS_KEY_PREFIX + "fightSceneIdV3";
     private const string ENEMY_IDS_KEY = PREFS_KEY_PREFIX + "enemyIds";
     private const string ENEMY_IDS_COUNT_KEY = PREFS_KEY_PREFIX + "enemyIdsCount";
     private const string FIGHT_CARD_IDS_KEY = PREFS_KEY_PREFIX + "fightCardIds";
@@ -395,6 +396,19 @@ public partial class GameTestEditor
         SaveAllPreferences();
     }
 
+    /// <summary>读取测试场景选择，并将旧偏好中的场景编号迁移到当前配置。</summary>
+    private static int LoadFightSceneId()
+    {
+        if (EditorPrefs.HasKey(FIGHT_SCENE_ID_KEY))
+            return EditorPrefs.GetInt(FIGHT_SCENE_ID_KEY);
+
+        const string previousKey = PREFS_KEY_PREFIX + "fightSceneIdV2";
+        int oldSceneId = EditorPrefs.HasKey(previousKey)
+            ? EditorPrefs.GetInt(previousKey)
+            : (int)FightSceneCfg.MigrateLegacySceneId(EditorPrefs.GetInt($"{PREFS_KEY_PREFIX}fightSceneId", 10001));
+        return oldSceneId == 99999 ? 1 : oldSceneId;
+    }
+
     /// <summary>
     /// 从编辑器偏好设置读取测试参数及敌人征服难度配置行 ID。
     /// </summary>
@@ -415,7 +429,7 @@ public partial class GameTestEditor
 
         // 基础测试
         testDataCardNum = EditorPrefs.GetInt(PREFS_KEY_PREFIX + "testDataCardNum", 20);
-        fightSceneId = EditorPrefs.GetInt(PREFS_KEY_PREFIX + "fightSceneId", 10001);
+        fightSceneId = LoadFightSceneId();
         LoadFightCardIds();
         fightSceneRoadNum = EditorPrefs.GetInt(PREFS_KEY_PREFIX + "fightSceneRoadNum", 1);
         fightSceneRoadLength = EditorPrefs.GetInt(PREFS_KEY_PREFIX + "fightSceneRoadLength", 10);
@@ -512,7 +526,7 @@ public partial class GameTestEditor
 
         // 基础测试
         EditorPrefs.SetInt(PREFS_KEY_PREFIX + "testDataCardNum", testDataCardNum);
-        EditorPrefs.SetInt(PREFS_KEY_PREFIX + "fightSceneId", fightSceneId);
+        EditorPrefs.SetInt(FIGHT_SCENE_ID_KEY, fightSceneId);
         SaveFightCardIds();
         EditorPrefs.SetInt(PREFS_KEY_PREFIX + "fightSceneRoadNum", fightSceneRoadNum);
         EditorPrefs.SetInt(PREFS_KEY_PREFIX + "fightSceneRoadLength", fightSceneRoadLength);

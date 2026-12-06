@@ -1,6 +1,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
+using Newtonsoft.Json;
 using UnityEngine;
 /// <summary>
 /// 游戏世界配置
@@ -44,6 +46,38 @@ public partial class GameWorldInfoRandomBean
     {
         difficultyLevel = 1;
     }
+
+    #region 旧存档场景编号迁移
+    // 新建世界使用独立号段。读旧 JSON 时缺失字段由 Populate 填为 false。
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Populate)]
+    private bool hasIndependentFightSceneIds = true;
+
+    /// <summary>读入使用旧编号的传送门时迁移各难度的冻结场地，保留已选场景。</summary>
+    [UnityEngine.Scripting.Preserve]
+    [OnDeserialized]
+    private void MigrateSavedFightSceneIds(StreamingContext context)
+    {
+        if (hasIndependentFightSceneIds) return;
+        if (listDifficultyRandom != null)
+        {
+            foreach (var difficulty in listDifficultyRandom)
+            {
+                if (difficulty == null) continue;
+                difficulty.fightSceneId = FightSceneCfg.MigrateLegacySceneId(difficulty.fightSceneId);
+                difficulty.bossFightSceneId = FightSceneCfg.MigrateLegacySceneId(difficulty.bossFightSceneId);
+            }
+        }
+        if (listChallengeHundredRandom != null)
+        {
+            foreach (var challenge in listChallengeHundredRandom)
+            {
+                if (challenge != null)
+                    challenge.fightSceneId = FightSceneCfg.MigrateLegacySceneId(challenge.fightSceneId);
+            }
+        }
+        hasIndependentFightSceneIds = true;
+    }
+    #endregion
 
     /// <summary>
     /// 随机设置游戏类型

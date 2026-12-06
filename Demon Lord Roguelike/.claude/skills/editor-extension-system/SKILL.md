@@ -238,7 +238,7 @@ Toolbar: UI脚本创建 按钮
 - 战斗测试的三组 BUFF 共用 `FightBuffPicker`（`PopupWindowContent`）。弹窗按名称、ID、效果或备注搜索，可按类别筛选并在右侧预览。确认回调立即写入原 EditorPrefs 并刷新 Inspector，逐行替换时保留全局攻击附加概率。
 - `GameTestEditorPartial.GetFightBuffTextReplacements` 使用配置上限填写策反死者的召唤数量和震撼到场的击退距离 `{Value}`，对应测试中的默认固定值。死亡税 `{ValueRange}` 由 `BuffInfoBean.AddEventValueTextReplacements` 提供。震撼到场的固定前方范围 `{ForwardRange}` 由 `BuffInfoBean.ApplyFixedEffectText` 填入预览。
 - 一键启动各种测试场景
-- 参数持久化（EditorPrefs）
+- 参数持久化使用 EditorPrefs。战斗测试的场景选择保存到 `GameTestEditor_fightSceneIdV3`，V2 与初版键的转换见[战斗场景测试](../test-system/SKILL.md#战斗场景测试-fightscenetest)。
 - 场景编辑会话状态（快照/等待标记/预制路径/检测结果/回调注册标记）使用 `static` 跨 Inspector 实例共享，避免 Hierarchy 选物导致 Inspector 重建后会话显示丢失
 - 场景编辑首次快照与保存后快照均在已禁用的隐藏临时父节点下克隆。快照根设为非激活并标记 HideAndDontSave 后脱离父节点，临时父节点由 finally 销毁。克隆全程保持 activeInHierarchy=false，避免备份触发 OnEnable/OnDisable 并覆盖当前场景的全局平面反射。
 
@@ -687,6 +687,7 @@ public class InspectorMyComponent : Editor
 | Mod构建工具 | `Assets/Editor/ModBuildEditorWindow.cs` |
 | 皮肤/装备/套装随机池配置 | `Assets/Editor/SkinRandomEditorWindow.cs` |
 | 装备套装配置 | `Assets/Editor/EquipSuitEditorWindow.cs` |
+| 纸城堡剧场战斗网格 | `Assets/Editor/PaperTheatreBatchEditor.cs`，从「游戏 → 场景工具 → 重建纸城堡剧场战斗网格」按当前预制体重烘 |
 | 战斗场景配置 | `Assets/Editor/FightSceneEditorWindow.cs` |
 | 战斗模式编辑工具 | `Assets/Editor/FightModeEditorWindow.cs` + `FightModeEditorTabConquer.cs`（征服页签）+ `FightModeEditorTabChallengeHundred.cs`（挑战100勇士页签）+ `FightModeEditorTabInfinite.cs`（无尽页签，编辑 `excel_fight_type_infinite_info`） |
 | 故事演出编辑 | `Assets/Editor/StoryEditorWindow.cs` |

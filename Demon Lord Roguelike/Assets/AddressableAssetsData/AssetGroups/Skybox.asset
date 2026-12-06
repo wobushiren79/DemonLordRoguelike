@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: Skybox
   m_GUID: e17ba135f766cf24c8b50fdd03a8dd10
   m_SerializeEntries:
+  - m_GUID: 09f54bfad1315fd4bb84eefdf22974f4
+    m_Address: Assets/LoadResources/Materials/Building/CoconutBeach/Mat_CoconutBeach_Skybox.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1c2ada8df0c24ef42947572a4f841608
     m_Address: Assets/FrameWork/Materials/Skybox/Skybox_7.mat
     m_ReadOnly: 0
@@ -25,6 +30,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 289da6c95ec695a459279a794bb6efbc
+    m_Address: Assets/LoadResources/Materials/Building/DuskSwamp/Mat_DuskSwamp_Skybox.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2ad4f9047987a2e498f6551678b96c3f
+    m_Address: Assets/LoadResources/Materials/Building/SeadrakeGalleon/Mat_SeadrakeGalleon_SkyboxNightRain.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 33ee9d8d9e6f6a44eb02b4f522505044
     m_Address: Assets/FrameWork/Materials/Skybox/Skybox_5.mat
     m_ReadOnly: 0
@@ -32,6 +47,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 379e43e977a820e4d8edf81ef3d22551
     m_Address: Assets/LoadResources/Materials/Building/HighlandRampart/Mat_HighlandRampart_Skybox.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e887545a231b154986ccee257d43165
+    m_Address: Assets/LoadResources/Materials/Building/AntarcticIceFloe/Mat_AntarcticAurora_Skybox.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5d60b48ef04ff554d92118609269f444
+    m_Address: Assets/LoadResources/Materials/Building/SeadrakeGalleon/Mat_SeadrakeGalleon_SkyboxDayRain.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -67,6 +92,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ade0c71928b76fc4ca5c8e3d3508452f
     m_Address: Assets/FrameWork/Materials/Skybox/Skybox_4.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b7033a8fa98c58043923ba398db40748
+    m_Address: Assets/LoadResources/Materials/Building/CoconutBeach/Mat_CoconutBeach_NightSkybox.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cf94e7d3a288195499a8f03b2dcff9db
+    m_Address: Assets/LoadResources/Materials/Building/SeadrakeGalleon/Mat_SeadrakeGalleon_SkyboxNight.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

@@ -6,6 +6,16 @@ using UnityEngine.Rendering.Universal;
 
 public partial class FightSceneBean
 {
+    #region 场景资源
+
+    /// <summary>配置是否指向战斗场景目录内的编辑器测试专用预制体。</summary>
+    public bool IsEditorBattleTestScene()
+    {
+        return !string.IsNullOrEmpty(name_res) && System.IO.Path.GetDirectoryName(name_res) == "EditorTests";
+    }
+
+    #endregion
+
     #region 雾配置
 
     /// <summary>
@@ -140,6 +150,23 @@ public partial class FightSceneBean
         return true;
     }
 
+    /// <summary>读取 Gaussian 远景的起止深度（米）和最大模糊半径，三项完整有效时才覆盖 Volume。</summary>
+    public bool TryGetGaussianDepthOfField(out float start, out float end, out float radius)
+    {
+        start = end = radius = 0f;
+        if (!HasDepthOfField) return false;
+        var values = depth_of_field.SplitForDictionary();
+        return values.TryGetValue("mode", out var mode)
+            && string.Equals(mode, nameof(DepthOfFieldMode.Gaussian), StringComparison.OrdinalIgnoreCase)
+            && values.TryGetValue("start", out var startText)
+            && float.TryParse(startText, NumberStyles.Float, CultureInfo.InvariantCulture, out start)
+            && values.TryGetValue("end", out var endText)
+            && float.TryParse(endText, NumberStyles.Float, CultureInfo.InvariantCulture, out end)
+            && values.TryGetValue("radius", out var radiusText)
+            && float.TryParse(radiusText, NumberStyles.Float, CultureInfo.InvariantCulture, out radius)
+            && start >= 0f && end > start && end <= float.MaxValue && radius >= 0.5f && radius <= 1.5f;
+    }
+
     #endregion
 
     #region 天空盒旋转
@@ -223,6 +250,19 @@ public partial class FightSceneBean
 }
 public partial class FightSceneCfg
 {
+    #region 旧场景编号迁移
+    /// <summary>将独立号段启用前保存的场景 ID 转为当前编号。</summary>
+    public static long MigrateLegacySceneId(long sceneId)
+    {
+        return sceneId switch
+        {
+            30003 => 100001,
+            30005 => 110001,
+            30006 => 120001,
+            _ => sceneId,
+        };
+    }
+    #endregion
 }
 
 /// <summary>

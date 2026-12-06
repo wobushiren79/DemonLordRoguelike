@@ -56,6 +56,8 @@ PreGame → StartGame → UpdateGame → EndGame → ClearGame
 | GameManager | Assets/Scripts/Component/Manager/GameManager.cs |
 
 ### 选择/放卡状态（ESC 取消，2026-10）
+
+涉水场地选格时保留 Road 命中点的 X/Z。拖卡和待放置生物沿战斗地面放置，删除图标叠在水面棋盘上。
 - `HasSelectData()`（public）- 是否处于选择状态：`selectCreature`（待放置生物预览）/`selectCreatureCard`（选中卡片UI）/`selectCreatureDestory`（删除生物模式标记）任一非空即 true。
 - `ClearSelectData(bool isDestroyImm=false)` - 取消全部选择：回收预览生物、广播 `GameFightLogic_UnSelectCard`（卡片回 `FightIdle`）、隐藏删除标记、退出删除模式时还原光标，最后置空三个选择字段；`UnSelectCard()`/`UnSelectCreatureDestroy()` 内部均走它。
 - **统一判空入口**：`ControlForGameFight` 的拾水晶门禁（`HandleForClickDropUpdate`）、右键取消（`HandleForUseRUp`：有选择即 `ClearSelectData`）、`UpdateGameForSelectCreature` 的跟随更新判定、`UIFightMain` 的 ESC 分支均已改走 `HasSelectData()`。新增"是否有选择"判断一律复用它，别重复写三个字段判空；只有需要区分"卡片 / 删除模式"时（如 `HandleForUseLUp` 分派 `PutCard`/`SelectCreatureDestoryHandle`、`HandleForDeleteCreatureToggle` 只认删除模式）才单独判对应字段。

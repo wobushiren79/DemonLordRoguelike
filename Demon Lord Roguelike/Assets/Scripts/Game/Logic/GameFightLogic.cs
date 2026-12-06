@@ -330,6 +330,9 @@ public class GameFightLogic : BaseGameLogic
             if (isCollider && hit.collider != null)
             {
                 Vector3 hitPoint = hit.point;
+                // 在水面棋盘上选格，生物预览和最终落点共用水底的地面高度。
+                float roadElevation = hit.collider.transform.position.y - WorldManager.FightSceneRoadHeightY;
+                hitPoint.y -= roadElevation;
 
                 if (hitPoint.x < 1) hitPoint.x = 1;
                 if (hitPoint.x > fightData.sceneRoadLength) hitPoint.x = fightData.sceneRoadLength;
@@ -347,7 +350,7 @@ public class GameFightLogic : BaseGameLogic
                 //如果选择的是删除生物
                 if (selectCreatureDestory != null)
                 {
-                    selectCreatureDestory.transform.position = targetPos;
+                    selectCreatureDestory.transform.position = (Vector3)targetPos + Vector3.up * roadElevation;
                 }
                 selectTargetPos = targetPos;
             }

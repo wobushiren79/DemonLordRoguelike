@@ -40,8 +40,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 255ecae6d0864764babdb010cc8685e5
+    m_Address: Assets/LoadResources/FightScene/FightScene_CoconutBeach_1.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 25ad98f2b04f79740932669ea713fe20
     m_Address: Assets/LoadResources/FightScene/FightScene_Arena_Embervault_1.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2bc185d324d51b44881274b5ecd3ce4e
+    m_Address: Assets/LoadResources/FightScene/FightScene_PaperCastleTheatre_1.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -67,6 +77,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9cd2a322889916541905df2c9e288592
     m_Address: Assets/LoadResources/FightScene/FightScene_Test.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9ee0781d04db94f4fb3216d7dd98747b
+    m_Address: Assets/LoadResources/FightScene/FightScene_DuskSwamp_1.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b03414ff78dd0b941bd45c743f5a7ada
+    m_Address: Assets/LoadResources/FightScene/FightScene_AntarcticIceFloe_1.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

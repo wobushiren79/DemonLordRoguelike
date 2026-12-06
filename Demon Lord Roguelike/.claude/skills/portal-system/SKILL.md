@@ -97,6 +97,7 @@ WorldHandler.EnterGameForFightScene(fightData)  → 进入战斗(交给 conquer-
 - `SetDifficultyLevel(level)`：切换难度，把 `roadNum/roadLength/fightNum` 同步为该难度缓存值(气泡、战斗都读这些字段)。**无尽分支**：走 `GetInfiniteDifficultyRandom(level)` 同步 roadNum/roadLength(无关卡数)，**不走 `GetDifficultyRandom`**——那会连带生成征服通关奖励；研究新解锁但未预生成的难度由该方法懒补齐(返回 null 时保留当前值)。
 - `GetDifficultyRandom(level)`：取某难度数据(缺失懒生成并缓存)。
 - `GetDifficultyReward(level)`：取该难度**预生成奖励**(预览即实领)；空或解锁池签名变化时重新生成，见下。
+- 加载独立场景号段启用前的存档时，`GameWorldInfoRandomBean.MigrateSavedFightSceneIds` 通过 `FightSceneCfg.MigrateLegacySceneId` 转换各难度的普通关、BOSS 关及挑战100勇士冻结场地。转换后设置 `hasIndependentFightSceneIds`。新建传送门自带此标记，后续可直接使用新配置分配的编号。
 - `GetFightSceneId(level, isBoss)`：取本世界指定难度**已冻结的战斗场景**(2026-10-22 起，场地不再每次进战斗重随)——Conquer/Infinite 走 `GetDifficultyRandom`/`GetInfiniteDifficultyRandom` 的 `fightSceneId`/`bossFightSceneId`，ChallengeHundred 走 `GetChallengeHundredRandom(D).fightSceneId`(按冻结行随机)；老存档场景字段为0时按配置懒补齐并写回(补齐后同样固定)，无冻结数据(如无尽测试入口未解锁难度)时按配置随机兜底。征服和挑战100勇士通过此方法取场地。`FightBeanForInfinite` 优先读取无尽行 `fight_scene_id`，世界 1 难度 2–10 均为天空石台 `60001`，包括已有传送门。无尽场地未配时通过 `GetFightSceneId(level, true)` 使用冻结的备用 BOSS 场地。
 
 ### GameWorldDifficultyRandomBean（单难度随机数据）

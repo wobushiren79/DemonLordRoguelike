@@ -331,6 +331,8 @@ public virtual void CheckGameEnd()
 
 ## 战斗场景控制
 
+可涉水场地以 `IFightRoadSurface` 提供棋盘表面。道路网格和射线碰撞体共用高度，实体位于战斗地面，避免角色随水位上浮。
+
 `ControlForGameFight.ClampCameraTargetPosition` 统一处理开场和移镜的锚点 X/Z 限位。`FightScene.camera_move_limit` 用 `x:min,max&z:min,max` 配置实际相机世界范围，可按轴省略；默认 X=[3,8]、Z=[-4.5,-1]，竞技场 50001 配 `z:-4,-1`，不再按道路数量特判。
 
 ```csharp

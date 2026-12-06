@@ -1,0 +1,325 @@
+fileFormatVersion: 2
+guid: b6127819e634c3241b1ad7d2a94bf1de
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beach_grass_Dry_tip
+    second: {fileID: 2100000, guid: 3997df533f23a8943986ad3b191a32f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beach_grass_New_growth
+    second: {fileID: 2100000, guid: cf740675dc2b663429cc9245fe8bbe31, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beach_grass_Reed_shadow
+    second: {fileID: 2100000, guid: bb1209afc886fc34da8eb97845b97725, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beach_grass_Sap
+    second: {fileID: 2100000, guid: 2bf2ba576c69d854f9b680770afccd04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beach_grass_Sunlit_blade
+    second: {fileID: 2100000, guid: 1d899d2985d0a7e46a51c3eea3270664, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beach_pea_Ground_shade
+    second: {fileID: 2100000, guid: fd5f899d42781b6469046cc4c16f7c1f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beach_pea_Leaf_vein
+    second: {fileID: 2100000, guid: c883d731ef5915d4ea6eb37d60bbffd9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beach_pea_Roundleaf_green
+    second: {fileID: 2100000, guid: 024b5c5723594024d9b9ab409959f1bb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beach_pea_Yellow_edge
+    second: {fileID: 2100000, guid: 9a6be9ead1631b8459913ead8361db19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: East_Fair_weather_cumulus_Painted_cloud
+    second: {fileID: 2100000, guid: 1f8981467b254f54f9cc8cbc90168a10, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Far_west_Trade_bank_Painted_cloud
+    second: {fileID: 2100000, guid: 4da37861a324676459fc131642954252, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grit_broken_coral
+    second: {fileID: 2100000, guid: e28dca1deabd39b4b80acd04079e29bb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grit_ivory
+    second: {fileID: 2100000, guid: 346993bfca158874ba467332532a8f52, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grit_ochre
+    second: {fileID: 2100000, guid: 504b6d6d56937c342acd60af009e3183, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grit_sandstone
+    second: {fileID: 2100000, guid: 26c3d32b37f1a7e42bd8402da5ccc5f9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Grit_unbleached
+    second: {fileID: 2100000, guid: a7811c5e9a3aac2498a2ac8838191cbf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Inner_sea_Distant_bank_Painted_cloud
+    second: {fileID: 2100000, guid: 1787c492fd0ef264b919a2cc00a2dce4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ocean_shoal_colour_and_broken_sunlight
+    second: {fileID: 2100000, guid: be938d40e98d9084daba676843925d9e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_coconut_blossom_end
+    second: {fileID: 2100000, guid: 594399a462d66b9438c383c6679125c7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_coconut_gold
+    second: {fileID: 2100000, guid: 9b6bc491e1027244aab731b429d6570b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_coconut_green
+    second: {fileID: 2100000, guid: 5005f442fa8b8374da2ed3c1172e9278, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_coconut_ochre
+    second: {fileID: 2100000, guid: d294d954480d29f4aaa4462e8fbd32e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_deep_teal
+    second: {fileID: 2100000, guid: cc428d32cd9388841ae2d9096bd6ac3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_honeyed_bark
+    second: {fileID: 2100000, guid: 6d23fb0aceff8024197566c7dd46f12b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_jade
+    second: {fileID: 2100000, guid: 8800de1f88083ca4eaf911141688490d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_leaf_sheath
+    second: {fileID: 2100000, guid: f863416451710234e8e0c605d0e26652, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_lime_green
+    second: {fileID: 2100000, guid: 4d2c92b5d277faf4ebebdd2057338b2c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_midrib
+    second: {fileID: 2100000, guid: 7372a724bb778e54a845fbfd43c31b83, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_raised_scar
+    second: {fileID: 2100000, guid: cc47ebb4d9b39604795daed3fe47c298, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_silvered_bark
+    second: {fileID: 2100000, guid: 5d705bd4cedf0da47b46b4da06fd6104, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_sunken_scar
+    second: {fileID: 2100000, guid: 5b066cd93893a934cb187af8080691ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_sunlit_leaf
+    second: {fileID: 2100000, guid: 1d3e90c449763c1438899d7de6e27949, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Palms_young_green
+    second: {fileID: 2100000, guid: 980bc2d560435cc4ab7194a56a888586, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell_Apricot
+    second: {fileID: 2100000, guid: ffb2f0651e4d18e498d2c7682bfadf0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell_Coral_stripe
+    second: {fileID: 2100000, guid: d09b771f4d7b8ac4a9d201f57ba5f4c4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell_Rose_umber
+    second: {fileID: 2100000, guid: e19e534747b01d94db15d68d9c857611, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell_Sun_ivory
+    second: {fileID: 2100000, guid: 90e198fb59119694499db43b130224b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell_Warm_nacre
+    second: {fileID: 2100000, guid: 78bf39da9d566ae4aab31f666ff52a81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shore_sun_warmed_sand_and_wet_tide_mark
+    second: {fileID: 2100000, guid: 445cfb9351b8730468183c27100afa81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Water_Pale_silver
+    second: {fileID: 2100000, guid: 3740ac2a55e87cf42856ab52de273448, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Water_Sun_glints
+    second: {fileID: 2100000, guid: d8a9c4e9a3d2b6c4c9ea438359cdee3e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: West_Sunlit_towers_Painted_cloud
+    second: {fileID: 2100000, guid: ec7820fd7330c2241aeabbed9e9a19bf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Whitewater_sunlit_spray
+    second: {fileID: 2100000, guid: 7f411a9d0d6280e409f898ba1af8102b, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 1
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

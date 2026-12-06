@@ -22,7 +22,7 @@ using OfficeOpenXml;
 /// 调参(仅编辑器)：文本框精输 + 滑动条粗调(缩放对数映射) + 悬停滚轮/拖拽, 经 TransformPotionUITestOverride 覆盖层实时生效；
 /// 数据键: show_data=小卡默认展示尺寸, ui_show_data=大卡详情尺寸, world_data=世界显示尺寸/偏移(战斗/基地等 SkeletonAnimation 消费),
 /// show_brightness=场景亮度系数(1=原亮度,<1调暗,>1调亮,域(0,2]; 场景列表 Alt+滚轮调, 消费=SetCreatureData→SpineHandler.ApplySceneDimOverride, UI 不消费)。
-/// 场景列表另带「测试场景」区: 循环加载 FightSceneCfg 各行真实场景预制体(森林/沙漠/皇宫/平原各变体)并还原光照(天空盒/雾/环境光/Details显隐,
+/// 场景列表另带「测试场景」区: 循环加载常规战斗场景预制体(森林/沙漠/皇宫/平原各变体)并还原光照(天空盒/雾/环境光/Details显隐,
 /// 体积雾/景深不还原), 卸载时还原面板原环境, 关面板自动卸载。
 /// 「保存全部修改」一键批量写回 Mod道具Excel(唯一真实源, 会话首写前备份到 Mod项目/ExcelBackup, 滚动复用.bak.1~3只留最近3份) + Mod项目与主项目部署副本两处 ItemsInfo.txt + 当前会话内存。
 /// 由 LauncherTest.StartForTransformPotionTest 挂到空物体上启动。
@@ -90,7 +90,7 @@ public class TestTransformPotionGUI : MonoBehaviour
     private int testSceneIndex = -1;                //当前测试场景索引(-1=无场景, 否则 testSceneRows 下标)
 #endif
     private bool testSceneLoading;                  //测试场景加载中(防连点重入)
-    private List<TestSceneOption> testSceneRows;    //测试场景候选(首项=基地特殊档, 其后 FightSceneCfg 全量按 id 排序; 懒加载)
+    private List<TestSceneOption> testSceneRows;    //测试场景候选(首项=基地特殊档, 其后常规战斗场景按 id 排序; 懒加载)
     private bool isSceneDropdownOpen;               //测试场景下拉展开状态
     private Vector2 scrollSceneDropdown;            //测试场景下拉滚动位置
     private bool hasCacheTestEnv;                   //是否已缓存面板环境(首个场景加载时缓存, 卸载还原用)
@@ -2071,7 +2071,7 @@ public class TestTransformPotionGUI : MonoBehaviour
 
     #region 测试场景加载(场景列表真实光照预览)
 
-    /// <summary>懒加载测试场景候选（首项=基地特殊档，其后 FightSceneCfg 全量按 id 排序：森林×4/沙漠×2/皇宫/平原×4）</summary>
+    /// <summary>懒加载测试场景候选（首项=基地特殊档，其后按 id 排序列出可从 Addressables 加载的常规场景）</summary>
     private void InitTestSceneRows()
     {
         if (testSceneRows != null) return;
@@ -2079,7 +2079,10 @@ public class TestTransformPotionGUI : MonoBehaviour
         var all = new List<FightSceneBean>(FightSceneCfg.GetAllData().Values);
         all.Sort((a, b) => a.id.CompareTo(b.id));
         foreach (FightSceneBean row in all)
-            testSceneRows.Add(new TestSceneOption { label = row.remark, fightScene = row });
+        {
+            if (!row.IsEditorBattleTestScene())
+                testSceneRows.Add(new TestSceneOption { label = row.remark, fightScene = row });
+        }
     }
 
     /// <summary>

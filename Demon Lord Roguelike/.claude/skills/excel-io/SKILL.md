@@ -167,7 +167,7 @@ python .claude/scripts/excel_delete_row.py \
 | 终焉议会 | excel_doom_council_info | DoomCouncilInfo | 13 |
 | 议会议员等级 | excel_doom_council_ratings_info | DoomCouncilRatingsInfo | 12 |
 | 粒子效果 | excel_effect_info | EffectInfo | 21 |
-| 战斗场景 | excel_fight_scene | FightScene | 25 |
+| 战斗场景 | excel_fight_scene | FightScene | 38 |
 | 战斗-征服 | excel_fight_type_conquer_info | FightTypeConquerInfo | 10 |
 | 战斗-无尽 | excel_fight_type_infinite_info | FightTypeInfiniteInfo | 9 |
 | 游戏世界 | excel_game_world_info | GameWorldInfo | 6 |

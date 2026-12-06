@@ -5,7 +5,7 @@ Shader "Game/Scene/SeadrakeGalleonSky"
         [NoScaleOffset] _SkyboxCubemap ("晴空立方体", Cube) = "grey" {}
         _Tint ("天空颜色", Color) = (1, 1, 1, 1)
         _Exposure ("天空曝光", Float) = 1
-        _RotateX ("绕 X 轴旋转", Float) = -15
+        _RotateX ("绕 X 轴旋转", Float) = 0
         _RotateY ("绕 Y 轴旋转", Float) = 0
         _RotateZ ("绕 Z 轴旋转", Float) = 0
         _FogAltitude ("全雾仰角（度）", Range(-5, 0)) = -1.2

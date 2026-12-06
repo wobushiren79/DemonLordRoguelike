@@ -1,0 +1,265 @@
+fileFormatVersion: 2
+guid: 00d7485ae12bf2b4689b024c8c1d4b41
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Apron_beams_old_chestnut
+    second: {fileID: 2100000, guid: da49dc7d1c0efe44db782b6a0f88a432, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Auditorium_smoked_oak
+    second: {fileID: 2100000, guid: a56dc6c9d5a49cd49a60402e19c3dd38, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Bench_polished_seat_and_hewn_edge
+    second: {fileID: 2100000, guid: 904ef0bd015041342b0335cebc57b06f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Board_cut_corrugated_edges
+    second: {fileID: 2100000, guid: 263f58adc3227e340b4e07c435d14fdf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Board_unpainted_kraft_reverse
+    second: {fileID: 2100000, guid: 2af2973138550874f9ddf611c55c71e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Carpentry_end_grain_dowels
+    second: {fileID: 2100000, guid: 968900871278eeb48859eef5d3789067, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Carpentry_oak_pins
+    second: {fileID: 2100000, guid: 8b32d1e70980cfc42a91b5b2c589d7f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Carved_trestles_aged_oak
+    second: {fileID: 2100000, guid: d03e94682f74d984484a1dd9042af5e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Curtains_madder_dyed_crimson_velvet
+    second: {fileID: 2100000, guid: 0398fe8582c1b994db2e3cceb7aefb45, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cut_sky_board_ochre_pulp
+    second: {fileID: 2100000, guid: e5c1a8d8db914e44d80eeb99976d710c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_CycloramaDay
+    second: {fileID: 2100000, guid: a01b8d8b74e05d643996770a6f9f2792, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Deck_burnished_honey_oak
+    second: {fileID: 2100000, guid: 4cb05a15c451d3d4db586535241a71dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Deck_pale_honey_oak
+    second: {fileID: 2100000, guid: 6331a4871ca126640b317f82a269e54c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Deck_warm_honey_oak
+    second: {fileID: 2100000, guid: a5807637c3eb8c747a8aa07fa4d7097f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Flax_thread_natural
+    second: {fileID: 2100000, guid: b491d553e423a34498824d9adcbd0c3e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Lamp_Black_flax_wick
+    second: {fileID: 2100000, guid: 9e029df759cae0841b19b066323d0fd0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Lamp_Burning_wick
+    second: {fileID: 2100000, guid: 5760b69f8f0b65f4a81fab21cc48abba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Lamp_Hammered_copper
+    second: {fileID: 2100000, guid: 31956ae4be384654d91828a6cbbc35fe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Lamp_Oil_blackened_forged_iron
+    second: {fileID: 2100000, guid: 33b1449c8e193a94197c03eceea93f30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Lamp_Polished_reflector_brass
+    second: {fileID: 2100000, guid: 54c1cfa38f974c7458fb74ebbf538ca8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Paint_Cloud01
+    second: {fileID: 2100000, guid: 061190e2b7b09dc408d4fe727585dc78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Paint_Cloud02
+    second: {fileID: 2100000, guid: e1e5da6ebd571224fbd459248a87349e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Paint_Moon
+    second: {fileID: 2100000, guid: 0b4a436a954aecd439f09c0c2b473219, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Paint_Star01
+    second: {fileID: 2100000, guid: a54f937b4ce767f42b377296fbf78e43, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Paint_Star02
+    second: {fileID: 2100000, guid: 40a96a15e7622b748b62aa500f33b577, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Paint_Sun
+    second: {fileID: 2100000, guid: 507bfc3436ef87b4996611375a28cf58, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Paint_orchard_canopy_in_shade
+    second: {fileID: 2100000, guid: 7d887790b79b5bf47a2978ce162803e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Paint_school_tempera_on_cardboard
+    second: {fileID: 2100000, guid: 9df8018610cd6254e85757d879c046ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Rope_golden_flax
+    second: {fileID: 2100000, guid: 370c374a428710741955a6af2afcb314, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Rope_umber_twist
+    second: {fileID: 2100000, guid: beb5f3046e53bc84286eec816aac0e1b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Theatre_wings_oiled_timber_in_shadow
+    second: {fileID: 2100000, guid: 20492994c46f60346819dbb396920279, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

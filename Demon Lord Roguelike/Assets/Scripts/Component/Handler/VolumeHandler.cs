@@ -58,6 +58,40 @@ public partial class VolumeHandler
 
     #endregion
 
+    #region 战斗远景景深
+
+    /// <summary>当前场地临时接管的高斯参数，离场时恢复其原值和覆盖开关。</summary>
+    private System.Action restoreFightGaussianDepthOfField;
+
+    /// <summary>将战斗表中的 Gaussian 距离和半径应用到运行时 Volume 副本。</summary>
+    public void ApplyFightGaussianDepthOfField(FightSceneBean scene)
+    {
+        RestoreFightGaussianDepthOfField();
+        if (!scene.TryGetGaussianDepthOfField(out float start, out float end, out float radius)) return;
+        var depth = manager.depthOfField;
+        var originalStart = (depth.gaussianStart.value, depth.gaussianStart.overrideState);
+        var originalEnd = (depth.gaussianEnd.value, depth.gaussianEnd.overrideState);
+        var originalRadius = (depth.gaussianMaxRadius.value, depth.gaussianMaxRadius.overrideState);
+        restoreFightGaussianDepthOfField = () =>
+        {
+            (depth.gaussianStart.value, depth.gaussianStart.overrideState) = originalStart;
+            (depth.gaussianEnd.value, depth.gaussianEnd.overrideState) = originalEnd;
+            (depth.gaussianMaxRadius.value, depth.gaussianMaxRadius.overrideState) = originalRadius;
+        };
+        depth.gaussianStart.Override(start);
+        depth.gaussianEnd.Override(end);
+        depth.gaussianMaxRadius.Override(radius);
+    }
+
+    /// <summary>战斗场地卸载或重新应用参数时，归还之前的 Gaussian 参数。</summary>
+    public void RestoreFightGaussianDepthOfField()
+    {
+        restoreFightGaussianDepthOfField?.Invoke();
+        restoreFightGaussianDepthOfField = null;
+    }
+
+    #endregion
+
     #region 体积雾 Volumetric Fog（第三方 URP Volumetric Fog）
 
     /// <summary>

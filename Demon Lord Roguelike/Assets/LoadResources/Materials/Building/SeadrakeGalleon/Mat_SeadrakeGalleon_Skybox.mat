@@ -32,7 +32,7 @@ Material:
     - _ClearAltitude: 2.6
     - _Exposure: 1
     - _FogAltitude: -1.2
-    - _RotateX: -15
+    - _RotateX: 0
     - _RotateY: 0
     - _RotateZ: 0
     m_Colors:
