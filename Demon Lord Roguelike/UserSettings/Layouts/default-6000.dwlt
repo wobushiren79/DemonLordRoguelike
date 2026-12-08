@@ -19,7 +19,7 @@ MonoBehaviour:
     width: 2560
     height: 1349
   m_ShowMode: 4
-  m_Title: Hierarchy
+  m_Title: Project
   m_RootView: {fileID: 2}
   m_MinSize: {x: 875, y: 482}
   m_MaxSize: {x: 10000, y: 10000}
@@ -118,7 +118,7 @@ MonoBehaviour:
   m_MinSize: {x: 400, y: 112}
   m_MaxSize: {x: 32384, y: 16192}
   vertical: 1
-  controlID: 152
+  controlID: 170
   draggingID: 0
 --- !u!114 &6
 MonoBehaviour:
@@ -146,7 +146,7 @@ MonoBehaviour:
   m_MinSize: {x: 400, y: 112}
   m_MaxSize: {x: 32384, y: 16192}
   vertical: 0
-  controlID: 153
+  controlID: 171
   draggingID: 0
 --- !u!114 &7
 MonoBehaviour:
@@ -172,7 +172,7 @@ MonoBehaviour:
   m_MinSize: {x: 100, y: 112}
   m_MaxSize: {x: 8096, y: 16192}
   vertical: 1
-  controlID: 41
+  controlID: 20
   draggingID: 0
 --- !u!114 &8
 MonoBehaviour:
@@ -329,8 +329,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "\u6253\u5305\u6E38\u620F\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 1013
-    y: 24
+    x: 1012
+    y: 79
     width: 246
     height: 1267
   m_SerializedDataModeController:
@@ -368,7 +368,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 0
+    y: 43
     width: 2560
     height: 36
   m_SerializedDataModeController:
@@ -1405,7 +1405,7 @@ MonoBehaviour:
   m_Position:
     m_Target: {x: 2.1690671, y: -7.1949115, z: 21.8433}
     speed: 2
-    m_Value: {x: 54.657887, y: 38.077156, z: 33.854153}
+    m_Value: {x: 2.1690671, y: -7.1949115, z: 21.8433}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1453,11 +1453,11 @@ MonoBehaviour:
   m_Rotation:
     m_Target: {x: -0.21025427, y: 0.05775011, z: -0.012458559, w: -0.9758818}
     speed: 2
-    m_Value: {x: 0.022905702, y: -0.02249175, z: -0.0005153311, w: -0.99948496}
+    m_Value: {x: -0.21025427, y: 0.05775011, z: -0.012458559, w: -0.9758819}
   m_Size:
     m_Target: 12.256911
     speed: 2
-    m_Value: 8
+    m_Value: 12.256911
   m_Ortho:
     m_Target: 0
     speed: 2
@@ -1513,7 +1513,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 24
+    y: 79
     width: 1011
     height: 548
   m_SerializedDataModeController:
@@ -1532,11 +1532,12 @@ MonoBehaviour:
   m_SceneHierarchy:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
-      m_SelectedIDs: []
+      m_SelectedIDs:
+      - m_Data: 69432
       m_LastClickedID:
         m_Data: 0
       m_ExpandedIDs:
-      - m_Data: -1406
+      - m_Data: -1338
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -1584,7 +1585,7 @@ MonoBehaviour:
   m_Pos:
     serializedVersion: 2
     x: 0
-    y: 598
+    y: 653
     width: 1011
     height: 693
   m_SerializedDataModeController:
@@ -1611,7 +1612,7 @@ MonoBehaviour:
     m_SkipHidden: 1
     m_SearchArea: 0
     m_Folders:
-    - Assets/Out/PrefabPhotos
+    - Assets/LoadResources/Spine/Creature/Succubus
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -1621,107 +1622,108 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 16
   m_LastFolders:
-  - Assets/Out/PrefabPhotos
+  - Assets/LoadResources/Spine/Creature/Succubus
   m_LastFoldersGridSize: 16
-  m_LastProjectPath: E:\Unity\Project\DLR\DemonLordRoguelike\Demon Lord Roguelike
+  m_LastProjectPath: E:\Unity\DemonLordRoguelike\Demon Lord Roguelike
   m_LockTracker:
     m_IsLocked: 0
   m_LastLocalAssetsSearchArea: 0
   m_FolderTreeState:
-    scrollPos: {x: 0, y: 115}
+    scrollPos: {x: 0, y: 47}
     m_SelectedIDs:
-    - m_Data: 71866
+    - m_Data: 72586
     m_LastClickedID:
-      m_Data: 71866
+      m_Data: 72586
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 71658
-    - m_Data: 71660
-    - m_Data: 71662
-    - m_Data: 71664
-    - m_Data: 71666
-    - m_Data: 71668
-    - m_Data: 71670
-    - m_Data: 71672
-    - m_Data: 71674
-    - m_Data: 71676
-    - m_Data: 71678
-    - m_Data: 71680
-    - m_Data: 71682
-    - m_Data: 71684
-    - m_Data: 71686
-    - m_Data: 71688
-    - m_Data: 71690
-    - m_Data: 71692
-    - m_Data: 71694
-    - m_Data: 71696
-    - m_Data: 71698
-    - m_Data: 71700
-    - m_Data: 71702
-    - m_Data: 71704
-    - m_Data: 71706
-    - m_Data: 71708
-    - m_Data: 71710
-    - m_Data: 71712
-    - m_Data: 71714
-    - m_Data: 71716
-    - m_Data: 71718
-    - m_Data: 71720
-    - m_Data: 71722
-    - m_Data: 71724
-    - m_Data: 71726
-    - m_Data: 71728
-    - m_Data: 71730
-    - m_Data: 71732
-    - m_Data: 71734
-    - m_Data: 71736
-    - m_Data: 71738
-    - m_Data: 71740
-    - m_Data: 71742
-    - m_Data: 71744
-    - m_Data: 71746
-    - m_Data: 71748
-    - m_Data: 71750
-    - m_Data: 71752
-    - m_Data: 71754
-    - m_Data: 71756
-    - m_Data: 71758
-    - m_Data: 71760
-    - m_Data: 71762
-    - m_Data: 71764
-    - m_Data: 71766
-    - m_Data: 71768
-    - m_Data: 71770
-    - m_Data: 71772
-    - m_Data: 71774
-    - m_Data: 71776
-    - m_Data: 71778
-    - m_Data: 71780
-    - m_Data: 71782
-    - m_Data: 71784
-    - m_Data: 71786
-    - m_Data: 71788
-    - m_Data: 71790
-    - m_Data: 71792
-    - m_Data: 71794
-    - m_Data: 71796
-    - m_Data: 71798
-    - m_Data: 71800
-    - m_Data: 71802
-    - m_Data: 71804
-    - m_Data: 71806
-    - m_Data: 71808
-    - m_Data: 71810
-    - m_Data: 71812
-    - m_Data: 71814
-    - m_Data: 71816
-    - m_Data: 71818
-    - m_Data: 71820
-    - m_Data: 71822
-    - m_Data: 71824
-    - m_Data: 71826
-    - m_Data: 71828
-    - m_Data: 71830
+    - m_Data: 70890
+    - m_Data: 70892
+    - m_Data: 70894
+    - m_Data: 70896
+    - m_Data: 70898
+    - m_Data: 70900
+    - m_Data: 70902
+    - m_Data: 70904
+    - m_Data: 70906
+    - m_Data: 70908
+    - m_Data: 70910
+    - m_Data: 70912
+    - m_Data: 70914
+    - m_Data: 70916
+    - m_Data: 70918
+    - m_Data: 70920
+    - m_Data: 70922
+    - m_Data: 70924
+    - m_Data: 70926
+    - m_Data: 70928
+    - m_Data: 70930
+    - m_Data: 70932
+    - m_Data: 70934
+    - m_Data: 70936
+    - m_Data: 70938
+    - m_Data: 70940
+    - m_Data: 70942
+    - m_Data: 70944
+    - m_Data: 70946
+    - m_Data: 70948
+    - m_Data: 70950
+    - m_Data: 70952
+    - m_Data: 70954
+    - m_Data: 70956
+    - m_Data: 70958
+    - m_Data: 70960
+    - m_Data: 70962
+    - m_Data: 70964
+    - m_Data: 70966
+    - m_Data: 70968
+    - m_Data: 70970
+    - m_Data: 70972
+    - m_Data: 70974
+    - m_Data: 70976
+    - m_Data: 70978
+    - m_Data: 70980
+    - m_Data: 70982
+    - m_Data: 70984
+    - m_Data: 70986
+    - m_Data: 70988
+    - m_Data: 70990
+    - m_Data: 70992
+    - m_Data: 70994
+    - m_Data: 70996
+    - m_Data: 70998
+    - m_Data: 71000
+    - m_Data: 71002
+    - m_Data: 71004
+    - m_Data: 71006
+    - m_Data: 71008
+    - m_Data: 71010
+    - m_Data: 71012
+    - m_Data: 71014
+    - m_Data: 71016
+    - m_Data: 71018
+    - m_Data: 71020
+    - m_Data: 71022
+    - m_Data: 71024
+    - m_Data: 71026
+    - m_Data: 71028
+    - m_Data: 71030
+    - m_Data: 71032
+    - m_Data: 71034
+    - m_Data: 71036
+    - m_Data: 71038
+    - m_Data: 71040
+    - m_Data: 71042
+    - m_Data: 71046
+    - m_Data: 71048
+    - m_Data: 71050
+    - m_Data: 71052
+    - m_Data: 71054
+    - m_Data: 71056
+    - m_Data: 71058
+    - m_Data: 71060
+    - m_Data: 71062
+    - m_Data: 72280
+    - m_Data: 1000000000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1754,93 +1756,93 @@ MonoBehaviour:
       m_Data: 0
     m_ExpandedIDs:
     - m_Data: 0
-    - m_Data: 71658
-    - m_Data: 71660
-    - m_Data: 71662
-    - m_Data: 71664
-    - m_Data: 71666
-    - m_Data: 71668
-    - m_Data: 71670
-    - m_Data: 71672
-    - m_Data: 71674
-    - m_Data: 71676
-    - m_Data: 71678
-    - m_Data: 71680
-    - m_Data: 71682
-    - m_Data: 71684
-    - m_Data: 71686
-    - m_Data: 71688
-    - m_Data: 71690
-    - m_Data: 71692
-    - m_Data: 71694
-    - m_Data: 71696
-    - m_Data: 71698
-    - m_Data: 71700
-    - m_Data: 71702
-    - m_Data: 71704
-    - m_Data: 71706
-    - m_Data: 71708
-    - m_Data: 71710
-    - m_Data: 71712
-    - m_Data: 71714
-    - m_Data: 71716
-    - m_Data: 71718
-    - m_Data: 71720
-    - m_Data: 71722
-    - m_Data: 71724
-    - m_Data: 71726
-    - m_Data: 71728
-    - m_Data: 71730
-    - m_Data: 71732
-    - m_Data: 71734
-    - m_Data: 71736
-    - m_Data: 71738
-    - m_Data: 71740
-    - m_Data: 71742
-    - m_Data: 71744
-    - m_Data: 71746
-    - m_Data: 71748
-    - m_Data: 71750
-    - m_Data: 71752
-    - m_Data: 71754
-    - m_Data: 71756
-    - m_Data: 71758
-    - m_Data: 71760
-    - m_Data: 71762
-    - m_Data: 71764
-    - m_Data: 71766
-    - m_Data: 71768
-    - m_Data: 71770
-    - m_Data: 71772
-    - m_Data: 71774
-    - m_Data: 71776
-    - m_Data: 71778
-    - m_Data: 71780
-    - m_Data: 71782
-    - m_Data: 71784
-    - m_Data: 71786
-    - m_Data: 71788
-    - m_Data: 71790
-    - m_Data: 71792
-    - m_Data: 71794
-    - m_Data: 71796
-    - m_Data: 71798
-    - m_Data: 71800
-    - m_Data: 71802
-    - m_Data: 71804
-    - m_Data: 71806
-    - m_Data: 71808
-    - m_Data: 71810
-    - m_Data: 71812
-    - m_Data: 71814
-    - m_Data: 71816
-    - m_Data: 71818
-    - m_Data: 71820
-    - m_Data: 71822
-    - m_Data: 71824
-    - m_Data: 71826
-    - m_Data: 71828
-    - m_Data: 71830
+    - m_Data: 70890
+    - m_Data: 70892
+    - m_Data: 70894
+    - m_Data: 70896
+    - m_Data: 70898
+    - m_Data: 70900
+    - m_Data: 70902
+    - m_Data: 70904
+    - m_Data: 70906
+    - m_Data: 70908
+    - m_Data: 70910
+    - m_Data: 70912
+    - m_Data: 70914
+    - m_Data: 70916
+    - m_Data: 70918
+    - m_Data: 70920
+    - m_Data: 70922
+    - m_Data: 70924
+    - m_Data: 70926
+    - m_Data: 70928
+    - m_Data: 70930
+    - m_Data: 70932
+    - m_Data: 70934
+    - m_Data: 70936
+    - m_Data: 70938
+    - m_Data: 70940
+    - m_Data: 70942
+    - m_Data: 70944
+    - m_Data: 70946
+    - m_Data: 70948
+    - m_Data: 70950
+    - m_Data: 70952
+    - m_Data: 70954
+    - m_Data: 70956
+    - m_Data: 70958
+    - m_Data: 70960
+    - m_Data: 70962
+    - m_Data: 70964
+    - m_Data: 70966
+    - m_Data: 70968
+    - m_Data: 70970
+    - m_Data: 70972
+    - m_Data: 70974
+    - m_Data: 70976
+    - m_Data: 70978
+    - m_Data: 70980
+    - m_Data: 70982
+    - m_Data: 70984
+    - m_Data: 70986
+    - m_Data: 70988
+    - m_Data: 70990
+    - m_Data: 70992
+    - m_Data: 70994
+    - m_Data: 70996
+    - m_Data: 70998
+    - m_Data: 71000
+    - m_Data: 71002
+    - m_Data: 71004
+    - m_Data: 71006
+    - m_Data: 71008
+    - m_Data: 71010
+    - m_Data: 71012
+    - m_Data: 71014
+    - m_Data: 71016
+    - m_Data: 71018
+    - m_Data: 71020
+    - m_Data: 71022
+    - m_Data: 71024
+    - m_Data: 71026
+    - m_Data: 71028
+    - m_Data: 71030
+    - m_Data: 71032
+    - m_Data: 71034
+    - m_Data: 71036
+    - m_Data: 71038
+    - m_Data: 71040
+    - m_Data: 71042
+    - m_Data: 71044
+    - m_Data: 71046
+    - m_Data: 71048
+    - m_Data: 71050
+    - m_Data: 71052
+    - m_Data: 71054
+    - m_Data: 71056
+    - m_Data: 71058
+    - m_Data: 71060
+    - m_Data: 71062
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1867,8 +1869,9 @@ MonoBehaviour:
       m_Icon: {fileID: 0}
       m_ResourceFile: 
   m_ListAreaState:
-    m_SelectedInstanceIDs: []
-    m_LastClickedInstanceID: 0
+    m_SelectedInstanceIDs:
+    - m_Data: 69432
+    m_LastClickedInstanceID: 69432
     m_HadKeyboardFocusLastEvent: 1
     m_ExpandedInstanceIDs:
     - m_Data: 68150
@@ -2201,8 +2204,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Console\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 1261
-    y: 24
+    x: 1260
+    y: 79
     width: 282
     height: 1267
   m_SerializedDataModeController:
@@ -2239,8 +2242,8 @@ MonoBehaviour:
     m_TextWithWhitespace: "Inspector\u200B"
   m_Pos:
     serializedVersion: 2
-    x: 1545
-    y: 24
+    x: 1544
+    y: 79
     width: 1015
     height: 1267
   m_SerializedDataModeController:
