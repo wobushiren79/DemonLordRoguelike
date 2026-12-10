@@ -12,7 +12,7 @@ using UnityEngine.U2D;
 /// 一行=一套手动搭配的套装(帽/衣/裤/鞋/鼻环/戒指/武器 7槽位, 0=空槽)，按种族模组(creature_model_id, 0=通用)归属物种；
 /// 套装被 CreatureRandomInfo 的套装池(random_type=2, 由「游戏/皮肤随机池配置」窗口编辑池组合)引用，
 /// NPC 配置 equip_random 指向套装池后, 创建时从池内整套随机(见 CreatureBean.InitRandomEquipForSuit)。
-/// 左侧编辑当前套装的物种/备注/各槽位道具，右侧为当前槽位的候选装备列表(按槽位类型+套装物种过滤, 点选填入)；
+/// 顶部套装下拉支持按种族筛选；左侧编辑当前套装的物种/备注/各槽位道具，右侧为当前槽位的候选装备列表(按槽位类型+套装物种过滤, 点选填入)；
 /// 支持新建/删除套装；保存时删除/新增/修改统一在一个 EPPlus 会话写回 Excel(数字列写数值类型, 不走 SetExcelData 以免 long 列变文本)，
 /// 最后 ExcelToJsonItem 同步导出 JSON(依赖 EquipSuitInfoBean 已由 ExcelEditorWindow 生成, 否则导出会报实体类缺失)。
 /// 装备图标按 icon_res 从 AtlasForItems 图集取 sprite。
@@ -147,10 +147,19 @@ public class EquipSuitEditorWindow : EditorWindow
     /// <summary>全部套装</summary>
     private readonly List<SuitRow> allSuits = new List<SuitRow>();
 
-    /// <summary>套装下拉项标签(与 allSuits 对齐)</summary>
+    /// <summary>套装下拉项标签(与 filteredSuits 对齐)</summary>
     private string[] suitLabels;
 
-    /// <summary>当前选中套装索引</summary>
+    /// <summary>种族筛选后的套装(与 suitLabels 对齐)</summary>
+    private readonly List<SuitRow> filteredSuits = new List<SuitRow>();
+
+    /// <summary>套装种族筛选下拉索引(0=全部种族, 其余对应 modelIdValues[index-1])</summary>
+    private int suitFilterIndex = 0;
+
+    /// <summary>套装种族筛选下拉标签</summary>
+    private string[] suitFilterLabels;
+
+    /// <summary>当前选中套装在 allSuits 中的索引</summary>
     private int selectSuitIndex = 0;
 
     /// <summary>待保存时物理删除的套装id(删除即时从列表移除, 保存才落盘)</summary>
@@ -275,6 +284,7 @@ public class EquipSuitEditorWindow : EditorWindow
         dataLoaded = false;
         deletedIds.Clear();
         LoadModelNames();
+        RebuildSuitFilterLabels();
         LoadItemInfos();
         LoadSuits();
         RefreshNewSuitIdSuggestion();
@@ -455,13 +465,41 @@ public class EquipSuitEditorWindow : EditorWindow
     }
 
     /// <summary>
-    /// 重建套装下拉标签
+    /// 重建套装种族筛选下拉标签(全部种族 + 通用 + 官方物种)
+    /// </summary>
+    private void RebuildSuitFilterLabels()
+    {
+        List<string> labels = new List<string> { "全部种族" };
+        if (modelLabels != null)
+            labels.AddRange(modelLabels);
+        suitFilterLabels = labels.ToArray();
+        if (suitFilterIndex >= suitFilterLabels.Length)
+            suitFilterIndex = 0;
+    }
+
+    /// <summary>
+    /// 当前套装种族筛选值(-1=全部种族, 0=通用, 其余为物种模组ID)
+    /// </summary>
+    private int GetSuitFilterModelId()
+    {
+        if (suitFilterIndex <= 0 || suitFilterIndex > modelIdValues.Count)
+            return -1;
+        return modelIdValues[suitFilterIndex - 1];
+    }
+
+    /// <summary>
+    /// 重建种族筛选后的套装下拉标签，并保证当前选中项在筛选结果中
     /// </summary>
     private void RebuildSuitLabels()
     {
+        filteredSuits.Clear();
         List<string> labels = new List<string>();
+        int filterModelId = GetSuitFilterModelId();
         foreach (var suit in allSuits)
         {
+            if (filterModelId >= 0 && suit.modelId != filterModelId)
+                continue;
+            filteredSuits.Add(suit);
             string modelName = suit.modelId == 0 ? "通用" : GetModelName(suit.modelId);
             string newTag = suit.isNew ? "[新]" : "";
             labels.Add($"{newTag}{suit.id} | {modelName} | {suit.remark}");
@@ -469,6 +507,9 @@ public class EquipSuitEditorWindow : EditorWindow
         suitLabels = labels.ToArray();
         if (selectSuitIndex >= allSuits.Count)
             selectSuitIndex = allSuits.Count - 1;
+        SuitRow currentSuit = CurrentSuit;
+        if (currentSuit == null || !filteredSuits.Contains(currentSuit))
+            selectSuitIndex = filteredSuits.Count > 0 ? allSuits.IndexOf(filteredSuits[0]) : -1;
     }
 
     /// <summary>
@@ -589,24 +630,37 @@ public class EquipSuitEditorWindow : EditorWindow
     {
         EditorGUILayout.BeginVertical(EditorStyles.helpBox);
 
-        EditorGUILayout.LabelField($"装备套装配置   共 {allSuits.Count} 套 | 装备全集 {allItemInfos.Count} 件", sectionHeaderStyle);
+        EditorGUILayout.BeginHorizontal();
+        string suitCountText = GetSuitFilterModelId() >= 0 ? $"筛选 {filteredSuits.Count}/{allSuits.Count} 套" : $"共 {allSuits.Count} 套";
+        EditorGUILayout.LabelField($"装备套装配置   {suitCountText} | 装备全集 {allItemInfos.Count} 件", sectionHeaderStyle);
+        GUILayout.FlexibleSpace();
+        EditorGUILayout.LabelField("种族筛选:", GUILayout.Width(56));
+        int newFilterIndex = EditorGUILayout.Popup(suitFilterIndex, suitFilterLabels ?? new[] { "全部种族" }, GUILayout.Width(150));
+        if (newFilterIndex != suitFilterIndex)
+        {
+            suitFilterIndex = newFilterIndex;
+            RebuildSuitLabels();
+            RebuildCandidates();
+        }
+        EditorGUILayout.EndHorizontal();
         GUILayout.Space(4);
 
         EditorGUILayout.BeginHorizontal();
 
         EditorGUILayout.LabelField("套装:", GUILayout.Width(36));
-        if (suitLabels != null && suitLabels.Length > 0 && selectSuitIndex >= 0)
+        int filteredSelectIndex = filteredSuits.IndexOf(CurrentSuit);
+        if (suitLabels != null && suitLabels.Length > 0 && filteredSelectIndex >= 0)
         {
-            int newIndex = EditorGUILayout.Popup(selectSuitIndex, suitLabels, GUILayout.Width(280));
-            if (newIndex != selectSuitIndex)
+            int newIndex = EditorGUILayout.Popup(filteredSelectIndex, suitLabels, GUILayout.Width(280));
+            if (newIndex != filteredSelectIndex && newIndex >= 0 && newIndex < filteredSuits.Count)
             {
-                selectSuitIndex = newIndex;
+                selectSuitIndex = allSuits.IndexOf(filteredSuits[newIndex]);
                 RebuildCandidates();
             }
         }
         else
         {
-            EditorGUILayout.LabelField("(无数据)", GUILayout.Width(280));
+            EditorGUILayout.LabelField(GetSuitFilterModelId() >= 0 ? "(该种族无套装)" : "(无数据)", GUILayout.Width(280));
         }
 
         EditorGUILayout.LabelField("新id:", GUILayout.Width(32));
@@ -676,6 +730,8 @@ public class EquipSuitEditorWindow : EditorWindow
         if (newModelIndex != modelIndex && newModelIndex >= 0 && newModelIndex < modelIdValues.Count)
         {
             suit.modelId = modelIdValues[newModelIndex];
+            //编辑当前套装物种时切回全部种族，避免当前套装立即被筛掉
+            suitFilterIndex = 0;
             RebuildSuitLabels();
             RebuildCandidates();
         }
@@ -878,6 +934,8 @@ public class EquipSuitEditorWindow : EditorWindow
             newSuit.slots[slot.itemType] = 0;
         allSuits.Add(newSuit);
         selectSuitIndex = allSuits.Count - 1;
+        //新建套装默认通用物种，切回全部种族确保新套装立即可见
+        suitFilterIndex = 0;
         RebuildSuitLabels();
         RefreshNewSuitIdSuggestion();
         RebuildCandidates();

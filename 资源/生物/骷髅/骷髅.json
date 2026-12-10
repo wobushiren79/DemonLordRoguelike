@@ -1,1 +1,3890 @@
-{"skeleton":{"images":"images/"},"bones":[{"name":"root"}],"slots":[{"name":"Clothes_4_BG","bone":"root","attachment":"Clothes_4_BG"},{"name":"Clothes_5_BG","bone":"root","attachment":"Clothes_5_BG"},{"name":"Hat_Bg_3","bone":"root","attachment":"Hat_Bg_3"},{"name":"Hat_Bg_4","bone":"root","attachment":"Hat_Bg_4"},{"name":"ArmUp_R","bone":"root","attachment":"ArmUp_R"},{"name":"ArmDown_R","bone":"root","attachment":"ArmDown_R"},{"name":"Clothes_7_ArmDown_R","bone":"root","attachment":"Clothes_7_ArmDown_R"},{"name":"Clothes_10_ArmDown_R","bone":"root","attachment":"Clothes_10_ArmDown_R"},{"name":"Clothes_11_ArmDown_R","bone":"root","attachment":"Clothes_11_ArmDown_R"},{"name":"Weapon_R_1","bone":"root","attachment":"Weapon_R_1"},{"name":"Weapon_R_2","bone":"root","attachment":"Weapon_R_2"},{"name":"Weapon_R_3","bone":"root","attachment":"Weapon_R_3"},{"name":"Weapon_R_4","bone":"root","attachment":"Weapon_R_4"},{"name":"Weapon_R_5","bone":"root","attachment":"Weapon_R_5"},{"name":"Weapon_R_6","bone":"root","attachment":"Weapon_R_6"},{"name":"Weapon_R_7","bone":"root","attachment":"Weapon_R_7"},{"name":"Weapon_R_8","bone":"root","attachment":"Weapon_R_8"},{"name":"Weapon_R_9","bone":"root","attachment":"Weapon_R_9"},{"name":"Weapon_R_10","bone":"root","attachment":"Weapon_R_10"},{"name":"Weapon_R_11","bone":"root","attachment":"Weapon_R_11"},{"name":"Weapon_R_12","bone":"root","attachment":"Weapon_R_12"},{"name":"Weapon_R_13","bone":"root","attachment":"Weapon_R_13"},{"name":"Weapon_R_14","bone":"root","attachment":"Weapon_R_14"},{"name":"Weapon_R_15","bone":"root","attachment":"Weapon_R_15"},{"name":"Weapon_R_16","bone":"root","attachment":"Weapon_R_16"},{"name":"Weapon_R_17","bone":"root","attachment":"Weapon_R_17"},{"name":"Weapon_R_18","bone":"root","attachment":"Weapon_R_18"},{"name":"Weapon_R_19","bone":"root","attachment":"Weapon_R_19"},{"name":"Weapon_R_20","bone":"root","attachment":"Weapon_R_20"},{"name":"Palm_R","bone":"root","attachment":"Palm_R"},{"name":"Foot_R","bone":"root","attachment":"Foot_R"},{"name":"Calf_R","bone":"root","attachment":"Calf_R"},{"name":"Thigh_R","bone":"root","attachment":"Thigh_R"},{"name":"Pants_9_Calf_R","bone":"root","attachment":"Pants_9_Calf_R"},{"name":"Pants_11_Calf_R","bone":"root","attachment":"Pants_11_Calf_R"},{"name":"Foot_L","bone":"root","attachment":"Foot_L"},{"name":"Calf_L","bone":"root","attachment":"Calf_L"},{"name":"Thigh_L","bone":"root","attachment":"Thigh_L"},{"name":"Pants_9_Calf_L","bone":"root","attachment":"Pants_9_Calf_L"},{"name":"Pants_11_Calf_L","bone":"root","attachment":"Pants_11_Calf_L"},{"name":"Pelvis","bone":"root","attachment":"Pelvis"},{"name":"Body","bone":"root","attachment":"Body"},{"name":"Pants_1_Pelvis","bone":"root","attachment":"Pants_1_Pelvis"},{"name":"Pants_3_Pelvis","bone":"root","attachment":"Pants_3_Pelvis"},{"name":"Pants_7_Pelvis","bone":"root","attachment":"Pants_7_Pelvis"},{"name":"Pants_9_Pelvis","bone":"root","attachment":"Pants_9_Pelvis"},{"name":"Pants_11_Pelvis","bone":"root","attachment":"Pants_11_Pelvis"},{"name":"Clothes_3_Body","bone":"root","attachment":"Clothes_3_Body"},{"name":"Clothes_4_Body","bone":"root","attachment":"Clothes_4_Body"},{"name":"Clothes_5_Body","bone":"root","attachment":"Clothes_5_Body"},{"name":"Clothes_6_Body","bone":"root","attachment":"Clothes_6_Body"},{"name":"Clothes_7_Body","bone":"root","attachment":"Clothes_7_Body"},{"name":"Clothes_8_Body","bone":"root","attachment":"Clothes_8_Body"},{"name":"Clothes_9_Body","bone":"root","attachment":"Clothes_9_Body"},{"name":"Clothes_11_Body","bone":"root","attachment":"Clothes_11_Body"},{"name":"Clothes_7_ArmUp_R","bone":"root","attachment":"Clothes_7_ArmUp_R"},{"name":"Clothes_10_ArmUp_R","bone":"root","attachment":"Clothes_10_ArmUp_R"},{"name":"Clothes_11_ArmUp_R","bone":"root","attachment":"Clothes_11_ArmUp_R"},{"name":"Weapon_L_1","bone":"root","attachment":"Weapon_L_1"},{"name":"Weapon_L_2","bone":"root","attachment":"Weapon_L_2"},{"name":"Weapon_L_3","bone":"root","attachment":"Weapon_L_3"},{"name":"Weapon_L_4","bone":"root","attachment":"Weapon_L_4"},{"name":"Weapon_L_5","bone":"root","attachment":"Weapon_L_5"},{"name":"Weapon_L_6","bone":"root","attachment":"Weapon_L_6"},{"name":"Weapon_L_7","bone":"root","attachment":"Weapon_L_7"},{"name":"Weapon_L_8","bone":"root","attachment":"Weapon_L_8"},{"name":"Weapon_L_9","bone":"root","attachment":"Weapon_L_9"},{"name":"Weapon_L_10","bone":"root","attachment":"Weapon_L_10"},{"name":"ArmUp_L","bone":"root","attachment":"ArmUp_L"},{"name":"ArmDown_L","bone":"root","attachment":"ArmDown_L"},{"name":"Palm_L","bone":"root","attachment":"Palm_L"},{"name":"Clothes_7_ArmDown_L","bone":"root","attachment":"Clothes_7_ArmDown_L"},{"name":"Clothes_10_ArmDown_L","bone":"root","attachment":"Clothes_10_ArmDown_L"},{"name":"Clothes_11_ArmDown_L","bone":"root","attachment":"Clothes_11_ArmDown_L"},{"name":"Clothes_1_ArmUp_L","bone":"root","attachment":"Clothes_1_ArmUp_L"},{"name":"Clothes_2_ArmUp_L","bone":"root","attachment":"Clothes_2_ArmUp_L"},{"name":"Clothes_3_ArmUp_L","bone":"root","attachment":"Clothes_3_ArmUp_L"},{"name":"Clothes_4_ArmUp_L","bone":"root","attachment":"Clothes_4_ArmUp_L"},{"name":"Clothes_7_ArmUp_L","bone":"root","attachment":"Clothes_7_ArmUp_L"},{"name":"Clothes_9_ArmUp_L","bone":"root","attachment":"Clothes_9_ArmUp_L"},{"name":"Clothes_10_ArmUp_L","bone":"root","attachment":"Clothes_10_ArmUp_L"},{"name":"Clothes_11_ArmUp_L","bone":"root","attachment":"Clothes_11_ArmUp_L"},{"name":"Head_1","bone":"root","attachment":"Head_1"},{"name":"Head_2","bone":"root","attachment":"Head_2"},{"name":"Head_3","bone":"root","attachment":"Head_3"},{"name":"Head_4","bone":"root","attachment":"Head_4"},{"name":"Head_5","bone":"root","attachment":"Head_5"},{"name":"Head_6","bone":"root","attachment":"Head_6"},{"name":"Head_7","bone":"root","attachment":"Head_7"},{"name":"Head_8","bone":"root","attachment":"Head_8"},{"name":"Head_9","bone":"root","attachment":"Head_9"},{"name":"Head_10","bone":"root","attachment":"Head_10"},{"name":"Head_11","bone":"root","attachment":"Head_11"},{"name":"Head_12","bone":"root","attachment":"Head_12"},{"name":"Head_13","bone":"root","attachment":"Head_13"},{"name":"Head_14","bone":"root","attachment":"Head_14"},{"name":"Head_15","bone":"root","attachment":"Head_15"},{"name":"Head_16","bone":"root","attachment":"Head_16"},{"name":"Head_17","bone":"root","attachment":"Head_17"},{"name":"Head_18","bone":"root","attachment":"Head_18"},{"name":"Head_19","bone":"root","attachment":"Head_19"},{"name":"Head_20","bone":"root","attachment":"Head_20"},{"name":"Head_21","bone":"root","attachment":"Head_21"},{"name":"Head_22","bone":"root","attachment":"Head_22"},{"name":"Head_23","bone":"root","attachment":"Head_23"},{"name":"Head_24","bone":"root","attachment":"Head_24"},{"name":"Head_25","bone":"root","attachment":"Head_25"},{"name":"Hat_1","bone":"root","attachment":"Hat_1"},{"name":"Hat_2","bone":"root","attachment":"Hat_2"},{"name":"Hat_3","bone":"root","attachment":"Hat_3"},{"name":"Hat_4","bone":"root","attachment":"Hat_4"},{"name":"Hat_5","bone":"root","attachment":"Hat_5"},{"name":"Hat_6","bone":"root","attachment":"Hat_6"},{"name":"Hat_7","bone":"root","attachment":"Hat_7"}],"skins":{"default":{"Clothes_4_BG":{"Clothes_4_BG":{"x":1.0,"y":43.5,"width":1,"height":1}},"Clothes_5_BG":{"Clothes_5_BG":{"x":2.0,"y":44.5,"width":1,"height":1}},"Hat_Bg_3":{"Hat_Bg_3":{"x":6.0,"y":66.5,"width":1,"height":1}},"Hat_Bg_4":{"Hat_Bg_4":{"x":6.5,"y":67.0,"width":1,"height":1}},"ArmUp_R":{"ArmUp_R":{"x":12.5,"y":50.5,"width":1,"height":1}},"ArmDown_R":{"ArmDown_R":{"x":13.0,"y":39.0,"width":1,"height":1}},"Clothes_7_ArmDown_R":{"Clothes_7_ArmDown_R":{"x":13.0,"y":36.5,"width":1,"height":1}},"Clothes_10_ArmDown_R":{"Clothes_10_ArmDown_R":{"x":14.0,"y":38.5,"width":1,"height":1}},"Clothes_11_ArmDown_R":{"Clothes_11_ArmDown_R":{"x":13.0,"y":38.5,"width":1,"height":1}},"Weapon_R_1":{"Weapon_R_1":{"x":14.0,"y":44.5,"width":1,"height":1}},"Weapon_R_2":{"Weapon_R_2":{"x":14.0,"y":36.5,"width":1,"height":1}},"Weapon_R_3":{"Weapon_R_3":{"x":14.0,"y":36.5,"width":1,"height":1}},"Weapon_R_4":{"Weapon_R_4":{"x":14.0,"y":48.5,"width":1,"height":1}},"Weapon_R_5":{"Weapon_R_5":{"x":14.5,"y":42.0,"width":1,"height":1}},"Weapon_R_6":{"Weapon_R_6":{"x":14.5,"y":51.5,"width":1,"height":1}},"Weapon_R_7":{"Weapon_R_7":{"x":14.5,"y":49.5,"width":1,"height":1}},"Weapon_R_8":{"Weapon_R_8":{"x":14.5,"y":40.5,"width":1,"height":1}},"Weapon_R_9":{"Weapon_R_9":{"x":14.5,"y":51.0,"width":1,"height":1}},"Weapon_R_10":{"Weapon_R_10":{"x":14.5,"y":51.0,"width":1,"height":1}},"Weapon_R_11":{"Weapon_R_11":{"x":14.5,"y":36.5,"width":1,"height":1}},"Weapon_R_12":{"Weapon_R_12":{"x":17.0,"y":36.5,"width":1,"height":1}},"Weapon_R_13":{"Weapon_R_13":{"x":14.0,"y":41.0,"width":1,"height":1}},"Weapon_R_14":{"Weapon_R_14":{"x":14.0,"y":37.5,"width":1,"height":1}},"Weapon_R_15":{"Weapon_R_15":{"x":14.0,"y":35.0,"width":1,"height":1}},"Weapon_R_16":{"Weapon_R_16":{"x":12.5,"y":40.0,"width":1,"height":1}},"Weapon_R_17":{"Weapon_R_17":{"x":14.5,"y":40.0,"width":1,"height":1}},"Weapon_R_18":{"Weapon_R_18":{"x":14.0,"y":38.5,"width":1,"height":1}},"Weapon_R_19":{"Weapon_R_19":{"x":14.5,"y":41.0,"width":1,"height":1}},"Weapon_R_20":{"Weapon_R_20":{"x":14.5,"y":43.0,"width":1,"height":1}},"Palm_R":{"Palm_R":{"x":14.0,"y":30.5,"width":1,"height":1}},"Foot_R":{"Foot_R":{"x":14.0,"y":2.5,"width":1,"height":1}},"Calf_R":{"Calf_R":{"x":12.0,"y":11.0,"width":1,"height":1}},"Thigh_R":{"Thigh_R":{"x":10.5,"y":26.5,"width":1,"height":1}},"Pants_9_Calf_R":{"Pants_9_Calf_R":{"x":11.5,"y":10.5,"width":1,"height":1}},"Pants_11_Calf_R":{"Pants_11_Calf_R":{"x":11.5,"y":12.0,"width":1,"height":1}},"Foot_L":{"Foot_L":{"x":-10.5,"y":3.0,"width":1,"height":1}},"Calf_L":{"Calf_L":{"x":-10.5,"y":11.5,"width":1,"height":1}},"Thigh_L":{"Thigh_L":{"x":-6.0,"y":25.5,"width":1,"height":1}},"Pants_9_Calf_L":{"Pants_9_Calf_L":{"x":-10.0,"y":11.5,"width":1,"height":1}},"Pants_11_Calf_L":{"Pants_11_Calf_L":{"x":-9.0,"y":12.0,"width":1,"height":1}},"Pelvis":{"Pelvis":{"x":0.5,"y":36.0,"width":1,"height":1}},"Body":{"Body":{"x":3.0,"y":48.5,"width":1,"height":1}},"Pants_1_Pelvis":{"Pants_1_Pelvis":{"x":0.5,"y":27.5,"width":1,"height":1}},"Pants_3_Pelvis":{"Pants_3_Pelvis":{"x":-0.5,"y":20.0,"width":1,"height":1}},"Pants_7_Pelvis":{"Pants_7_Pelvis":{"x":0.5,"y":33.0,"width":1,"height":1}},"Pants_9_Pelvis":{"Pants_9_Pelvis":{"x":0.5,"y":28.0,"width":1,"height":1}},"Pants_11_Pelvis":{"Pants_11_Pelvis":{"x":1.0,"y":28.0,"width":1,"height":1}},"Clothes_3_Body":{"Clothes_3_Body":{"x":3.0,"y":54.5,"width":1,"height":1}},"Clothes_4_Body":{"Clothes_4_Body":{"x":2.5,"y":50.0,"width":1,"height":1}},"Clothes_5_Body":{"Clothes_5_Body":{"x":3.5,"y":48.5,"width":1,"height":1}},"Clothes_6_Body":{"Clothes_6_Body":{"x":2.5,"y":51.5,"width":1,"height":1}},"Clothes_7_Body":{"Clothes_7_Body":{"x":2.5,"y":54.5,"width":1,"height":1}},"Clothes_8_Body":{"Clothes_8_Body":{"x":3.0,"y":49.5,"width":1,"height":1}},"Clothes_9_Body":{"Clothes_9_Body":{"x":3.5,"y":55.5,"width":1,"height":1}},"Clothes_11_Body":{"Clothes_11_Body":{"x":3.0,"y":51.0,"width":1,"height":1}},"Clothes_7_ArmUp_R":{"Clothes_7_ArmUp_R":{"x":12.0,"y":54.5,"width":1,"height":1}},"Clothes_10_ArmUp_R":{"Clothes_10_ArmUp_R":{"x":14.5,"y":52.0,"width":1,"height":1}},"Clothes_11_ArmUp_R":{"Clothes_11_ArmUp_R":{"x":13.0,"y":55.0,"width":1,"height":1}},"Weapon_L_1":{"Weapon_L_1":{"x":-15.5,"y":31.0,"width":1,"height":1}},"Weapon_L_2":{"Weapon_L_2":{"x":-13.0,"y":31.0,"width":1,"height":1}},"Weapon_L_3":{"Weapon_L_3":{"x":-16.0,"y":28.0,"width":1,"height":1}},"Weapon_L_4":{"Weapon_L_4":{"x":-16.5,"y":31.5,"width":1,"height":1}},"Weapon_L_5":{"Weapon_L_5":{"x":-16.0,"y":32.0,"width":1,"height":1}},"Weapon_L_6":{"Weapon_L_6":{"x":-17.0,"y":31.5,"width":1,"height":1}},"Weapon_L_7":{"Weapon_L_7":{"x":-16.5,"y":32.0,"width":1,"height":1}},"Weapon_L_8":{"Weapon_L_8":{"x":-16.0,"y":33.5,"width":1,"height":1}},"Weapon_L_9":{"Weapon_L_9":{"x":-12.5,"y":31.0,"width":1,"height":1}},"Weapon_L_10":{"Weapon_L_10":{"x":-16.0,"y":32.0,"width":1,"height":1}},"ArmUp_L":{"ArmUp_L":{"x":-8.0,"y":53.0,"width":1,"height":1}},"ArmDown_L":{"ArmDown_L":{"x":-14.0,"y":42.0,"width":1,"height":1}},"Palm_L":{"Palm_L":{"x":-16.0,"y":32.5,"width":1,"height":1}},"Clothes_7_ArmDown_L":{"Clothes_7_ArmDown_L":{"x":-15.5,"y":39.0,"width":1,"height":1}},"Clothes_10_ArmDown_L":{"Clothes_10_ArmDown_L":{"x":-15.5,"y":41.5,"width":1,"height":1}},"Clothes_11_ArmDown_L":{"Clothes_11_ArmDown_L":{"x":-15.5,"y":41.0,"width":1,"height":1}},"Clothes_1_ArmUp_L":{"Clothes_1_ArmUp_L":{"x":-6.0,"y":57.0,"width":1,"height":1}},"Clothes_2_ArmUp_L":{"Clothes_2_ArmUp_L":{"x":-4.5,"y":57.5,"width":1,"height":1}},"Clothes_3_ArmUp_L":{"Clothes_3_ArmUp_L":{"x":-4.5,"y":58.0,"width":1,"height":1}},"Clothes_4_ArmUp_L":{"Clothes_4_ArmUp_L":{"x":-6.5,"y":54.0,"width":1,"height":1}},"Clothes_7_ArmUp_L":{"Clothes_7_ArmUp_L":{"x":-7.0,"y":55.0,"width":1,"height":1}},"Clothes_9_ArmUp_L":{"Clothes_9_ArmUp_L":{"x":-6.0,"y":55.5,"width":1,"height":1}},"Clothes_10_ArmUp_L":{"Clothes_10_ArmUp_L":{"x":-6.5,"y":56.0,"width":1,"height":1}},"Clothes_11_ArmUp_L":{"Clothes_11_ArmUp_L":{"x":-7.0,"y":55.0,"width":1,"height":1}},"Head_1":{"Head_1":{"x":6.0,"y":67.0,"width":1,"height":1}},"Head_2":{"Head_2":{"x":6.0,"y":67.0,"width":1,"height":1}},"Head_3":{"Head_3":{"x":6.0,"y":67.0,"width":1,"height":1}},"Head_4":{"Head_4":{"x":6.0,"y":67.5,"width":1,"height":1}},"Head_5":{"Head_5":{"x":6.0,"y":67.0,"width":1,"height":1}},"Head_6":{"Head_6":{"x":6.0,"y":67.0,"width":1,"height":1}},"Head_7":{"Head_7":{"x":6.0,"y":67.0,"width":1,"height":1}},"Head_8":{"Head_8":{"x":7.0,"y":67.0,"width":1,"height":1}},"Head_9":{"Head_9":{"x":6.0,"y":67.0,"width":1,"height":1}},"Head_10":{"Head_10":{"x":6.0,"y":67.0,"width":1,"height":1}},"Head_11":{"Head_11":{"x":6.5,"y":67.0,"width":1,"height":1}},"Head_12":{"Head_12":{"x":6.0,"y":67.5,"width":1,"height":1}},"Head_13":{"Head_13":{"x":5.5,"y":66.5,"width":1,"height":1}},"Hat_1":{"Hat_1":{"x":6.5,"y":77.0,"width":1,"height":1}},"Hat_2":{"Hat_2":{"x":1.0,"y":75.5,"width":1,"height":1}},"Hat_3":{"Hat_3":{"x":4.5,"y":67.0,"width":1,"height":1}},"Hat_4":{"Hat_4":{"x":3.5,"y":68.0,"width":1,"height":1}},"Hat_5":{"Hat_5":{"x":6.0,"y":76.0,"width":1,"height":1}},"Hat_6":{"Hat_6":{"x":7.0,"y":67.5,"width":1,"height":1}},"Hat_7":{"Hat_7":{"x":6.5,"y":76.5,"width":1,"height":1}},"Head_14":{"Head_14":{"x":6.0,"y":68.0,"width":1,"height":1}},"Head_15":{"Head_15":{"x":6.5,"y":68.0,"width":1,"height":1}},"Head_16":{"Head_16":{"x":6.5,"y":67.5,"width":1,"height":1}},"Head_17":{"Head_17":{"x":5.0,"y":68.0,"width":1,"height":1}},"Head_18":{"Head_18":{"x":6.0,"y":68.0,"width":1,"height":1}},"Head_19":{"Head_19":{"x":5.0,"y":68.0,"width":1,"height":1}},"Head_20":{"Head_20":{"x":6.5,"y":68.0,"width":1,"height":1}},"Head_21":{"Head_21":{"x":5.5,"y":68.0,"width":1,"height":1}},"Head_22":{"Head_22":{"x":7.0,"y":68.0,"width":1,"height":1}},"Head_23":{"Head_23":{"x":7.0,"y":68.0,"width":1,"height":1}},"Head_24":{"Head_24":{"x":7.0,"y":68.0,"width":1,"height":1}},"Head_25":{"Head_25":{"x":7.0,"y":68.0,"width":1,"height":1}}}}}
+{
+ "skeleton": {
+  "images": "images/"
+ },
+ "bones": [
+  {
+   "name": "root"
+  }
+ ],
+ "slots": [
+  {
+   "name": "Clothes_4_BG",
+   "bone": "root",
+   "attachment": "Clothes_4_BG"
+  },
+  {
+   "name": "Clothes_5_BG",
+   "bone": "root",
+   "attachment": "Clothes_5_BG"
+  },
+  {
+   "name": "Hat_Bg_3",
+   "bone": "root",
+   "attachment": "Hat_Bg_3"
+  },
+  {
+   "name": "Hat_Bg_4",
+   "bone": "root",
+   "attachment": "Hat_Bg_4"
+  },
+  {
+   "name": "Hat_Bg_25",
+   "bone": "root",
+   "attachment": "Hat_Bg_25"
+  },
+  {
+   "name": "ArmUp_R",
+   "bone": "root",
+   "attachment": "ArmUp_R"
+  },
+  {
+   "name": "ArmDown_R",
+   "bone": "root",
+   "attachment": "ArmDown_R"
+  },
+  {
+   "name": "Clothes_7_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_7_ArmDown_R"
+  },
+  {
+   "name": "Clothes_10_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_10_ArmDown_R"
+  },
+  {
+   "name": "Clothes_11_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_11_ArmDown_R"
+  },
+  {
+   "name": "Clothes_17_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_17_ArmDown_R"
+  },
+  {
+   "name": "Clothes_18_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_18_ArmDown_R"
+  },
+  {
+   "name": "Clothes_19_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_19_ArmDown_R"
+  },
+  {
+   "name": "Clothes_20_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_20_ArmDown_R"
+  },
+  {
+   "name": "Clothes_21_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_21_ArmDown_R"
+  },
+  {
+   "name": "Clothes_22_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_22_ArmDown_R"
+  },
+  {
+   "name": "Clothes_23_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_23_ArmDown_R"
+  },
+  {
+   "name": "Clothes_24_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_24_ArmDown_R"
+  },
+  {
+   "name": "Clothes_25_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_25_ArmDown_R"
+  },
+  {
+   "name": "Clothes_39_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_39_ArmDown_R"
+  },
+  {
+   "name": "Clothes_40_ArmDown_R",
+   "bone": "root",
+   "attachment": "Clothes_40_ArmDown_R"
+  },
+  {
+   "name": "Weapon_R_1",
+   "bone": "root",
+   "attachment": "Weapon_R_1"
+  },
+  {
+   "name": "Weapon_R_2",
+   "bone": "root",
+   "attachment": "Weapon_R_2"
+  },
+  {
+   "name": "Weapon_R_3",
+   "bone": "root",
+   "attachment": "Weapon_R_3"
+  },
+  {
+   "name": "Weapon_R_4",
+   "bone": "root",
+   "attachment": "Weapon_R_4"
+  },
+  {
+   "name": "Weapon_R_5",
+   "bone": "root",
+   "attachment": "Weapon_R_5"
+  },
+  {
+   "name": "Weapon_R_6",
+   "bone": "root",
+   "attachment": "Weapon_R_6"
+  },
+  {
+   "name": "Weapon_R_7",
+   "bone": "root",
+   "attachment": "Weapon_R_7"
+  },
+  {
+   "name": "Weapon_R_8",
+   "bone": "root",
+   "attachment": "Weapon_R_8"
+  },
+  {
+   "name": "Weapon_R_9",
+   "bone": "root",
+   "attachment": "Weapon_R_9"
+  },
+  {
+   "name": "Weapon_R_10",
+   "bone": "root",
+   "attachment": "Weapon_R_10"
+  },
+  {
+   "name": "Weapon_R_11",
+   "bone": "root",
+   "attachment": "Weapon_R_11"
+  },
+  {
+   "name": "Weapon_R_12",
+   "bone": "root",
+   "attachment": "Weapon_R_12"
+  },
+  {
+   "name": "Weapon_R_13",
+   "bone": "root",
+   "attachment": "Weapon_R_13"
+  },
+  {
+   "name": "Weapon_R_14",
+   "bone": "root",
+   "attachment": "Weapon_R_14"
+  },
+  {
+   "name": "Weapon_R_15",
+   "bone": "root",
+   "attachment": "Weapon_R_15"
+  },
+  {
+   "name": "Weapon_R_16",
+   "bone": "root",
+   "attachment": "Weapon_R_16"
+  },
+  {
+   "name": "Weapon_R_17",
+   "bone": "root",
+   "attachment": "Weapon_R_17"
+  },
+  {
+   "name": "Weapon_R_18",
+   "bone": "root",
+   "attachment": "Weapon_R_18"
+  },
+  {
+   "name": "Weapon_R_19",
+   "bone": "root",
+   "attachment": "Weapon_R_19"
+  },
+  {
+   "name": "Weapon_R_20",
+   "bone": "root",
+   "attachment": "Weapon_R_20"
+  },
+  {
+   "name": "Weapon_R_21",
+   "bone": "root",
+   "attachment": "Weapon_R_21"
+  },
+  {
+   "name": "Weapon_R_22",
+   "bone": "root",
+   "attachment": "Weapon_R_22"
+  },
+  {
+   "name": "Weapon_R_23",
+   "bone": "root",
+   "attachment": "Weapon_R_23"
+  },
+  {
+   "name": "Weapon_R_24",
+   "bone": "root",
+   "attachment": "Weapon_R_24"
+  },
+  {
+   "name": "Weapon_R_25",
+   "bone": "root",
+   "attachment": "Weapon_R_25"
+  },
+  {
+   "name": "Weapon_R_26",
+   "bone": "root",
+   "attachment": "Weapon_R_26"
+  },
+  {
+   "name": "Weapon_R_27",
+   "bone": "root",
+   "attachment": "Weapon_R_27"
+  },
+  {
+   "name": "Weapon_R_28",
+   "bone": "root",
+   "attachment": "Weapon_R_28"
+  },
+  {
+   "name": "Weapon_R_29",
+   "bone": "root",
+   "attachment": "Weapon_R_29"
+  },
+  {
+   "name": "Weapon_R_30",
+   "bone": "root",
+   "attachment": "Weapon_R_30"
+  },
+  {
+   "name": "Weapon_R_31",
+   "bone": "root",
+   "attachment": "Weapon_R_31"
+  },
+  {
+   "name": "Weapon_R_53",
+   "bone": "root",
+   "attachment": "Weapon_R_53"
+  },
+  {
+   "name": "Weapon_R_54",
+   "bone": "root",
+   "attachment": "Weapon_R_54"
+  },
+  {
+   "name": "Weapon_R_55",
+   "bone": "root",
+   "attachment": "Weapon_R_55"
+  },
+  {
+   "name": "Weapon_R_56",
+   "bone": "root",
+   "attachment": "Weapon_R_56"
+  },
+  {
+   "name": "Weapon_R_57",
+   "bone": "root",
+   "attachment": "Weapon_R_57"
+  },
+  {
+   "name": "Weapon_R_58",
+   "bone": "root",
+   "attachment": "Weapon_R_58"
+  },
+  {
+   "name": "Weapon_R_59",
+   "bone": "root",
+   "attachment": "Weapon_R_59"
+  },
+  {
+   "name": "Weapon_R_60",
+   "bone": "root",
+   "attachment": "Weapon_R_60"
+  },
+  {
+   "name": "Weapon_R_61",
+   "bone": "root",
+   "attachment": "Weapon_R_61"
+  },
+  {
+   "name": "Weapon_R_62",
+   "bone": "root",
+   "attachment": "Weapon_R_62"
+  },
+  {
+   "name": "Weapon_R_63",
+   "bone": "root",
+   "attachment": "Weapon_R_63"
+  },
+  {
+   "name": "Weapon_R_64",
+   "bone": "root",
+   "attachment": "Weapon_R_64"
+  },
+  {
+   "name": "Weapon_R_65",
+   "bone": "root",
+   "attachment": "Weapon_R_65"
+  },
+  {
+   "name": "Palm_R",
+   "bone": "root",
+   "attachment": "Palm_R"
+  },
+  {
+   "name": "Foot_R",
+   "bone": "root",
+   "attachment": "Foot_R"
+  },
+  {
+   "name": "Calf_R",
+   "bone": "root",
+   "attachment": "Calf_R"
+  },
+  {
+   "name": "Thigh_R",
+   "bone": "root",
+   "attachment": "Thigh_R"
+  },
+  {
+   "name": "Pants_9_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_9_Calf_R"
+  },
+  {
+   "name": "Pants_11_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_11_Calf_R"
+  },
+  {
+   "name": "Pants_17_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_17_Calf_R"
+  },
+  {
+   "name": "Pants_18_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_18_Calf_R"
+  },
+  {
+   "name": "Pants_19_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_19_Calf_R"
+  },
+  {
+   "name": "Pants_20_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_20_Calf_R"
+  },
+  {
+   "name": "Pants_21_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_21_Calf_R"
+  },
+  {
+   "name": "Pants_22_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_22_Calf_R"
+  },
+  {
+   "name": "Pants_24_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_24_Calf_R"
+  },
+  {
+   "name": "Pants_38_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_38_Calf_R"
+  },
+  {
+   "name": "Pants_39_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_39_Calf_R"
+  },
+  {
+   "name": "Pants_40_Calf_R",
+   "bone": "root",
+   "attachment": "Pants_40_Calf_R"
+  },
+  {
+   "name": "Foot_L",
+   "bone": "root",
+   "attachment": "Foot_L"
+  },
+  {
+   "name": "Calf_L",
+   "bone": "root",
+   "attachment": "Calf_L"
+  },
+  {
+   "name": "Thigh_L",
+   "bone": "root",
+   "attachment": "Thigh_L"
+  },
+  {
+   "name": "Pants_9_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_9_Calf_L"
+  },
+  {
+   "name": "Pants_11_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_11_Calf_L"
+  },
+  {
+   "name": "Pants_17_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_17_Calf_L"
+  },
+  {
+   "name": "Pants_18_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_18_Calf_L"
+  },
+  {
+   "name": "Pants_19_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_19_Calf_L"
+  },
+  {
+   "name": "Pants_20_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_20_Calf_L"
+  },
+  {
+   "name": "Pants_21_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_21_Calf_L"
+  },
+  {
+   "name": "Pants_22_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_22_Calf_L"
+  },
+  {
+   "name": "Pants_24_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_24_Calf_L"
+  },
+  {
+   "name": "Pants_38_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_38_Calf_L"
+  },
+  {
+   "name": "Pants_39_Calf_L",
+   "bone": "root",
+   "attachment": "Pants_39_Calf_L"
+  },
+  {
+   "name": "Pelvis",
+   "bone": "root",
+   "attachment": "Pelvis"
+  },
+  {
+   "name": "Body",
+   "bone": "root",
+   "attachment": "Body"
+  },
+  {
+   "name": "Pants_1_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_1_Pelvis"
+  },
+  {
+   "name": "Pants_3_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_3_Pelvis"
+  },
+  {
+   "name": "Pants_7_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_7_Pelvis"
+  },
+  {
+   "name": "Pants_9_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_9_Pelvis"
+  },
+  {
+   "name": "Pants_11_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_11_Pelvis"
+  },
+  {
+   "name": "Pants_12_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_12_Pelvis"
+  },
+  {
+   "name": "Pants_13_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_13_Pelvis"
+  },
+  {
+   "name": "Pants_14_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_14_Pelvis"
+  },
+  {
+   "name": "Pants_15_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_15_Pelvis"
+  },
+  {
+   "name": "Pants_16_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_16_Pelvis"
+  },
+  {
+   "name": "Pants_17_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_17_Pelvis"
+  },
+  {
+   "name": "Pants_18_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_18_Pelvis"
+  },
+  {
+   "name": "Pants_19_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_19_Pelvis"
+  },
+  {
+   "name": "Pants_20_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_20_Pelvis"
+  },
+  {
+   "name": "Pants_21_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_21_Pelvis"
+  },
+  {
+   "name": "Pants_22_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_22_Pelvis"
+  },
+  {
+   "name": "Pants_23_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_23_Pelvis"
+  },
+  {
+   "name": "Pants_24_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_24_Pelvis"
+  },
+  {
+   "name": "Pants_25_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_25_Pelvis"
+  },
+  {
+   "name": "Pants_38_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_38_Pelvis"
+  },
+  {
+   "name": "Pants_39_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_39_Pelvis"
+  },
+  {
+   "name": "Pants_40_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_40_Pelvis"
+  },
+  {
+   "name": "Pants_41_Pelvis",
+   "bone": "root",
+   "attachment": "Pants_41_Pelvis"
+  },
+  {
+   "name": "Clothes_3_Body",
+   "bone": "root",
+   "attachment": "Clothes_3_Body"
+  },
+  {
+   "name": "Clothes_4_Body",
+   "bone": "root",
+   "attachment": "Clothes_4_Body"
+  },
+  {
+   "name": "Clothes_5_Body",
+   "bone": "root",
+   "attachment": "Clothes_5_Body"
+  },
+  {
+   "name": "Clothes_6_Body",
+   "bone": "root",
+   "attachment": "Clothes_6_Body"
+  },
+  {
+   "name": "Clothes_7_Body",
+   "bone": "root",
+   "attachment": "Clothes_7_Body"
+  },
+  {
+   "name": "Clothes_8_Body",
+   "bone": "root",
+   "attachment": "Clothes_8_Body"
+  },
+  {
+   "name": "Clothes_9_Body",
+   "bone": "root",
+   "attachment": "Clothes_9_Body"
+  },
+  {
+   "name": "Clothes_11_Body",
+   "bone": "root",
+   "attachment": "Clothes_11_Body"
+  },
+  {
+   "name": "Clothes_12_Body",
+   "bone": "root",
+   "attachment": "Clothes_12_Body"
+  },
+  {
+   "name": "Clothes_13_Body",
+   "bone": "root",
+   "attachment": "Clothes_13_Body"
+  },
+  {
+   "name": "Clothes_14_Body",
+   "bone": "root",
+   "attachment": "Clothes_14_Body"
+  },
+  {
+   "name": "Clothes_15_Body",
+   "bone": "root",
+   "attachment": "Clothes_15_Body"
+  },
+  {
+   "name": "Clothes_16_Body",
+   "bone": "root",
+   "attachment": "Clothes_16_Body"
+  },
+  {
+   "name": "Clothes_17_Body",
+   "bone": "root",
+   "attachment": "Clothes_17_Body"
+  },
+  {
+   "name": "Clothes_18_Body",
+   "bone": "root",
+   "attachment": "Clothes_18_Body"
+  },
+  {
+   "name": "Clothes_19_Body",
+   "bone": "root",
+   "attachment": "Clothes_19_Body"
+  },
+  {
+   "name": "Clothes_20_Body",
+   "bone": "root",
+   "attachment": "Clothes_20_Body"
+  },
+  {
+   "name": "Clothes_21_Body",
+   "bone": "root",
+   "attachment": "Clothes_21_Body"
+  },
+  {
+   "name": "Clothes_22_Body",
+   "bone": "root",
+   "attachment": "Clothes_22_Body"
+  },
+  {
+   "name": "Clothes_23_Body",
+   "bone": "root",
+   "attachment": "Clothes_23_Body"
+  },
+  {
+   "name": "Clothes_24_Body",
+   "bone": "root",
+   "attachment": "Clothes_24_Body"
+  },
+  {
+   "name": "Clothes_25_Body",
+   "bone": "root",
+   "attachment": "Clothes_25_Body"
+  },
+  {
+   "name": "Clothes_38_Body",
+   "bone": "root",
+   "attachment": "Clothes_38_Body"
+  },
+  {
+   "name": "Clothes_39_Body",
+   "bone": "root",
+   "attachment": "Clothes_39_Body"
+  },
+  {
+   "name": "Clothes_40_Body",
+   "bone": "root",
+   "attachment": "Clothes_40_Body"
+  },
+  {
+   "name": "Clothes_41_Body",
+   "bone": "root",
+   "attachment": "Clothes_41_Body"
+  },
+  {
+   "name": "Clothes_7_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_7_ArmUp_R"
+  },
+  {
+   "name": "Clothes_10_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_10_ArmUp_R"
+  },
+  {
+   "name": "Clothes_11_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_11_ArmUp_R"
+  },
+  {
+   "name": "Clothes_17_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_17_ArmUp_R"
+  },
+  {
+   "name": "Clothes_18_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_18_ArmUp_R"
+  },
+  {
+   "name": "Clothes_19_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_19_ArmUp_R"
+  },
+  {
+   "name": "Clothes_20_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_20_ArmUp_R"
+  },
+  {
+   "name": "Clothes_21_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_21_ArmUp_R"
+  },
+  {
+   "name": "Clothes_22_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_22_ArmUp_R"
+  },
+  {
+   "name": "Clothes_23_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_23_ArmUp_R"
+  },
+  {
+   "name": "Clothes_24_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_24_ArmUp_R"
+  },
+  {
+   "name": "Clothes_25_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_25_ArmUp_R"
+  },
+  {
+   "name": "Clothes_41_ArmUp_R",
+   "bone": "root",
+   "attachment": "Clothes_41_ArmUp_R"
+  },
+  {
+   "name": "Weapon_L_1",
+   "bone": "root",
+   "attachment": "Weapon_L_1"
+  },
+  {
+   "name": "Weapon_L_2",
+   "bone": "root",
+   "attachment": "Weapon_L_2"
+  },
+  {
+   "name": "Weapon_L_3",
+   "bone": "root",
+   "attachment": "Weapon_L_3"
+  },
+  {
+   "name": "Weapon_L_4",
+   "bone": "root",
+   "attachment": "Weapon_L_4"
+  },
+  {
+   "name": "Weapon_L_5",
+   "bone": "root",
+   "attachment": "Weapon_L_5"
+  },
+  {
+   "name": "Weapon_L_6",
+   "bone": "root",
+   "attachment": "Weapon_L_6"
+  },
+  {
+   "name": "Weapon_L_7",
+   "bone": "root",
+   "attachment": "Weapon_L_7"
+  },
+  {
+   "name": "Weapon_L_8",
+   "bone": "root",
+   "attachment": "Weapon_L_8"
+  },
+  {
+   "name": "Weapon_L_9",
+   "bone": "root",
+   "attachment": "Weapon_L_9"
+  },
+  {
+   "name": "Weapon_L_10",
+   "bone": "root",
+   "attachment": "Weapon_L_10"
+  },
+  {
+   "name": "Weapon_L_11",
+   "bone": "root",
+   "attachment": "Weapon_L_11"
+  },
+  {
+   "name": "Weapon_L_12",
+   "bone": "root",
+   "attachment": "Weapon_L_12"
+  },
+  {
+   "name": "Weapon_L_13",
+   "bone": "root",
+   "attachment": "Weapon_L_13"
+  },
+  {
+   "name": "Weapon_L_14",
+   "bone": "root",
+   "attachment": "Weapon_L_14"
+  },
+  {
+   "name": "Weapon_L_15",
+   "bone": "root",
+   "attachment": "Weapon_L_15"
+  },
+  {
+   "name": "Weapon_L_16",
+   "bone": "root",
+   "attachment": "Weapon_L_16"
+  },
+  {
+   "name": "Weapon_L_17",
+   "bone": "root",
+   "attachment": "Weapon_L_17"
+  },
+  {
+   "name": "Weapon_L_18",
+   "bone": "root",
+   "attachment": "Weapon_L_18"
+  },
+  {
+   "name": "Weapon_L_19",
+   "bone": "root",
+   "attachment": "Weapon_L_19"
+  },
+  {
+   "name": "Weapon_L_20",
+   "bone": "root",
+   "attachment": "Weapon_L_20"
+  },
+  {
+   "name": "Weapon_L_21",
+   "bone": "root",
+   "attachment": "Weapon_L_21"
+  },
+  {
+   "name": "Weapon_L_22",
+   "bone": "root",
+   "attachment": "Weapon_L_22"
+  },
+  {
+   "name": "Weapon_L_23",
+   "bone": "root",
+   "attachment": "Weapon_L_23"
+  },
+  {
+   "name": "Weapon_L_24",
+   "bone": "root",
+   "attachment": "Weapon_L_24"
+  },
+  {
+   "name": "Weapon_L_25",
+   "bone": "root",
+   "attachment": "Weapon_L_25"
+  },
+  {
+   "name": "Weapon_L_26",
+   "bone": "root",
+   "attachment": "Weapon_L_26"
+  },
+  {
+   "name": "Weapon_L_27",
+   "bone": "root",
+   "attachment": "Weapon_L_27"
+  },
+  {
+   "name": "Weapon_L_28",
+   "bone": "root",
+   "attachment": "Weapon_L_28"
+  },
+  {
+   "name": "Weapon_L_29",
+   "bone": "root",
+   "attachment": "Weapon_L_29"
+  },
+  {
+   "name": "Weapon_L_30",
+   "bone": "root",
+   "attachment": "Weapon_L_30"
+  },
+  {
+   "name": "Weapon_L_31",
+   "bone": "root",
+   "attachment": "Weapon_L_31"
+  },
+  {
+   "name": "Weapon_L_32",
+   "bone": "root",
+   "attachment": "Weapon_L_32"
+  },
+  {
+   "name": "Weapon_L_33",
+   "bone": "root",
+   "attachment": "Weapon_L_33"
+  },
+  {
+   "name": "Weapon_L_34",
+   "bone": "root",
+   "attachment": "Weapon_L_34"
+  },
+  {
+   "name": "Weapon_L_35",
+   "bone": "root",
+   "attachment": "Weapon_L_35"
+  },
+  {
+   "name": "Weapon_L_36",
+   "bone": "root",
+   "attachment": "Weapon_L_36"
+  },
+  {
+   "name": "Weapon_L_37",
+   "bone": "root",
+   "attachment": "Weapon_L_37"
+  },
+  {
+   "name": "Weapon_L_38",
+   "bone": "root",
+   "attachment": "Weapon_L_38"
+  },
+  {
+   "name": "Weapon_L_39",
+   "bone": "root",
+   "attachment": "Weapon_L_39"
+  },
+  {
+   "name": "Weapon_L_40",
+   "bone": "root",
+   "attachment": "Weapon_L_40"
+  },
+  {
+   "name": "Weapon_L_41",
+   "bone": "root",
+   "attachment": "Weapon_L_41"
+  },
+  {
+   "name": "Weapon_L_42",
+   "bone": "root",
+   "attachment": "Weapon_L_42"
+  },
+  {
+   "name": "ArmUp_L",
+   "bone": "root",
+   "attachment": "ArmUp_L"
+  },
+  {
+   "name": "ArmDown_L",
+   "bone": "root",
+   "attachment": "ArmDown_L"
+  },
+  {
+   "name": "Palm_L",
+   "bone": "root",
+   "attachment": "Palm_L"
+  },
+  {
+   "name": "Clothes_7_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_7_ArmDown_L"
+  },
+  {
+   "name": "Clothes_10_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_10_ArmDown_L"
+  },
+  {
+   "name": "Clothes_11_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_11_ArmDown_L"
+  },
+  {
+   "name": "Clothes_17_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_17_ArmDown_L"
+  },
+  {
+   "name": "Clothes_18_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_18_ArmDown_L"
+  },
+  {
+   "name": "Clothes_19_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_19_ArmDown_L"
+  },
+  {
+   "name": "Clothes_20_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_20_ArmDown_L"
+  },
+  {
+   "name": "Clothes_21_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_21_ArmDown_L"
+  },
+  {
+   "name": "Clothes_22_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_22_ArmDown_L"
+  },
+  {
+   "name": "Clothes_23_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_23_ArmDown_L"
+  },
+  {
+   "name": "Clothes_24_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_24_ArmDown_L"
+  },
+  {
+   "name": "Clothes_25_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_25_ArmDown_L"
+  },
+  {
+   "name": "Clothes_39_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_39_ArmDown_L"
+  },
+  {
+   "name": "Clothes_40_ArmDown_L",
+   "bone": "root",
+   "attachment": "Clothes_40_ArmDown_L"
+  },
+  {
+   "name": "Clothes_1_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_1_ArmUp_L"
+  },
+  {
+   "name": "Clothes_2_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_2_ArmUp_L"
+  },
+  {
+   "name": "Clothes_3_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_3_ArmUp_L"
+  },
+  {
+   "name": "Clothes_4_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_4_ArmUp_L"
+  },
+  {
+   "name": "Clothes_7_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_7_ArmUp_L"
+  },
+  {
+   "name": "Clothes_9_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_9_ArmUp_L"
+  },
+  {
+   "name": "Clothes_10_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_10_ArmUp_L"
+  },
+  {
+   "name": "Clothes_11_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_11_ArmUp_L"
+  },
+  {
+   "name": "Clothes_12_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_12_ArmUp_L"
+  },
+  {
+   "name": "Clothes_17_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_17_ArmUp_L"
+  },
+  {
+   "name": "Clothes_18_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_18_ArmUp_L"
+  },
+  {
+   "name": "Clothes_19_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_19_ArmUp_L"
+  },
+  {
+   "name": "Clothes_20_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_20_ArmUp_L"
+  },
+  {
+   "name": "Clothes_21_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_21_ArmUp_L"
+  },
+  {
+   "name": "Clothes_22_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_22_ArmUp_L"
+  },
+  {
+   "name": "Clothes_23_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_23_ArmUp_L"
+  },
+  {
+   "name": "Clothes_24_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_24_ArmUp_L"
+  },
+  {
+   "name": "Clothes_25_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_25_ArmUp_L"
+  },
+  {
+   "name": "Clothes_40_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_40_ArmUp_L"
+  },
+  {
+   "name": "Clothes_41_ArmUp_L",
+   "bone": "root",
+   "attachment": "Clothes_41_ArmUp_L"
+  },
+  {
+   "name": "Head_1",
+   "bone": "root",
+   "attachment": "Head_1"
+  },
+  {
+   "name": "Head_2",
+   "bone": "root",
+   "attachment": "Head_2"
+  },
+  {
+   "name": "Head_3",
+   "bone": "root",
+   "attachment": "Head_3"
+  },
+  {
+   "name": "Head_4",
+   "bone": "root",
+   "attachment": "Head_4"
+  },
+  {
+   "name": "Head_5",
+   "bone": "root",
+   "attachment": "Head_5"
+  },
+  {
+   "name": "Head_6",
+   "bone": "root",
+   "attachment": "Head_6"
+  },
+  {
+   "name": "Head_7",
+   "bone": "root",
+   "attachment": "Head_7"
+  },
+  {
+   "name": "Head_8",
+   "bone": "root",
+   "attachment": "Head_8"
+  },
+  {
+   "name": "Head_9",
+   "bone": "root",
+   "attachment": "Head_9"
+  },
+  {
+   "name": "Head_10",
+   "bone": "root",
+   "attachment": "Head_10"
+  },
+  {
+   "name": "Head_11",
+   "bone": "root",
+   "attachment": "Head_11"
+  },
+  {
+   "name": "Head_12",
+   "bone": "root",
+   "attachment": "Head_12"
+  },
+  {
+   "name": "Head_13",
+   "bone": "root",
+   "attachment": "Head_13"
+  },
+  {
+   "name": "Head_14",
+   "bone": "root",
+   "attachment": "Head_14"
+  },
+  {
+   "name": "Head_15",
+   "bone": "root",
+   "attachment": "Head_15"
+  },
+  {
+   "name": "Head_16",
+   "bone": "root",
+   "attachment": "Head_16"
+  },
+  {
+   "name": "Head_17",
+   "bone": "root",
+   "attachment": "Head_17"
+  },
+  {
+   "name": "Head_18",
+   "bone": "root",
+   "attachment": "Head_18"
+  },
+  {
+   "name": "Head_19",
+   "bone": "root",
+   "attachment": "Head_19"
+  },
+  {
+   "name": "Head_20",
+   "bone": "root",
+   "attachment": "Head_20"
+  },
+  {
+   "name": "Head_21",
+   "bone": "root",
+   "attachment": "Head_21"
+  },
+  {
+   "name": "Head_22",
+   "bone": "root",
+   "attachment": "Head_22"
+  },
+  {
+   "name": "Head_23",
+   "bone": "root",
+   "attachment": "Head_23"
+  },
+  {
+   "name": "Head_24",
+   "bone": "root",
+   "attachment": "Head_24"
+  },
+  {
+   "name": "Head_25",
+   "bone": "root",
+   "attachment": "Head_25"
+  },
+  {
+   "name": "Head_26",
+   "bone": "root",
+   "attachment": "Head_26"
+  },
+  {
+   "name": "Head_27",
+   "bone": "root",
+   "attachment": "Head_27"
+  },
+  {
+   "name": "Head_28",
+   "bone": "root",
+   "attachment": "Head_28"
+  },
+  {
+   "name": "Head_29",
+   "bone": "root",
+   "attachment": "Head_29"
+  },
+  {
+   "name": "Head_30",
+   "bone": "root",
+   "attachment": "Head_30"
+  },
+  {
+   "name": "Head_31",
+   "bone": "root",
+   "attachment": "Head_31"
+  },
+  {
+   "name": "Head_32",
+   "bone": "root",
+   "attachment": "Head_32"
+  },
+  {
+   "name": "Head_33",
+   "bone": "root",
+   "attachment": "Head_33"
+  },
+  {
+   "name": "Head_34",
+   "bone": "root",
+   "attachment": "Head_34"
+  },
+  {
+   "name": "Head_35",
+   "bone": "root",
+   "attachment": "Head_35"
+  },
+  {
+   "name": "Head_36",
+   "bone": "root",
+   "attachment": "Head_36"
+  },
+  {
+   "name": "Head_37",
+   "bone": "root",
+   "attachment": "Head_37"
+  },
+  {
+   "name": "Head_38",
+   "bone": "root",
+   "attachment": "Head_38"
+  },
+  {
+   "name": "Hat_1",
+   "bone": "root",
+   "attachment": "Hat_1"
+  },
+  {
+   "name": "Hat_2",
+   "bone": "root",
+   "attachment": "Hat_2"
+  },
+  {
+   "name": "Hat_3",
+   "bone": "root",
+   "attachment": "Hat_3"
+  },
+  {
+   "name": "Hat_4",
+   "bone": "root",
+   "attachment": "Hat_4"
+  },
+  {
+   "name": "Hat_5",
+   "bone": "root",
+   "attachment": "Hat_5"
+  },
+  {
+   "name": "Hat_6",
+   "bone": "root",
+   "attachment": "Hat_6"
+  },
+  {
+   "name": "Hat_7",
+   "bone": "root",
+   "attachment": "Hat_7"
+  },
+  {
+   "name": "Hat_12",
+   "bone": "root",
+   "attachment": "Hat_12"
+  },
+  {
+   "name": "Hat_13",
+   "bone": "root",
+   "attachment": "Hat_13"
+  },
+  {
+   "name": "Hat_14",
+   "bone": "root",
+   "attachment": "Hat_14"
+  },
+  {
+   "name": "Hat_15",
+   "bone": "root",
+   "attachment": "Hat_15"
+  },
+  {
+   "name": "Hat_16",
+   "bone": "root",
+   "attachment": "Hat_16"
+  },
+  {
+   "name": "Hat_17",
+   "bone": "root",
+   "attachment": "Hat_17"
+  },
+  {
+   "name": "Hat_18",
+   "bone": "root",
+   "attachment": "Hat_18"
+  },
+  {
+   "name": "Hat_19",
+   "bone": "root",
+   "attachment": "Hat_19"
+  },
+  {
+   "name": "Hat_20",
+   "bone": "root",
+   "attachment": "Hat_20"
+  },
+  {
+   "name": "Hat_21",
+   "bone": "root",
+   "attachment": "Hat_21"
+  },
+  {
+   "name": "Hat_22",
+   "bone": "root",
+   "attachment": "Hat_22"
+  },
+  {
+   "name": "Hat_23",
+   "bone": "root",
+   "attachment": "Hat_23"
+  },
+  {
+   "name": "Hat_24",
+   "bone": "root",
+   "attachment": "Hat_24"
+  },
+  {
+   "name": "Hat_25",
+   "bone": "root",
+   "attachment": "Hat_25"
+  },
+  {
+   "name": "Hat_41",
+   "bone": "root",
+   "attachment": "Hat_41"
+  }
+ ],
+ "skins": {
+  "default": {
+   "Clothes_4_BG": {
+    "Clothes_4_BG": {
+     "x": 1.0,
+     "y": 43.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_5_BG": {
+    "Clothes_5_BG": {
+     "x": 2.0,
+     "y": 44.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_Bg_3": {
+    "Hat_Bg_3": {
+     "x": 6.0,
+     "y": 66.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_Bg_4": {
+    "Hat_Bg_4": {
+     "x": 6.5,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_Bg_25": {
+    "Hat_Bg_25": {
+     "x": 7.5,
+     "y": 71.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "ArmUp_R": {
+    "ArmUp_R": {
+     "x": 12.5,
+     "y": 50.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "ArmDown_R": {
+    "ArmDown_R": {
+     "x": 13.0,
+     "y": 39.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_7_ArmDown_R": {
+    "Clothes_7_ArmDown_R": {
+     "x": 13.0,
+     "y": 36.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_10_ArmDown_R": {
+    "Clothes_10_ArmDown_R": {
+     "x": 14.0,
+     "y": 38.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_11_ArmDown_R": {
+    "Clothes_11_ArmDown_R": {
+     "x": 13.0,
+     "y": 38.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_17_ArmDown_R": {
+    "Clothes_17_ArmDown_R": {
+     "x": 12.5,
+     "y": 38.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_18_ArmDown_R": {
+    "Clothes_18_ArmDown_R": {
+     "x": 12.5,
+     "y": 38.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_19_ArmDown_R": {
+    "Clothes_19_ArmDown_R": {
+     "x": 13.0,
+     "y": 38.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_20_ArmDown_R": {
+    "Clothes_20_ArmDown_R": {
+     "x": 12.5,
+     "y": 39.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_21_ArmDown_R": {
+    "Clothes_21_ArmDown_R": {
+     "x": 12.5,
+     "y": 38.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_22_ArmDown_R": {
+    "Clothes_22_ArmDown_R": {
+     "x": 12.5,
+     "y": 39.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_23_ArmDown_R": {
+    "Clothes_23_ArmDown_R": {
+     "x": 13.0,
+     "y": 39.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_24_ArmDown_R": {
+    "Clothes_24_ArmDown_R": {
+     "x": 14.0,
+     "y": 38.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_25_ArmDown_R": {
+    "Clothes_25_ArmDown_R": {
+     "x": 13.0,
+     "y": 42.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_39_ArmDown_R": {
+    "Clothes_39_ArmDown_R": {
+     "x": 14.0,
+     "y": 35.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_40_ArmDown_R": {
+    "Clothes_40_ArmDown_R": {
+     "x": 14.0,
+     "y": 36.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_1": {
+    "Weapon_R_1": {
+     "x": 14.0,
+     "y": 44.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_2": {
+    "Weapon_R_2": {
+     "x": 14.0,
+     "y": 36.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_3": {
+    "Weapon_R_3": {
+     "x": 14.0,
+     "y": 36.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_4": {
+    "Weapon_R_4": {
+     "x": 14.0,
+     "y": 48.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_5": {
+    "Weapon_R_5": {
+     "x": 14.5,
+     "y": 42.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_6": {
+    "Weapon_R_6": {
+     "x": 14.5,
+     "y": 51.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_7": {
+    "Weapon_R_7": {
+     "x": 14.5,
+     "y": 49.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_8": {
+    "Weapon_R_8": {
+     "x": 14.5,
+     "y": 40.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_9": {
+    "Weapon_R_9": {
+     "x": 14.5,
+     "y": 51.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_10": {
+    "Weapon_R_10": {
+     "x": 14.5,
+     "y": 51.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_11": {
+    "Weapon_R_11": {
+     "x": 14.5,
+     "y": 36.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_12": {
+    "Weapon_R_12": {
+     "x": 17.0,
+     "y": 36.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_13": {
+    "Weapon_R_13": {
+     "x": 14.0,
+     "y": 41.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_14": {
+    "Weapon_R_14": {
+     "x": 14.0,
+     "y": 37.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_15": {
+    "Weapon_R_15": {
+     "x": 14.0,
+     "y": 35.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_16": {
+    "Weapon_R_16": {
+     "x": 12.5,
+     "y": 40.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_17": {
+    "Weapon_R_17": {
+     "x": 14.5,
+     "y": 40.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_18": {
+    "Weapon_R_18": {
+     "x": 14.0,
+     "y": 38.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_19": {
+    "Weapon_R_19": {
+     "x": 14.5,
+     "y": 41.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_20": {
+    "Weapon_R_20": {
+     "x": 14.5,
+     "y": 43.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_21": {
+    "Weapon_R_21": {
+     "x": 15.0,
+     "y": 37.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_22": {
+    "Weapon_R_22": {
+     "x": 16.0,
+     "y": 38.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_23": {
+    "Weapon_R_23": {
+     "x": 14.5,
+     "y": 40.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_24": {
+    "Weapon_R_24": {
+     "x": 14.5,
+     "y": 37.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_25": {
+    "Weapon_R_25": {
+     "x": 23.0,
+     "y": 38.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_26": {
+    "Weapon_R_26": {
+     "x": 14.0,
+     "y": 36.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_27": {
+    "Weapon_R_27": {
+     "x": 14.0,
+     "y": 39.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_28": {
+    "Weapon_R_28": {
+     "x": 16.0,
+     "y": 40.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_29": {
+    "Weapon_R_29": {
+     "x": 14.5,
+     "y": 38.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_30": {
+    "Weapon_R_30": {
+     "x": 13.5,
+     "y": 36.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_31": {
+    "Weapon_R_31": {
+     "x": 15.5,
+     "y": 40.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_53": {
+    "Weapon_R_53": {
+     "x": 14.5,
+     "y": 46.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_54": {
+    "Weapon_R_54": {
+     "x": 14.5,
+     "y": 50.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_55": {
+    "Weapon_R_55": {
+     "x": 14.0,
+     "y": 49.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_56": {
+    "Weapon_R_56": {
+     "x": 14.5,
+     "y": 50.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_57": {
+    "Weapon_R_57": {
+     "x": 14.0,
+     "y": 51.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_58": {
+    "Weapon_R_58": {
+     "x": 14.5,
+     "y": 51.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_59": {
+    "Weapon_R_59": {
+     "x": 14.0,
+     "y": 50.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_60": {
+    "Weapon_R_60": {
+     "x": 14.5,
+     "y": 48.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_61": {
+    "Weapon_R_61": {
+     "x": 14.5,
+     "y": 51.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_62": {
+    "Weapon_R_62": {
+     "x": 14.0,
+     "y": 46.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_63": {
+    "Weapon_R_63": {
+     "x": 14.5,
+     "y": 49.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_64": {
+    "Weapon_R_64": {
+     "x": 14.5,
+     "y": 51.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_R_65": {
+    "Weapon_R_65": {
+     "x": 15.0,
+     "y": 48.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Palm_R": {
+    "Palm_R": {
+     "x": 14.0,
+     "y": 30.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Foot_R": {
+    "Foot_R": {
+     "x": 14.0,
+     "y": 2.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Calf_R": {
+    "Calf_R": {
+     "x": 12.0,
+     "y": 11.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Thigh_R": {
+    "Thigh_R": {
+     "x": 10.5,
+     "y": 26.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_9_Calf_R": {
+    "Pants_9_Calf_R": {
+     "x": 11.5,
+     "y": 10.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_11_Calf_R": {
+    "Pants_11_Calf_R": {
+     "x": 11.5,
+     "y": 12.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_17_Calf_R": {
+    "Pants_17_Calf_R": {
+     "x": 12.0,
+     "y": 12.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_18_Calf_R": {
+    "Pants_18_Calf_R": {
+     "x": 13.0,
+     "y": 11.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_19_Calf_R": {
+    "Pants_19_Calf_R": {
+     "x": 12.5,
+     "y": 12.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_20_Calf_R": {
+    "Pants_20_Calf_R": {
+     "x": 12.5,
+     "y": 12.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_21_Calf_R": {
+    "Pants_21_Calf_R": {
+     "x": 13.0,
+     "y": 12.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_22_Calf_R": {
+    "Pants_22_Calf_R": {
+     "x": 11.0,
+     "y": 9.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_24_Calf_R": {
+    "Pants_24_Calf_R": {
+     "x": 13.0,
+     "y": 12.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_38_Calf_R": {
+    "Pants_38_Calf_R": {
+     "x": 11.5,
+     "y": 5.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_39_Calf_R": {
+    "Pants_39_Calf_R": {
+     "x": 11.5,
+     "y": 5.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_40_Calf_R": {
+    "Pants_40_Calf_R": {
+     "x": 12.0,
+     "y": 11.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Foot_L": {
+    "Foot_L": {
+     "x": -10.5,
+     "y": 3.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Calf_L": {
+    "Calf_L": {
+     "x": -10.5,
+     "y": 11.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Thigh_L": {
+    "Thigh_L": {
+     "x": -6.0,
+     "y": 25.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_9_Calf_L": {
+    "Pants_9_Calf_L": {
+     "x": -10.0,
+     "y": 11.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_11_Calf_L": {
+    "Pants_11_Calf_L": {
+     "x": -9.0,
+     "y": 12.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_17_Calf_L": {
+    "Pants_17_Calf_L": {
+     "x": -9.5,
+     "y": 12.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_18_Calf_L": {
+    "Pants_18_Calf_L": {
+     "x": -8.5,
+     "y": 12.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_19_Calf_L": {
+    "Pants_19_Calf_L": {
+     "x": -9.0,
+     "y": 11.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_20_Calf_L": {
+    "Pants_20_Calf_L": {
+     "x": -9.5,
+     "y": 12.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_21_Calf_L": {
+    "Pants_21_Calf_L": {
+     "x": -8.5,
+     "y": 12.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_22_Calf_L": {
+    "Pants_22_Calf_L": {
+     "x": -11.0,
+     "y": 10.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_24_Calf_L": {
+    "Pants_24_Calf_L": {
+     "x": -8.0,
+     "y": 13.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_38_Calf_L": {
+    "Pants_38_Calf_L": {
+     "x": -11.5,
+     "y": 5.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_39_Calf_L": {
+    "Pants_39_Calf_L": {
+     "x": -11.5,
+     "y": 5.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pelvis": {
+    "Pelvis": {
+     "x": 0.5,
+     "y": 36.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Body": {
+    "Body": {
+     "x": 3.0,
+     "y": 48.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_1_Pelvis": {
+    "Pants_1_Pelvis": {
+     "x": 0.5,
+     "y": 27.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_3_Pelvis": {
+    "Pants_3_Pelvis": {
+     "x": -0.5,
+     "y": 20.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_7_Pelvis": {
+    "Pants_7_Pelvis": {
+     "x": 0.5,
+     "y": 33.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_9_Pelvis": {
+    "Pants_9_Pelvis": {
+     "x": 0.5,
+     "y": 28.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_11_Pelvis": {
+    "Pants_11_Pelvis": {
+     "x": 1.0,
+     "y": 28.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_12_Pelvis": {
+    "Pants_12_Pelvis": {
+     "x": 1.0,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_13_Pelvis": {
+    "Pants_13_Pelvis": {
+     "x": 1.5,
+     "y": 28.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_14_Pelvis": {
+    "Pants_14_Pelvis": {
+     "x": 0.0,
+     "y": 30.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_15_Pelvis": {
+    "Pants_15_Pelvis": {
+     "x": 1.5,
+     "y": 29.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_16_Pelvis": {
+    "Pants_16_Pelvis": {
+     "x": 2.5,
+     "y": 28.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_17_Pelvis": {
+    "Pants_17_Pelvis": {
+     "x": 1.5,
+     "y": 30.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_18_Pelvis": {
+    "Pants_18_Pelvis": {
+     "x": 1.0,
+     "y": 31.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_19_Pelvis": {
+    "Pants_19_Pelvis": {
+     "x": 1.0,
+     "y": 32.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_20_Pelvis": {
+    "Pants_20_Pelvis": {
+     "x": 2.0,
+     "y": 26.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_21_Pelvis": {
+    "Pants_21_Pelvis": {
+     "x": 1.5,
+     "y": 32.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_22_Pelvis": {
+    "Pants_22_Pelvis": {
+     "x": 1.0,
+     "y": 29.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_23_Pelvis": {
+    "Pants_23_Pelvis": {
+     "x": 0.5,
+     "y": 27.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_24_Pelvis": {
+    "Pants_24_Pelvis": {
+     "x": 2.0,
+     "y": 27.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_25_Pelvis": {
+    "Pants_25_Pelvis": {
+     "x": 1.0,
+     "y": 22.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_38_Pelvis": {
+    "Pants_38_Pelvis": {
+     "x": 1.0,
+     "y": 34.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_39_Pelvis": {
+    "Pants_39_Pelvis": {
+     "x": 1.5,
+     "y": 35.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_40_Pelvis": {
+    "Pants_40_Pelvis": {
+     "x": 0.5,
+     "y": 34.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Pants_41_Pelvis": {
+    "Pants_41_Pelvis": {
+     "x": 0.5,
+     "y": 31.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_3_Body": {
+    "Clothes_3_Body": {
+     "x": 3.0,
+     "y": 54.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_4_Body": {
+    "Clothes_4_Body": {
+     "x": 2.5,
+     "y": 50.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_5_Body": {
+    "Clothes_5_Body": {
+     "x": 3.5,
+     "y": 48.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_6_Body": {
+    "Clothes_6_Body": {
+     "x": 2.5,
+     "y": 51.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_7_Body": {
+    "Clothes_7_Body": {
+     "x": 2.5,
+     "y": 54.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_8_Body": {
+    "Clothes_8_Body": {
+     "x": 3.0,
+     "y": 49.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_9_Body": {
+    "Clothes_9_Body": {
+     "x": 3.5,
+     "y": 55.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_11_Body": {
+    "Clothes_11_Body": {
+     "x": 3.0,
+     "y": 51.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_12_Body": {
+    "Clothes_12_Body": {
+     "x": 3.5,
+     "y": 48.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_13_Body": {
+    "Clothes_13_Body": {
+     "x": 3.0,
+     "y": 50.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_14_Body": {
+    "Clothes_14_Body": {
+     "x": 3.0,
+     "y": 50.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_15_Body": {
+    "Clothes_15_Body": {
+     "x": 2.5,
+     "y": 49.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_16_Body": {
+    "Clothes_16_Body": {
+     "x": 3.0,
+     "y": 50.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_17_Body": {
+    "Clothes_17_Body": {
+     "x": 3.0,
+     "y": 51.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_18_Body": {
+    "Clothes_18_Body": {
+     "x": 3.0,
+     "y": 50.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_19_Body": {
+    "Clothes_19_Body": {
+     "x": 3.5,
+     "y": 49.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_20_Body": {
+    "Clothes_20_Body": {
+     "x": 4.0,
+     "y": 50.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_21_Body": {
+    "Clothes_21_Body": {
+     "x": 3.5,
+     "y": 50.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_22_Body": {
+    "Clothes_22_Body": {
+     "x": 3.5,
+     "y": 50.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_23_Body": {
+    "Clothes_23_Body": {
+     "x": 3.5,
+     "y": 49.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_24_Body": {
+    "Clothes_24_Body": {
+     "x": 4.0,
+     "y": 48.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_25_Body": {
+    "Clothes_25_Body": {
+     "x": 5.0,
+     "y": 51.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_38_Body": {
+    "Clothes_38_Body": {
+     "x": 3.0,
+     "y": 50.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_39_Body": {
+    "Clothes_39_Body": {
+     "x": 3.0,
+     "y": 51.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_40_Body": {
+    "Clothes_40_Body": {
+     "x": 3.0,
+     "y": 49.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_41_Body": {
+    "Clothes_41_Body": {
+     "x": 2.5,
+     "y": 48.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_7_ArmUp_R": {
+    "Clothes_7_ArmUp_R": {
+     "x": 12.0,
+     "y": 54.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_10_ArmUp_R": {
+    "Clothes_10_ArmUp_R": {
+     "x": 14.5,
+     "y": 52.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_11_ArmUp_R": {
+    "Clothes_11_ArmUp_R": {
+     "x": 13.0,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_17_ArmUp_R": {
+    "Clothes_17_ArmUp_R": {
+     "x": 13.0,
+     "y": 55.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_18_ArmUp_R": {
+    "Clothes_18_ArmUp_R": {
+     "x": 14.0,
+     "y": 54.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_19_ArmUp_R": {
+    "Clothes_19_ArmUp_R": {
+     "x": 12.5,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_20_ArmUp_R": {
+    "Clothes_20_ArmUp_R": {
+     "x": 12.5,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_21_ArmUp_R": {
+    "Clothes_21_ArmUp_R": {
+     "x": 13.0,
+     "y": 55.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_22_ArmUp_R": {
+    "Clothes_22_ArmUp_R": {
+     "x": 12.5,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_23_ArmUp_R": {
+    "Clothes_23_ArmUp_R": {
+     "x": 13.0,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_24_ArmUp_R": {
+    "Clothes_24_ArmUp_R": {
+     "x": 14.5,
+     "y": 54.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_25_ArmUp_R": {
+    "Clothes_25_ArmUp_R": {
+     "x": 13.0,
+     "y": 52.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_41_ArmUp_R": {
+    "Clothes_41_ArmUp_R": {
+     "x": 12.0,
+     "y": 50.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_1": {
+    "Weapon_L_1": {
+     "x": -15.5,
+     "y": 31.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_2": {
+    "Weapon_L_2": {
+     "x": -13.0,
+     "y": 31.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_3": {
+    "Weapon_L_3": {
+     "x": -16.0,
+     "y": 28.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_4": {
+    "Weapon_L_4": {
+     "x": -16.5,
+     "y": 31.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_5": {
+    "Weapon_L_5": {
+     "x": -16.0,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_6": {
+    "Weapon_L_6": {
+     "x": -17.0,
+     "y": 31.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_7": {
+    "Weapon_L_7": {
+     "x": -16.5,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_8": {
+    "Weapon_L_8": {
+     "x": -16.0,
+     "y": 33.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_9": {
+    "Weapon_L_9": {
+     "x": -12.5,
+     "y": 31.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_10": {
+    "Weapon_L_10": {
+     "x": -16.0,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_11": {
+    "Weapon_L_11": {
+     "x": -14.5,
+     "y": 32.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_12": {
+    "Weapon_L_12": {
+     "x": -16.5,
+     "y": 31.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_13": {
+    "Weapon_L_13": {
+     "x": -15.5,
+     "y": 31.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_14": {
+    "Weapon_L_14": {
+     "x": -15.0,
+     "y": 35.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_15": {
+    "Weapon_L_15": {
+     "x": -16.5,
+     "y": 33.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_16": {
+    "Weapon_L_16": {
+     "x": -16.0,
+     "y": 26.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_17": {
+    "Weapon_L_17": {
+     "x": -16.0,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_18": {
+    "Weapon_L_18": {
+     "x": -16.0,
+     "y": 31.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_19": {
+    "Weapon_L_19": {
+     "x": -15.5,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_20": {
+    "Weapon_L_20": {
+     "x": -15.5,
+     "y": 31.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_21": {
+    "Weapon_L_21": {
+     "x": -16.0,
+     "y": 34.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_22": {
+    "Weapon_L_22": {
+     "x": -16.0,
+     "y": 33.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_23": {
+    "Weapon_L_23": {
+     "x": -16.0,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_24": {
+    "Weapon_L_24": {
+     "x": -16.5,
+     "y": 34.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_25": {
+    "Weapon_L_25": {
+     "x": -17.5,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_26": {
+    "Weapon_L_26": {
+     "x": -16.0,
+     "y": 31.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_27": {
+    "Weapon_L_27": {
+     "x": -17.0,
+     "y": 33.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_28": {
+    "Weapon_L_28": {
+     "x": -17.5,
+     "y": 30.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_29": {
+    "Weapon_L_29": {
+     "x": -16.5,
+     "y": 29.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_30": {
+    "Weapon_L_30": {
+     "x": -16.5,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_31": {
+    "Weapon_L_31": {
+     "x": -16.5,
+     "y": 32.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_32": {
+    "Weapon_L_32": {
+     "x": -16.5,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_33": {
+    "Weapon_L_33": {
+     "x": -16.5,
+     "y": 30.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_34": {
+    "Weapon_L_34": {
+     "x": -16.0,
+     "y": 32.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_35": {
+    "Weapon_L_35": {
+     "x": -16.0,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_36": {
+    "Weapon_L_36": {
+     "x": -16.5,
+     "y": 31.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_37": {
+    "Weapon_L_37": {
+     "x": -15.5,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_38": {
+    "Weapon_L_38": {
+     "x": -16.0,
+     "y": 33.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_39": {
+    "Weapon_L_39": {
+     "x": -16.5,
+     "y": 32.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_40": {
+    "Weapon_L_40": {
+     "x": -16.5,
+     "y": 33.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_41": {
+    "Weapon_L_41": {
+     "x": -16.5,
+     "y": 32.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Weapon_L_42": {
+    "Weapon_L_42": {
+     "x": -16.0,
+     "y": 30.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "ArmUp_L": {
+    "ArmUp_L": {
+     "x": -8.0,
+     "y": 53.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "ArmDown_L": {
+    "ArmDown_L": {
+     "x": -14.0,
+     "y": 42.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Palm_L": {
+    "Palm_L": {
+     "x": -16.0,
+     "y": 32.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_7_ArmDown_L": {
+    "Clothes_7_ArmDown_L": {
+     "x": -15.5,
+     "y": 39.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_10_ArmDown_L": {
+    "Clothes_10_ArmDown_L": {
+     "x": -15.5,
+     "y": 41.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_11_ArmDown_L": {
+    "Clothes_11_ArmDown_L": {
+     "x": -15.5,
+     "y": 41.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_17_ArmDown_L": {
+    "Clothes_17_ArmDown_L": {
+     "x": -14.0,
+     "y": 42.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_18_ArmDown_L": {
+    "Clothes_18_ArmDown_L": {
+     "x": -15.0,
+     "y": 41.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_19_ArmDown_L": {
+    "Clothes_19_ArmDown_L": {
+     "x": -15.0,
+     "y": 42.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_20_ArmDown_L": {
+    "Clothes_20_ArmDown_L": {
+     "x": -14.5,
+     "y": 42.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_21_ArmDown_L": {
+    "Clothes_21_ArmDown_L": {
+     "x": -14.5,
+     "y": 42.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_22_ArmDown_L": {
+    "Clothes_22_ArmDown_L": {
+     "x": -14.0,
+     "y": 42.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_23_ArmDown_L": {
+    "Clothes_23_ArmDown_L": {
+     "x": -14.0,
+     "y": 42.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_24_ArmDown_L": {
+    "Clothes_24_ArmDown_L": {
+     "x": -14.0,
+     "y": 42.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_25_ArmDown_L": {
+    "Clothes_25_ArmDown_L": {
+     "x": -14.5,
+     "y": 41.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_39_ArmDown_L": {
+    "Clothes_39_ArmDown_L": {
+     "x": -15.0,
+     "y": 36.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_40_ArmDown_L": {
+    "Clothes_40_ArmDown_L": {
+     "x": -15.5,
+     "y": 36.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_1_ArmUp_L": {
+    "Clothes_1_ArmUp_L": {
+     "x": -6.0,
+     "y": 57.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_2_ArmUp_L": {
+    "Clothes_2_ArmUp_L": {
+     "x": -4.5,
+     "y": 57.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_3_ArmUp_L": {
+    "Clothes_3_ArmUp_L": {
+     "x": -4.5,
+     "y": 58.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_4_ArmUp_L": {
+    "Clothes_4_ArmUp_L": {
+     "x": -6.5,
+     "y": 54.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_7_ArmUp_L": {
+    "Clothes_7_ArmUp_L": {
+     "x": -7.0,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_9_ArmUp_L": {
+    "Clothes_9_ArmUp_L": {
+     "x": -6.0,
+     "y": 55.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_10_ArmUp_L": {
+    "Clothes_10_ArmUp_L": {
+     "x": -6.5,
+     "y": 56.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_11_ArmUp_L": {
+    "Clothes_11_ArmUp_L": {
+     "x": -7.0,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_12_ArmUp_L": {
+    "Clothes_12_ArmUp_L": {
+     "x": -5.5,
+     "y": 56.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_17_ArmUp_L": {
+    "Clothes_17_ArmUp_L": {
+     "x": -6.0,
+     "y": 56.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_18_ArmUp_L": {
+    "Clothes_18_ArmUp_L": {
+     "x": -6.5,
+     "y": 54.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_19_ArmUp_L": {
+    "Clothes_19_ArmUp_L": {
+     "x": -6.0,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_20_ArmUp_L": {
+    "Clothes_20_ArmUp_L": {
+     "x": -6.5,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_21_ArmUp_L": {
+    "Clothes_21_ArmUp_L": {
+     "x": -6.0,
+     "y": 54.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_22_ArmUp_L": {
+    "Clothes_22_ArmUp_L": {
+     "x": -6.5,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_23_ArmUp_L": {
+    "Clothes_23_ArmUp_L": {
+     "x": -6.0,
+     "y": 56.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_24_ArmUp_L": {
+    "Clothes_24_ArmUp_L": {
+     "x": -6.5,
+     "y": 55.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_25_ArmUp_L": {
+    "Clothes_25_ArmUp_L": {
+     "x": -8.5,
+     "y": 52.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_40_ArmUp_L": {
+    "Clothes_40_ArmUp_L": {
+     "x": -6.0,
+     "y": 57.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Clothes_41_ArmUp_L": {
+    "Clothes_41_ArmUp_L": {
+     "x": -8.5,
+     "y": 50.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_1": {
+    "Head_1": {
+     "x": 6.0,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_2": {
+    "Head_2": {
+     "x": 6.0,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_3": {
+    "Head_3": {
+     "x": 6.0,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_4": {
+    "Head_4": {
+     "x": 6.0,
+     "y": 67.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_5": {
+    "Head_5": {
+     "x": 6.0,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_6": {
+    "Head_6": {
+     "x": 6.0,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_7": {
+    "Head_7": {
+     "x": 6.0,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_8": {
+    "Head_8": {
+     "x": 7.0,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_9": {
+    "Head_9": {
+     "x": 6.0,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_10": {
+    "Head_10": {
+     "x": 6.0,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_11": {
+    "Head_11": {
+     "x": 6.5,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_12": {
+    "Head_12": {
+     "x": 6.0,
+     "y": 67.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_13": {
+    "Head_13": {
+     "x": 5.5,
+     "y": 66.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_14": {
+    "Head_14": {
+     "x": 6.0,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_15": {
+    "Head_15": {
+     "x": 6.5,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_16": {
+    "Head_16": {
+     "x": 6.5,
+     "y": 67.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_17": {
+    "Head_17": {
+     "x": 5.0,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_18": {
+    "Head_18": {
+     "x": 6.0,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_19": {
+    "Head_19": {
+     "x": 5.0,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_20": {
+    "Head_20": {
+     "x": 6.5,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_21": {
+    "Head_21": {
+     "x": 5.5,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_22": {
+    "Head_22": {
+     "x": 7.0,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_23": {
+    "Head_23": {
+     "x": 7.0,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_24": {
+    "Head_24": {
+     "x": 7.0,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_25": {
+    "Head_25": {
+     "x": 7.0,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_26": {
+    "Head_26": {
+     "x": 6.0,
+     "y": 67.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_27": {
+    "Head_27": {
+     "x": 7.5,
+     "y": 66.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_28": {
+    "Head_28": {
+     "x": 5.0,
+     "y": 67.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_29": {
+    "Head_29": {
+     "x": 6.0,
+     "y": 67.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_30": {
+    "Head_30": {
+     "x": 5.5,
+     "y": 67.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_31": {
+    "Head_31": {
+     "x": 6.0,
+     "y": 67.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_32": {
+    "Head_32": {
+     "x": 6.5,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_33": {
+    "Head_33": {
+     "x": 6.5,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_34": {
+    "Head_34": {
+     "x": 6.0,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_35": {
+    "Head_35": {
+     "x": 5.5,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_36": {
+    "Head_36": {
+     "x": 6.0,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_37": {
+    "Head_37": {
+     "x": 5.5,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Head_38": {
+    "Head_38": {
+     "x": 6.5,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_1": {
+    "Hat_1": {
+     "x": 6.5,
+     "y": 77.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_2": {
+    "Hat_2": {
+     "x": 1.0,
+     "y": 75.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_3": {
+    "Hat_3": {
+     "x": 4.5,
+     "y": 67.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_4": {
+    "Hat_4": {
+     "x": 3.5,
+     "y": 68.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_5": {
+    "Hat_5": {
+     "x": 6.0,
+     "y": 76.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_6": {
+    "Hat_6": {
+     "x": 7.0,
+     "y": 67.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_7": {
+    "Hat_7": {
+     "x": 6.5,
+     "y": 76.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_12": {
+    "Hat_12": {
+     "x": 3.5,
+     "y": 74.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_13": {
+    "Hat_13": {
+     "x": 4.0,
+     "y": 75.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_14": {
+    "Hat_14": {
+     "x": 4.0,
+     "y": 75.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_15": {
+    "Hat_15": {
+     "x": 5.0,
+     "y": 72.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_16": {
+    "Hat_16": {
+     "x": 1.5,
+     "y": 72.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_17": {
+    "Hat_17": {
+     "x": 5.5,
+     "y": 72.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_18": {
+    "Hat_18": {
+     "x": 4.0,
+     "y": 75.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_19": {
+    "Hat_19": {
+     "x": 3.0,
+     "y": 72.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_20": {
+    "Hat_20": {
+     "x": 4.0,
+     "y": 77.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_21": {
+    "Hat_21": {
+     "x": 1.5,
+     "y": 77.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_22": {
+    "Hat_22": {
+     "x": 4.0,
+     "y": 74.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_23": {
+    "Hat_23": {
+     "x": 4.0,
+     "y": 77.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_24": {
+    "Hat_24": {
+     "x": 2.0,
+     "y": 76.0,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_25": {
+    "Hat_25": {
+     "x": 6.0,
+     "y": 76.5,
+     "width": 1,
+     "height": 1
+    }
+   },
+   "Hat_41": {
+    "Hat_41": {
+     "x": 3.5,
+     "y": 65.0,
+     "width": 1,
+     "height": 1
+    }
+   }
+  }
+ }
+}

@@ -12,7 +12,7 @@ using UnityEngine;
 /// 道具稀有度配置窗口
 /// 用于可视化编辑 excel_items_info[道具信息] 表的 reward_rarity 列（奖励可出稀有度白名单）。
 /// 左侧列出所有道具(图标+名字，同名相邻)，右侧以稀有度枚举勾选形式配置白名单。
-/// 列表虚拟化渲染 + 图标懒加载，兼顾大量道具下的性能。
+/// 支持套装统一设置：每套合并为一行，勾选同步到全部成员；列表虚拟化渲染 + 图标懒加载。
 /// </summary>
 public class ItemRarityConfigEditorWindow : EditorWindow
 {
@@ -39,11 +39,19 @@ public class ItemRarityConfigEditorWindow : EditorWindow
     {
         public long id;
         public int itemType;
+        public int weaponType;           //武器类型(ItemTypeWeaponEnum，仅武器有效)
         public long creatureModelId;     //所属物种(生物模组)ID，0=通用
         public string iconRes;
         public string name;              //显示名(优先多语言 content，回退 remark)
         public HashSet<int> raritySet;   //当前编辑中的稀有度白名单
         public string originalRarity;    //原始 reward_rarity 字符串(用于对比变更)
+    }
+
+    /// <summary>套装显示行；复用道具行列表结构并引用全部有效成员</summary>
+    private class SuitDisplayRow : ItemRow
+    {
+        public readonly List<ItemRow> members = new List<ItemRow>();
+        public string membersTooltip;
     }
 
     #endregion
@@ -53,11 +61,17 @@ public class ItemRarityConfigEditorWindow : EditorWindow
     /// <summary>工作表名称</summary>
     private const string SheetName = "ItemsInfo";
 
+    /// <summary>套装工作表名称</summary>
+    private const string SuitSheetName = "EquipSuitInfo";
+
     /// <summary>行高(像素)，虚拟化按此高度计算可视范围</summary>
     private const float RowHeight = 42f;
 
     /// <summary>列表区顶部工具栏预留高度(用于估算可视行数)</summary>
     private const float TopAreaHeight = 140f;
+
+    /// <summary>武器类型筛选行的预留高度</summary>
+    private const float WeaponFilterAreaHeight = 26f;
 
     /// <summary>道具图标默认所在目录</summary>
     private const string ItemIconFolder = "Assets/LoadResources/Textures/Items";
@@ -68,12 +82,21 @@ public class ItemRarityConfigEditorWindow : EditorWindow
         RarityEnum.N, RarityEnum.R, RarityEnum.SR, RarityEnum.SSR, RarityEnum.UR, RarityEnum.L
     };
 
+    /// <summary>套装成员槽位列名(顺序即成员展示顺序)</summary>
+    private static readonly string[] SuitSlotHeaders =
+    {
+        "hat", "clothes", "pants", "shoe", "nose_ring", "finger_ring", "weapon"
+    };
+
     #endregion
 
     #region 成员变量
 
     /// <summary>道具信息 Excel 路径</summary>
     private string excelPath;
+
+    /// <summary>套装信息 Excel 路径</summary>
+    private string suitExcelPath;
 
     /// <summary>JSON 输出目录</summary>
     private string jsonFolderPath;
@@ -92,6 +115,12 @@ public class ItemRarityConfigEditorWindow : EditorWindow
 
     /// <summary>仅经类型/物种/名字过滤(未套用稀有度筛选)的基准行——供统计条与稀有度筛选取值，保证统计数字稳定</summary>
     private readonly List<ItemRow> baseRows = new List<ItemRow>();
+
+    /// <summary>全部有效套装显示行(成员引用 allRows 中的同一份道具数据)</summary>
+    private readonly List<SuitDisplayRow> allSuitRows = new List<SuitDisplayRow>();
+
+    /// <summary>至少属于一个有效套装的道具ID</summary>
+    private readonly HashSet<long> suitedItemIds = new HashSet<long>();
 
     /// <summary>名字ID -> 多语言文本</summary>
     private readonly Dictionary<long, string> languageMap = new Dictionary<long, string>();
@@ -123,8 +152,20 @@ public class ItemRarityConfigEditorWindow : EditorWindow
     /// <summary>物种下拉当前选中索引</summary>
     private int filterSpeciesIndex = 0;
 
+    /// <summary>武器类型下拉项标签(仅类型筛选选中武器时显示)</summary>
+    private string[] weaponTypeLabels;
+
+    /// <summary>武器类型下拉项对应的 item_weapon_type 值(与 weaponTypeLabels 对齐；0=全部)</summary>
+    private readonly List<int> weaponTypeValues = new List<int>();
+
+    /// <summary>武器类型下拉当前选中索引</summary>
+    private int filterWeaponTypeIndex = 0;
+
     /// <summary>稀有度筛选(0=不筛选；否则=稀有度ID，命中"含该稀有度或全适配"的道具)</summary>
     private int filterRarity = 0;
+
+    /// <summary>套装统一设置开关(仅改变显示与批量编辑方式，不主动修改数据)</summary>
+    private bool unifySuitSettings = false;
 
     /// <summary>滚动位置</summary>
     private Vector2 scrollPos = Vector2.zero;
@@ -151,6 +192,7 @@ public class ItemRarityConfigEditorWindow : EditorWindow
     private void OnEnable()
     {
         excelPath = Application.dataPath + "/Data/Excel/excel_items_info[道具信息].xlsx";
+        suitExcelPath = Application.dataPath + "/Data/Excel/excel_equip_suit_info[装备套装].xlsx";
         jsonFolderPath = Application.dataPath + "/Resources/JsonText";
         languageCnPath = jsonFolderPath + "/Language_ItemsInfo_cn.txt";
         creatureModelPath = jsonFolderPath + "/CreatureModel.txt";
@@ -158,6 +200,7 @@ public class ItemRarityConfigEditorWindow : EditorWindow
         LoadLanguageMap();
         LoadCreatureModelMap();
         LoadItemsFromExcel();
+        LoadSuitsFromExcel();
         RebuildShowRows();
     }
 
@@ -347,6 +390,7 @@ public class ItemRarityConfigEditorWindow : EditorWindow
                     continue;
 
                 int.TryParse(GetCell(sheet, colMap, "item_type", row), out int itemType);
+                int.TryParse(GetCell(sheet, colMap, "item_weapon_type", row), out int weaponType);
                 long.TryParse(GetCell(sheet, colMap, "creature_model_id", row), out long creatureModelId);
                 string iconRes = GetCell(sheet, colMap, "icon_res", row);
                 string remark = GetCell(sheet, colMap, "remark", row);
@@ -360,6 +404,7 @@ public class ItemRarityConfigEditorWindow : EditorWindow
                 {
                     id = id,
                     itemType = itemType,
+                    weaponType = weaponType,
                     creatureModelId = creatureModelId,
                     iconRes = iconRes,
                     name = displayName,
@@ -371,7 +416,104 @@ public class ItemRarityConfigEditorWindow : EditorWindow
 
         BuildItemTypeFilter();
         BuildSpeciesFilter();
+        BuildWeaponTypeFilter();
         dataLoaded = allRows.Count > 0;
+    }
+
+    /// <summary>
+    /// 从 Excel 加载套装并关联道具行；同一道具可属于多个套装，各行共享同一份编辑数据
+    /// </summary>
+    private void LoadSuitsFromExcel()
+    {
+        allSuitRows.Clear();
+        suitedItemIds.Clear();
+
+        if (!File.Exists(suitExcelPath))
+        {
+            LogUtil.LogWarning($"套装 Excel 不存在，套装统一设置不可用: {suitExcelPath}");
+            return;
+        }
+
+        Dictionary<long, ItemRow> itemMap = new Dictionary<long, ItemRow>();
+        foreach (var row in allRows)
+        {
+            if (!itemMap.ContainsKey(row.id))
+                itemMap.Add(row.id, row);
+        }
+
+        try
+        {
+            FileInfo fileInfo = new FileInfo(suitExcelPath);
+            ExcelUtil.GetExcelPackage(fileInfo, (ep) =>
+            {
+                ExcelWorksheet sheet = ep.Workbook.Worksheets[SuitSheetName];
+                if (sheet == null)
+                {
+                    LogUtil.LogError($"未找到工作表: {SuitSheetName}");
+                    return;
+                }
+
+                int columnCount = sheet.Dimension.End.Column;
+                int rowCount = sheet.Dimension.End.Row;
+                Dictionary<string, int> colMap = new Dictionary<string, int>();
+                for (int col = 1; col <= columnCount; col++)
+                {
+                    string header = sheet.Cells[1, col].Text;
+                    if (!string.IsNullOrEmpty(header) && !colMap.ContainsKey(header))
+                        colMap[header] = col;
+                }
+
+                for (int row = 4; row <= rowCount; row++)
+                {
+                    string idText = GetCell(sheet, colMap, "id", row);
+                    if (string.IsNullOrEmpty(idText) || !long.TryParse(idText, out long suitId))
+                        continue;
+
+                    long.TryParse(GetCell(sheet, colMap, "creature_model_id", row), out long creatureModelId);
+                    string remark = GetCell(sheet, colMap, "remark", row);
+                    SuitDisplayRow suitRow = new SuitDisplayRow
+                    {
+                        id = suitId,
+                        creatureModelId = creatureModelId,
+                        name = string.IsNullOrEmpty(remark) ? $"套装{suitId}" : remark
+                    };
+
+                    HashSet<long> memberIds = new HashSet<long>();
+                    foreach (string slotHeader in SuitSlotHeaders)
+                    {
+                        string itemIdText = GetCell(sheet, colMap, slotHeader, row);
+                        if (!long.TryParse(itemIdText, out long itemId) || itemId == 0 || !memberIds.Add(itemId))
+                            continue;
+                        if (itemMap.TryGetValue(itemId, out ItemRow member))
+                            suitRow.members.Add(member);
+                    }
+
+                    if (suitRow.members.Count == 0)
+                        continue;
+                    suitRow.membersTooltip = BuildSuitMembersTooltip(suitRow.members);
+                    allSuitRows.Add(suitRow);
+                    foreach (var member in suitRow.members)
+                        suitedItemIds.Add(member.id);
+                }
+            });
+        }
+        catch (Exception e)
+        {
+            allSuitRows.Clear();
+            suitedItemIds.Clear();
+            LogUtil.LogError($"加载套装稀有度分组失败: {e}");
+        }
+    }
+
+    /// <summary>
+    /// 构建套装成员悬浮提示，保持槽位顺序并标注道具ID
+    /// </summary>
+    private string BuildSuitMembersTooltip(List<ItemRow> members)
+    {
+        StringBuilder sb = new StringBuilder("套装成员：");
+        foreach (var member in members)
+            sb.Append('\n').Append(member.name).Append(" (id:").Append(member.id).Append(')');
+        return sb.ToString();
     }
 
     /// <summary>
@@ -439,6 +581,84 @@ public class ItemRarityConfigEditorWindow : EditorWindow
     }
 
     /// <summary>
+    /// 构建武器类型筛选下拉项，仅列出当前物种在道具表中已有的武器类型
+    /// </summary>
+    private void BuildWeaponTypeFilter()
+    {
+        int selectedWeaponType = GetSelectedWeaponTypeFilter();
+        weaponTypeValues.Clear();
+        weaponTypeValues.Add(0);
+        List<string> labels = new List<string> { "全部武器类型" };
+
+        if (IsWeaponTypeFilterVisible())
+        {
+            long speciesFilter = (filterSpeciesIndex >= 0 && filterSpeciesIndex < speciesValues.Count) ? speciesValues[filterSpeciesIndex] : -1;
+            HashSet<int> weaponTypeSet = new HashSet<int>();
+            foreach (var row in allRows)
+            {
+                if (row.itemType != (int)ItemTypeEnum.Weapon || row.weaponType <= 0)
+                    continue;
+                if (speciesFilter != -1 && row.creatureModelId != speciesFilter)
+                    continue;
+                weaponTypeSet.Add(row.weaponType);
+            }
+
+            List<int> sortedTypes = new List<int>(weaponTypeSet);
+            sortedTypes.Sort();
+            foreach (int weaponType in sortedTypes)
+            {
+                labels.Add($"{GetWeaponTypeName(weaponType)}({weaponType})");
+                weaponTypeValues.Add(weaponType);
+            }
+        }
+
+        weaponTypeLabels = labels.ToArray();
+        filterWeaponTypeIndex = weaponTypeValues.IndexOf(selectedWeaponType);
+        if (filterWeaponTypeIndex < 0)
+            filterWeaponTypeIndex = 0;
+    }
+
+    /// <summary>
+    /// 是否显示武器类型筛选(仅道具类型筛选选中武器时显示)
+    /// </summary>
+    private bool IsWeaponTypeFilterVisible()
+    {
+        return filterTypeIndex >= 0 && filterTypeIndex < itemTypeValues.Count
+            && itemTypeValues[filterTypeIndex] == (int)ItemTypeEnum.Weapon;
+    }
+
+    /// <summary>
+    /// 获取当前武器类型筛选值；未显示或选择全部时返回0
+    /// </summary>
+    private int GetSelectedWeaponTypeFilter()
+    {
+        if (!IsWeaponTypeFilterVisible() || filterWeaponTypeIndex <= 0 || filterWeaponTypeIndex >= weaponTypeValues.Count)
+            return 0;
+        return weaponTypeValues[filterWeaponTypeIndex];
+    }
+
+    /// <summary>
+    /// 武器类型中文名(用于武器子类型筛选下拉展示)
+    /// </summary>
+    private string GetWeaponTypeName(int weaponType)
+    {
+        switch ((ItemTypeWeaponEnum)weaponType)
+        {
+            case ItemTypeWeaponEnum.Staff: return "法杖";
+            case ItemTypeWeaponEnum.OneHanded: return "单手剑";
+            case ItemTypeWeaponEnum.TwoHanded: return "双手剑";
+            case ItemTypeWeaponEnum.SwordAndShield: return "刀盾";
+            case ItemTypeWeaponEnum.GreatSword: return "大剑";
+            case ItemTypeWeaponEnum.GreatShield: return "大盾";
+            case ItemTypeWeaponEnum.Bow: return "弓";
+            case ItemTypeWeaponEnum.Thrown: return "投掷物";
+            case ItemTypeWeaponEnum.Explosive: return "爆炸物";
+            case ItemTypeWeaponEnum.Lance: return "长枪";
+            default: return "未知";
+        }
+    }
+
+    /// <summary>
     /// 道具类型中文名(用于筛选下拉展示)
     /// </summary>
     private string GetItemTypeName(int itemType)
@@ -502,7 +722,7 @@ public class ItemRarityConfigEditorWindow : EditorWindow
     }
 
     /// <summary>
-    /// 按搜索/类型过滤并排序(同名相邻：先按名字，再按id)
+    /// 按搜索/类型/物种/武器类型/稀有度过滤并排序；套装统一模式下每套一行且散件仍逐件显示
     /// </summary>
     private void RebuildShowRows()
     {
@@ -510,24 +730,38 @@ public class ItemRarityConfigEditorWindow : EditorWindow
         showRows.Clear();
         int typeFilter = (filterTypeIndex >= 0 && filterTypeIndex < itemTypeValues.Count) ? itemTypeValues[filterTypeIndex] : 0;
         long speciesFilter = (filterSpeciesIndex >= 0 && filterSpeciesIndex < speciesValues.Count) ? speciesValues[filterSpeciesIndex] : -1;
+        int weaponTypeFilter = GetSelectedWeaponTypeFilter();
         string key = string.IsNullOrEmpty(searchKey) ? null : searchKey.Trim();
 
-        // 先套用类型/物种/名字的前置过滤，得到基准集(统计与稀有度筛选都基于它)
-        foreach (var row in allRows)
+        // 前置过滤得到统计基准；统一模式按套装行统计，逐件模式保持原口径
+        if (unifySuitSettings)
         {
-            if (typeFilter != 0 && row.itemType != typeFilter)
-                continue;
-            if (speciesFilter != -1 && row.creatureModelId != speciesFilter)
-                continue;
-            if (key != null && (string.IsNullOrEmpty(row.name) || row.name.IndexOf(key, StringComparison.OrdinalIgnoreCase) < 0))
-                continue;
-            baseRows.Add(row);
+            foreach (var suitRow in allSuitRows)
+            {
+                if (MatchesBaseFilters(suitRow, typeFilter, speciesFilter, weaponTypeFilter, key))
+                    baseRows.Add(suitRow);
+            }
+            foreach (var row in allRows)
+            {
+                if (suitedItemIds.Contains(row.id))
+                    continue;
+                if (MatchesBaseFilters(row, typeFilter, speciesFilter, weaponTypeFilter, key))
+                    baseRows.Add(row);
+            }
+        }
+        else
+        {
+            foreach (var row in allRows)
+            {
+                if (MatchesBaseFilters(row, typeFilter, speciesFilter, weaponTypeFilter, key))
+                    baseRows.Add(row);
+            }
         }
 
-        // 再套用稀有度筛选：命中"含该稀有度"或"全适配(空)"的道具(与全适配 +1 到每个稀有度的统计语义一致)
+        // 套装任一成员命中稀有度即显示；空集合仍表示全稀有度适配
         foreach (var row in baseRows)
         {
-            if (filterRarity != 0 && !(row.raritySet.Count == 0 || row.raritySet.Contains(filterRarity)))
+            if (filterRarity != 0 && !MatchesRarity(row, filterRarity))
                 continue;
             showRows.Add(row);
         }
@@ -538,6 +772,59 @@ public class ItemRarityConfigEditorWindow : EditorWindow
             if (c != 0) return c;
             return a.id.CompareTo(b.id);
         });
+    }
+
+    /// <summary>
+    /// 判断道具或套装是否通过类型/物种/武器类型/名字前置筛选
+    /// </summary>
+    private bool MatchesBaseFilters(ItemRow row, int typeFilter, long speciesFilter, int weaponTypeFilter, string key)
+    {
+        if (row is SuitDisplayRow suitRow)
+        {
+            bool matchType = typeFilter == 0;
+            bool matchSpecies = speciesFilter == -1 || suitRow.creatureModelId == speciesFilter;
+            bool matchWeaponType = weaponTypeFilter == 0;
+            bool matchName = key == null || suitRow.name.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0;
+            foreach (var member in suitRow.members)
+            {
+                if (!matchType && member.itemType == typeFilter)
+                    matchType = true;
+                if (!matchSpecies && member.creatureModelId == speciesFilter)
+                    matchSpecies = true;
+                if (!matchWeaponType && member.itemType == (int)ItemTypeEnum.Weapon && member.weaponType == weaponTypeFilter)
+                    matchWeaponType = true;
+                if (!matchName && !string.IsNullOrEmpty(member.name) && member.name.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0)
+                    matchName = true;
+            }
+            return matchType && matchSpecies && matchWeaponType && matchName;
+        }
+
+        if (typeFilter != 0 && row.itemType != typeFilter)
+            return false;
+        if (speciesFilter != -1 && row.creatureModelId != speciesFilter)
+            return false;
+        if (weaponTypeFilter != 0 && (row.itemType != (int)ItemTypeEnum.Weapon || row.weaponType != weaponTypeFilter))
+            return false;
+        if (key != null && (string.IsNullOrEmpty(row.name) || row.name.IndexOf(key, StringComparison.OrdinalIgnoreCase) < 0))
+            return false;
+        return true;
+    }
+
+    /// <summary>
+    /// 判断道具或套装是否可产出指定稀有度；套装任一成员命中即算命中
+    /// </summary>
+    private bool MatchesRarity(ItemRow row, int rarityId)
+    {
+        if (row is SuitDisplayRow suitRow)
+        {
+            foreach (var member in suitRow.members)
+            {
+                if (member.raritySet.Count == 0 || member.raritySet.Contains(rarityId))
+                    return true;
+            }
+            return false;
+        }
+        return row.raritySet.Count == 0 || row.raritySet.Contains(rarityId);
     }
 
     #endregion
@@ -609,6 +896,7 @@ public class ItemRarityConfigEditorWindow : EditorWindow
         if (newTypeIndex != filterTypeIndex)
         {
             filterTypeIndex = newTypeIndex;
+            BuildWeaponTypeFilter();
             RebuildShowRows();
         }
 
@@ -618,6 +906,7 @@ public class ItemRarityConfigEditorWindow : EditorWindow
         if (newSpeciesIndex != filterSpeciesIndex)
         {
             filterSpeciesIndex = newSpeciesIndex;
+            BuildWeaponTypeFilter();
             RebuildShowRows();
         }
 
@@ -631,6 +920,7 @@ public class ItemRarityConfigEditorWindow : EditorWindow
             LoadLanguageMap();
             LoadCreatureModelMap();
             LoadItemsFromExcel();
+            LoadSuitsFromExcel();
             RebuildShowRows();
         }
 
@@ -642,6 +932,21 @@ public class ItemRarityConfigEditorWindow : EditorWindow
 
         EditorGUILayout.EndHorizontal();
 
+        if (IsWeaponTypeFilterVisible())
+        {
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField("武器类型:", EditorStyles.miniBoldLabel, GUILayout.Width(60));
+            int newWeaponTypeIndex = EditorGUILayout.Popup(filterWeaponTypeIndex, weaponTypeLabels ?? new[] { "全部武器类型" }, GUILayout.Width(160));
+            if (newWeaponTypeIndex != filterWeaponTypeIndex)
+            {
+                filterWeaponTypeIndex = newWeaponTypeIndex;
+                RebuildShowRows();
+            }
+            EditorGUILayout.LabelField("仅列出当前物种已有的武器类型", EditorStyles.miniLabel);
+            GUILayout.FlexibleSpace();
+            EditorGUILayout.EndHorizontal();
+        }
+
         EditorGUILayout.HelpBox("留空=全稀有度适配；勾选后该道具仅在勾选的稀有度奖励中产出。稀有度: N=1 R=2 SR=3 SSR=4 UR=5 L=6", MessageType.None);
 
         DrawStatsBar();
@@ -650,8 +955,8 @@ public class ItemRarityConfigEditorWindow : EditorWindow
     }
 
     /// <summary>
-    /// 绘制稀有度统计/筛选条：每个稀有度显示「可产出该稀有度的道具数」(全适配道具计入每个稀有度)，
-    /// 点击即按该稀有度一键筛选(叠加类型/物种/名字前置过滤)，再次点击或点「全部」取消。
+    /// 绘制稀有度统计/筛选条：逐件模式按道具计数，套装统一模式按套装/散件显示行计数(全适配计入每个稀有度)，
+    /// 点击即按该稀有度一键筛选(叠加类型/物种/武器类型/名字前置过滤)，再次点击或点「全部」取消；套装统一开关不修改数据。
     /// 统计基于 baseRows(前置过滤内)，故数字稳定不随稀有度筛选变化。
     /// </summary>
     private void DrawStatsBar()
@@ -659,10 +964,9 @@ public class ItemRarityConfigEditorWindow : EditorWindow
         int[] rarityCount = new int[RarityOptions.Length];
         foreach (var row in baseRows)
         {
-            bool isAll = row.raritySet.Count == 0; //全适配=对每个稀有度都 +1
             for (int i = 0; i < RarityOptions.Length; i++)
             {
-                if (isAll || row.raritySet.Contains((int)RarityOptions[i]))
+                if (MatchesRarity(row, (int)RarityOptions[i]))
                     rarityCount[i]++;
             }
         }
@@ -690,6 +994,16 @@ public class ItemRarityConfigEditorWindow : EditorWindow
                 RebuildShowRows();
             }
         }
+
+        GUILayout.Space(8);
+        GUIContent unifyToggleContent = new GUIContent("套装统一设置", "每套合并为一行，勾选同步全部成员；此模式下稀有度统计按一套一行计数。");
+        bool newUnifySuitSettings = EditorGUILayout.ToggleLeft(unifyToggleContent, unifySuitSettings, EditorStyles.miniLabel, GUILayout.Width(110), GUILayout.Height(20));
+        if (newUnifySuitSettings != unifySuitSettings)
+        {
+            unifySuitSettings = newUnifySuitSettings;
+            RebuildShowRows();
+        }
+
         GUILayout.FlexibleSpace();
         EditorGUILayout.EndHorizontal();
     }
@@ -701,8 +1015,8 @@ public class ItemRarityConfigEditorWindow : EditorWindow
     {
         EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
         GUILayout.Space(44);
-        EditorGUILayout.LabelField("道具", EditorStyles.miniBoldLabel, GUILayout.Width(260));
-        EditorGUILayout.LabelField("稀有度白名单(勾选)", EditorStyles.miniBoldLabel);
+        EditorGUILayout.LabelField(unifySuitSettings ? "道具 / 套装" : "道具", EditorStyles.miniBoldLabel, GUILayout.Width(260));
+        EditorGUILayout.LabelField(unifySuitSettings ? "稀有度白名单(套装同步；一个都不选=默认全选)" : "稀有度白名单(一个都不选=默认全选)", EditorStyles.miniBoldLabel);
         EditorGUILayout.EndHorizontal();
     }
 
@@ -720,7 +1034,7 @@ public class ItemRarityConfigEditorWindow : EditorWindow
         scrollPos = EditorGUILayout.BeginScrollView(scrollPos);
 
         // 计算可视范围
-        float viewHeight = Mathf.Max(RowHeight, position.height - TopAreaHeight);
+        float viewHeight = Mathf.Max(RowHeight, position.height - TopAreaHeight - (IsWeaponTypeFilterVisible() ? WeaponFilterAreaHeight : 0f));
         int first = Mathf.Max(0, Mathf.FloorToInt(scrollPos.y / RowHeight) - 2);
         int visibleCount = Mathf.CeilToInt(viewHeight / RowHeight) + 4;
         int last = Mathf.Min(total, first + visibleCount);
@@ -756,51 +1070,153 @@ public class ItemRarityConfigEditorWindow : EditorWindow
     }
 
     /// <summary>
-    /// 绘制单行(图标 + 名字/ID + 稀有度勾选)
+    /// 在同一套装行内按槽位顺序绘制全部成员图标；悬浮图标显示装备名和ID
+    /// </summary>
+    private void DrawSuitMemberIcons(SuitDisplayRow suitRow)
+    {
+        for (int i = 0; i < suitRow.members.Count; i++)
+        {
+            if (i > 0)
+                GUILayout.Space(2);
+
+            ItemRow member = suitRow.members[i];
+            Rect cellRect = GUILayoutUtility.GetRect(28, 36, GUILayout.Width(28), GUILayout.Height(36));
+            Rect iconRect = new Rect(cellRect.x, cellRect.y + 4, 28, 28);
+            Texture2D tex = GetIconTexture(member.iconRes);
+            if (tex != null)
+                GUI.DrawTexture(iconRect, tex, ScaleMode.ScaleToFit);
+            else
+                EditorGUI.DrawRect(iconRect, new Color(0.3f, 0.3f, 0.3f, 0.3f));
+
+            GUI.Label(iconRect, new GUIContent("", $"{member.name}\nid:{member.id}"), GUIStyle.none);
+        }
+    }
+
+    /// <summary>
+    /// 绘制单行(图标 + 名字/ID + 稀有度勾选)；套装行显示成员概要并支持混合状态
     /// </summary>
     private void DrawRow(ItemRow row, bool oddGroup)
     {
+        SuitDisplayRow suitRow = row as SuitDisplayRow;
+        bool isSuitRow = suitRow != null;
         EditorGUILayout.BeginHorizontal(oddGroup ? rowBoxOddStyle : rowBoxEvenStyle, GUILayout.Height(RowHeight));
 
-        // 图标
-        Rect iconRect = GUILayoutUtility.GetRect(36, 36, GUILayout.Width(36), GUILayout.Height(36));
-        Texture2D tex = GetIconTexture(row.iconRes);
-        if (tex != null)
-            GUI.DrawTexture(iconRect, tex, ScaleMode.ScaleToFit);
+        // 套装按槽位顺序显示全部成员图标，普通道具仍显示单个原尺寸图标
+        if (isSuitRow)
+        {
+            DrawSuitMemberIcons(suitRow);
+        }
         else
-            EditorGUI.DrawRect(iconRect, new Color(0.3f, 0.3f, 0.3f, 0.3f));
+        {
+            Rect iconRect = GUILayoutUtility.GetRect(36, 36, GUILayout.Width(36), GUILayout.Height(36));
+            Texture2D tex = GetIconTexture(row.iconRes);
+            if (tex != null)
+                GUI.DrawTexture(iconRect, tex, ScaleMode.ScaleToFit);
+            else
+                EditorGUI.DrawRect(iconRect, new Color(0.3f, 0.3f, 0.3f, 0.3f));
+        }
 
         GUILayout.Space(6);
 
-        // 名字 + ID
-        EditorGUILayout.BeginVertical(GUILayout.Width(210));
+        // 套装名带标识，悬浮可查看全部成员
+        EditorGUILayout.BeginVertical(GUILayout.Width(isSuitRow ? 180 : 210));
         GUILayout.Space(3);
-        EditorGUILayout.LabelField(row.name, nameLabelStyle);
-        EditorGUILayout.LabelField($"id:{row.id}  {GetSpeciesName(row.creatureModelId)}  type:{GetItemTypeName(row.itemType)}({row.itemType})", idLabelStyle);
+        GUIContent nameContent = isSuitRow
+            ? new GUIContent($"[套装] {row.name}", suitRow.membersTooltip)
+            : new GUIContent(row.name);
+        EditorGUILayout.LabelField(nameContent, nameLabelStyle);
+        string detailText = isSuitRow
+            ? $"id:{row.id}  {GetSpeciesName(row.creatureModelId)}  {suitRow.members.Count}件"
+            : $"id:{row.id}  {GetSpeciesName(row.creatureModelId)}  type:{GetItemTypeName(row.itemType)}({row.itemType})";
+        EditorGUILayout.LabelField(detailText, idLabelStyle);
         EditorGUILayout.EndVertical();
 
         GUILayout.Space(6);
 
-        // 稀有度勾选(枚举形式)
+        // 套装混合档用“?”标识，点击后全部勾选；保持原单按钮布局避免前置标签撑乱行宽
         for (int i = 0; i < RarityOptions.Length; i++)
         {
             int rarityId = (int)RarityOptions[i];
-            bool has = row.raritySet.Contains(rarityId);
-            bool newHas = GUILayout.Toggle(has, RarityOptions[i].ToString(), "Button", GUILayout.Width(46), GUILayout.Height(24));
+            bool has = GetRowRarityState(row, rarityId, out bool mixed);
+            string rarityLabel = mixed ? $"{RarityOptions[i]}?" : RarityOptions[i].ToString();
+            bool newHas = GUILayout.Toggle(has, rarityLabel, "Button", GUILayout.Width(46), GUILayout.Height(24));
             if (newHas != has)
             {
-                if (newHas) row.raritySet.Add(rarityId);
-                else row.raritySet.Remove(rarityId);
+                SetRowRarity(row, rarityId, newHas);
+                Repaint();
             }
         }
 
         GUILayout.Space(8);
-        // 快捷：全清(等价全稀有度适配)
         if (GUILayout.Button("清空", EditorStyles.miniButton, GUILayout.Width(40), GUILayout.Height(22)))
-            row.raritySet.Clear();
+        {
+            ClearRowRarity(row);
+            Repaint();
+        }
 
         GUILayout.FlexibleSpace();
         EditorGUILayout.EndHorizontal();
+    }
+
+    /// <summary>
+    /// 获取某行指定稀有度的勾选状态；套装仅部分成员含该档时 mixed=true
+    /// </summary>
+    private bool GetRowRarityState(ItemRow row, int rarityId, out bool mixed)
+    {
+        mixed = false;
+        if (row is SuitDisplayRow suitRow)
+        {
+            bool anyHas = false;
+            bool anyMissing = false;
+            foreach (var member in suitRow.members)
+            {
+                bool memberHas = member.raritySet.Contains(rarityId);
+                anyHas |= memberHas;
+                anyMissing |= !memberHas;
+            }
+            mixed = anyHas && anyMissing;
+            return anyHas && !anyMissing;
+        }
+        return row.raritySet.Contains(rarityId);
+    }
+
+    /// <summary>
+    /// 设置某行指定稀有度；套装行同步到全部成员
+    /// </summary>
+    private void SetRowRarity(ItemRow row, int rarityId, bool has)
+    {
+        if (row is SuitDisplayRow suitRow)
+        {
+            foreach (var member in suitRow.members)
+                SetItemRarity(member, rarityId, has);
+            return;
+        }
+        SetItemRarity(row, rarityId, has);
+    }
+
+    /// <summary>
+    /// 设置单件道具的稀有度勾选状态
+    /// </summary>
+    private void SetItemRarity(ItemRow row, int rarityId, bool has)
+    {
+        if (has)
+            row.raritySet.Add(rarityId);
+        else
+            row.raritySet.Remove(rarityId);
+    }
+
+    /// <summary>
+    /// 清空某行稀有度；套装行同步清空全部成员，空集合表示全稀有度适配
+    /// </summary>
+    private void ClearRowRarity(ItemRow row)
+    {
+        if (row is SuitDisplayRow suitRow)
+        {
+            foreach (var member in suitRow.members)
+                member.raritySet.Clear();
+            return;
+        }
+        row.raritySet.Clear();
     }
 
     #endregion

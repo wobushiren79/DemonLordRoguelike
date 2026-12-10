@@ -44,6 +44,7 @@ EditorWindow (Unity)
 ├── ModBuildEditorWindow           # Mod构建工具 (批量模式构建MOD项目 + 导出JsonText + 移动到本项目Mods)
 ├── GameResourceEditor(+Spine/Atlas/Common partial)  # 游戏资源处理 (Spine/图集/通用 三板块页签)
 ├── SkinRandomEditorWindow         # 皮肤/装备/套装随机池配置 (CreatureRandomInfo 三模式: 皮肤池编辑skin_random_data/装备池·套装池编辑equip_random_data, 双列表点选增删, 写回Excel+同步JSON)
+├── ItemRarityConfigEditorWindow   # 道具稀有度配置 (ItemsInfo.reward_rarity: 逐件/套装统一两模式, 六档白名单+混合态, Excel写回+定向同步JSON)
 ├── EquipSuitEditorWindow          # 装备套装配置 (EquipSuitInfo 套装表: 物种下拉+7槽位点选填入+新建/删除套装, 单EPPlus会话写回+同步JSON)
 ├── FightSceneEditorWindow         # 战斗场景配置 (excel_fight_scene: 预制/道路色/天空盒/雾/环境光/细节预制直观编辑, 保存写回Excel+再生JSON, Play时实时应用到当前战斗场景)
 ├── FightModeEditorWindow(+TabConquer/TabChallengeHundred/TabInfinite)  # 战斗模式编辑工具 (征服模式/挑战100勇士/无尽模式三页签: 征服页签=前后难度对比列/ID列表名字下拉/场景配置整组复制粘贴及 BOSS 场景列表单独复制粘贴（均可跨难度）/敌人种类数量字符串字段(enemy_type_num/enemy_boss_type_num)/新增删除行; 无尽页签=编辑 excel_fight_type_infinite_info, 行下拉显示世界中文名(直读 GameWorldInfo.txt+Language_GameWorldInfo_cn.txt,不走TextHandler)+字段编辑（含指向 FightScene 的战斗场地 ID，0 时沿用冻结的 BOSS 场地）+新增/删除行+保存+导出Json, 复用挑战100勇士页签的 EPPlus 按id整行覆写模式; 均写回Excel+重导JSON)
@@ -353,6 +354,22 @@ LauncherTest (Inspector)
 
 ---
 
+## 道具稀有度配置 (ItemRarityConfigEditorWindow)
+
+**文件**: `Assets/Editor/ItemRarityConfigEditorWindow.cs`，**菜单**: `游戏/道具稀有度配置`
+
+### 功能
+
+可视化编辑 `excel_items_info[道具信息].xlsx` 的 `ItemsInfo.reward_rarity`（奖励可出稀有度白名单，不是运行时 `ItemBean.rarity`）：N/R/SR/SSR/UR/L 六档勾选，空集合=全稀有度适配。支持名字/类型/物种/稀有度筛选、统计及固定行高虚拟列表；保存用 `ExcelUtil.SetExcelData` 写回 Excel，再由 `PatchJsonRewardRarity` 按 ID 只补丁 `ItemsInfo.txt` 的 `reward_rarity`，不整表重导、不触碰其他字段。
+
+- **武器类型联动筛选**：道具类型选中「武器」时显示额外武器类型下拉，读取 `ItemsInfo.item_weapon_type`，仅列出当前物种筛选范围内已有的武器类型；切换物种后重建选项，切到非武器类型自动清除子筛选。该筛选同时作用于列表与稀有度统计。
+- **逐件模式（默认）**：`allRows` 直读道具 Excel，每件一行，`originalRarity` 与规范化后的 `raritySet` 对比确定保存变更。
+- **套装统一设置**：在统计条开启后每套一行、散件仍逐件显示。`LoadSuitsFromExcel` 直读 `EquipSuitInfo` 七槽位，`SuitDisplayRow` 引用 `allRows` 中的有效成员；窗口刷新时重建引用。名字筛选匹配套装名或成员名，类型/物种/稀有度按套装及成员匹配，武器类型按套内武器成员匹配；此模式稀有度统计按套装/散件显示行各计一次。
+- **套装行交互**：全部成员图标按槽位顺序同排绘制（单个图标悬浮显示装备名/ID）+ 套装名/ID/物种/成员数，悬浮套装名查看成员清单。每档独立计算全选/全不选/混合状态，部分成员勾选时按钮文字带“?”标识，点击后全部勾选该档；其余点击仅同步当前档，「清空」同步清空整套。切换开关、筛选和重绘不修改数据。
+- **共享成员**：同一道具属于多套时出现在各套装行中并共享同一份 `ItemRow`，编辑后联动显示；`SaveData` 始终遍历唯一的 `allRows`，不会重复写同一道具。套装表缺失/读取失败时回退为全散件显示，不影响逐件模式。
+
+---
+
 ## 装备套装配置 (EquipSuitEditorWindow)
 
 **文件**: `Assets/Editor/EquipSuitEditorWindow.cs`，**菜单**: `游戏/装备套装配置`
@@ -362,7 +379,8 @@ LauncherTest (Inspector)
 可视化编辑 `excel_equip_suit_info[装备套装].xlsx`（工作表 `EquipSuitInfo`）：一行=一套手动搭配的装备套装，供 `CreatureRandomInfo` 套装池（random_type=2）引用参与 NPC 整套随机（解决散件池衣裤不搭问题）。
 
 - **表结构**：`id`、`creature_model_id`（种族模组，0=通用）、7 槽位列 `hat/clothes/pants/shoe/nose_ring/finger_ring/weapon`（道具ID，0=空槽）、`remark`（套装名）。
-- **左侧套装编辑区**：套装下拉（`id | 物种 | 备注`）+ 物种下拉（`modelIdValues`：0=通用 + 官方物种，只列 remark 非空且 id<100000 的，Mod 物种不进下拉）+ 备注输入 + 7 槽位行（槽位名/图标/id/备注 + 「选择」「清空」）；当前挑选槽位 `currentPickSlot` 高亮（▶ 前缀）；**物种不匹配的件红色警告**（道具与套装物种均非 0 且不一致时——运行时 `EquipSuitInfoBean.CanEquipFor` 会把整套剔除候选）；悬空 ID（道具表不存在）红色标记。
+- **顶部套装选择**：种族筛选下拉（全部种族 + `modelIdValues` 的通用/官方物种）过滤套装下拉（`id | 物种 | 备注`），标题显示筛选数量；`filteredSuits` 与 `suitLabels` 对齐，`selectSuitIndex` 始终指向 `allSuits`，筛选后自动选中首个匹配套装。新建套装或修改当前套装物种时自动切回全部种族，避免当前套装立即被筛掉。
+- **左侧套装编辑区**：物种下拉（`modelIdValues`：0=通用 + 官方物种，只列 remark 非空且 id<100000 的，Mod 物种不进下拉）+ 备注输入 + 7 槽位行（槽位名/图标/id/备注 + 「选择」「清空」）；当前挑选槽位 `currentPickSlot` 高亮（▶ 前缀）；**物种不匹配的件红色警告**（道具与套装物种均非 0 且不一致时——运行时 `EquipSuitInfoBean.CanEquipFor` 会把整套剔除候选）；悬空 ID（道具表不存在）红色标记。
 - **右侧候选装备列表**：按当前槽位 `item_type` + 套装物种过滤（通用装备 0 始终可见、套装为通用 0 时不限物种）+ 搜索（id/icon_res/remark），点「填入」写入当前槽位；装备图标按 `icon_res` 从 `AtlasForItems.spriteatlas` 取 sprite（与 SkinRandomEditorWindow 同绘制法）。
 - **新建/删除**：新建经工具栏「新id」输入框指定 id（默认建议当前 max+1、起始段 200001，可手改；校验正整数且未占用，默认通用物种，标 `[新]` 前缀）；删除即时从列表移除并记录 `deletedIds`（新建未保存的直接丢弃），保存时才物理删行。
 - **保存**：删除（按 id 定位行、行号降序 `DeleteRow` 防漂移）+ 修改（按 id 定位行逐列覆写）+ 新增（末尾追加）统一在**一个 EPPlus 会话**完成（数字列写数值类型，**不走 `ExcelUtil.SetExcelData`**——它把值当 string 写入会把 long 列变文本）→ `ExcelUtil.ExcelToJsonItem` 再生 `EquipSuitInfo.txt`（**依赖 `EquipSuitInfoBean` 已由 ExcelEditorWindow 生成**，否则反射找不到实体类报错）→ 刷新各套装快照（`CommitSnapshot`）。
@@ -686,6 +704,7 @@ public class InspectorMyComponent : Editor
 | 打包游戏工具 | `Assets/Editor/GameBuildEditorWindow.cs` |
 | Mod构建工具 | `Assets/Editor/ModBuildEditorWindow.cs` |
 | 皮肤/装备/套装随机池配置 | `Assets/Editor/SkinRandomEditorWindow.cs` |
+| 道具稀有度配置 | `Assets/Editor/ItemRarityConfigEditorWindow.cs` |
 | 装备套装配置 | `Assets/Editor/EquipSuitEditorWindow.cs` |
 | 纸城堡剧场战斗网格 | `Assets/Editor/PaperTheatreBatchEditor.cs`，从「游戏 → 场景工具 → 重建纸城堡剧场战斗网格」按当前预制体重烘 |
 | 战斗场景配置 | `Assets/Editor/FightSceneEditorWindow.cs` |

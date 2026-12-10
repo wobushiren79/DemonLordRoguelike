@@ -1,6 +1,6 @@
 {
 "skeleton": {
-	"hash": "LysI7w4utRM",
+	"hash": "hdW/hx2BPf8",
 	"spine": "4.3.26",
 	"x": -8,
 	"y": 7.999999,
@@ -60,11 +60,9 @@
 	{ "name": "Pants_19_Calf_L", "bone": "Calf_L", "attachment": "Pants_19_Calf_L" },
 	{ "name": "Pants_21_Calf_L", "bone": "Calf_L", "attachment": "Pants_21_Calf_L" },
 	{ "name": "Pants_23_Calf_L", "bone": "Calf_L", "attachment": "Pants_23_Calf_L" },
-	{ "name": "Pants_26_Calf_L", "bone": "Calf_L", "attachment": "Pants_26_Calf_L" },
 	{ "name": "Pants_29_Calf_L", "bone": "Calf_L", "attachment": "Pants_29_Calf_L" },
 	{ "name": "Pants_30_Calf_L", "bone": "Calf_L", "attachment": "Pants_30_Calf_L" },
 	{ "name": "Pants_32_Calf_L", "bone": "Calf_L", "attachment": "Pants_32_Calf_L" },
-	{ "name": "Pants_32_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_32_Thigh_L" },
 	{ "name": "Foot_R", "bone": "Foot_R", "attachment": "Foot_R" },
 	{ "name": "Calf_R", "bone": "Calf_R", "attachment": "Calf_R" },
 	{ "name": "Pants_12_Calf_R", "bone": "Calf_R", "attachment": "Pants_12_Calf_R" },
@@ -74,7 +72,6 @@
 	{ "name": "Pants_21_Calf_R", "bone": "Calf_R", "attachment": "Pants_21_Calf_R" },
 	{ "name": "Pants_22_Calf_R", "bone": "Calf_R", "attachment": "Pants_22_Calf_R" },
 	{ "name": "Pants_23_Calf_R", "bone": "Calf_R", "attachment": "Pants_23_Calf_R" },
-	{ "name": "Pants_26_Calf_R", "bone": "Calf_R", "attachment": "Pants_26_Calf_R" },
 	{ "name": "Pants_29_Calf_R", "bone": "Calf_R", "attachment": "Pants_29_Calf_R" },
 	{ "name": "Pants_30_Calf_R", "bone": "Calf_R", "attachment": "Pants_30_Calf_R" },
 	{ "name": "Pants_32_Calf_R", "bone": "Calf_R", "attachment": "Pants_32_Calf_R" },
@@ -86,15 +83,57 @@
 	{ "name": "Pants_21_Thigh_R", "bone": "Thigh_R", "attachment": "Pants_21_Thigh_R" },
 	{ "name": "Pants_22_Thigh_R", "bone": "Thigh_R", "attachment": "Pants_22_Thigh_R" },
 	{ "name": "Pants_23_Thigh_R", "bone": "Thigh_R", "attachment": "Pants_23_Thigh_R" },
-	{ "name": "Pants_26_Thigh_R", "bone": "Thigh_R", "attachment": "Pants_26_Thigh_R" },
 	{ "name": "Pants_29_Thigh_R", "bone": "Thigh_R", "attachment": "Pants_29_Thigh_R" },
 	{ "name": "Pants_30_Thigh_R", "bone": "Thigh_R", "attachment": "Pants_30_Thigh_R" },
 	{ "name": "Pants_32_Thigh_R", "bone": "Thigh_R", "attachment": "Pants_32_Thigh_R" },
+	{ "name": "Pants_3_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_3_Thigh_L" },
+	{ "name": "Pants_4_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_4_Thigh_L" },
+	{ "name": "Pants_5_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_5_Thigh_L" },
+	{ "name": "Pants_12_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_12_Thigh_L" },
+	{ "name": "Pants_13_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_13_Thigh_L" },
+	{ "name": "Pants_14_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_14_Thigh_L" },
+	{ "name": "Pants_15_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_15_Thigh_L" },
+	{ "name": "Pants_18_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_18_Thigh_L" },
+	{ "name": "Pants_19_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_19_Thigh_L" },
+	{ "name": "Pants_21_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_21_Thigh_L" },
+	{ "name": "Pants_22_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_22_Thigh_L" },
+	{ "name": "Pants_23_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_23_Thigh_L" },
+	{ "name": "Pants_25_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_25_Thigh_L" },
+	{ "name": "Pants_29_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_29_Thigh_L" },
+	{ "name": "Pants_30_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_30_Thigh_L" },
+	{ "name": "Pants_31_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_31_Thigh_L" },
+	{ "name": "Pants_32_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_32_Thigh_L" },
+	{ "name": "Pants_33_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_33_Thigh_L" },
+	{ "name": "Pants_34_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_34_Thigh_L" },
+	{ "name": "Pants_35_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_35_Thigh_L" },
+	{ "name": "Pants_36_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_36_Thigh_L" },
+	{ "name": "Pants_37_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_37_Thigh_L" },
+	{ "name": "Pants_38_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_38_Thigh_L" },
+	{ "name": "Pants_39_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_39_Thigh_L" },
+	{ "name": "Pants_40_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_40_Thigh_L" },
+	{ "name": "Pants_41_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_41_Thigh_L" },
+	{ "name": "Pants_42_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_42_Thigh_L" },
+	{ "name": "Pants_43_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_43_Thigh_L" },
+	{ "name": "Pants_44_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_44_Thigh_L" },
+	{ "name": "Pants_45_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_45_Thigh_L" },
+	{ "name": "Pants_46_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_46_Thigh_L" },
+	{ "name": "Pants_47_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_47_Thigh_L" },
+	{ "name": "Pants_48_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_48_Thigh_L" },
+	{ "name": "Pants_49_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_49_Thigh_L" },
+	{ "name": "Pants_50_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_50_Thigh_L" },
+	{ "name": "Pants_51_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_51_Thigh_L" },
+	{ "name": "Pants_52_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_52_Thigh_L" },
+	{ "name": "Pants_54_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_54_Thigh_L" },
+	{ "name": "Pants_55_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_55_Thigh_L" },
+	{ "name": "Pants_56_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_56_Thigh_L" },
+	{ "name": "Pants_57_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_57_Thigh_L" },
+	{ "name": "Pants_58_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_58_Thigh_L" },
 	{ "name": "Body", "bone": "Body", "attachment": "Body" },
 	{ "name": "Pelvis", "bone": "Pelvis_Base", "attachment": "Pelvis" },
 	{ "name": "Pants_1_Calf_L", "bone": "Calf_L", "attachment": "Pants_1_Calf_L" },
 	{ "name": "Pants_1_Calf_R", "bone": "Calf_R", "attachment": "Pants_1_Calf_R" },
 	{ "name": "Pants_1_Thigh_R", "bone": "Thigh_R", "attachment": "Pants_1_Thigh_R" },
+	{ "name": "Pants_1_Thigh_L", "bone": "Thigh_L", "attachment": "Pants_1_Thigh_L" },
 	{ "name": "Clothes_1", "bone": "Body", "attachment": "Clothes_1" },
 	{ "name": "Clothes_2", "bone": "Body", "attachment": "Clothes_2" },
 	{ "name": "Clothes_11", "bone": "Body", "attachment": "Clothes_11" },
@@ -108,7 +147,6 @@
 	{ "name": "Clothes_22", "bone": "Body", "attachment": "Clothes_22" },
 	{ "name": "Clothes_23", "bone": "Body", "attachment": "Clothes_23" },
 	{ "name": "Clothes_25", "bone": "Body", "attachment": "Clothes_25" },
-	{ "name": "Clothes_26", "bone": "Body", "attachment": "Clothes_26" },
 	{ "name": "Clothes_29", "bone": "Body", "attachment": "Clothes_29" },
 	{ "name": "Clothes_30", "bone": "Body", "attachment": "Clothes_30" },
 	{ "name": "Clothes_31", "bone": "Body", "attachment": "Clothes_31" },
@@ -132,9 +170,7 @@
 	{ "name": "Pants_22", "bone": "Pelvis_Base", "attachment": "Pants_22" },
 	{ "name": "Pants_23", "bone": "Pelvis_Base", "attachment": "Pants_23" },
 	{ "name": "Pants_25", "bone": "Pelvis_Base", "attachment": "Pants_25" },
-	{ "name": "Pants_26", "bone": "Pelvis_Base", "attachment": "Pants_26" },
 	{ "name": "Pants_29", "bone": "Pelvis_Base", "attachment": "Pants_29" },
-	{ "name": "Pants_30", "bone": "Pelvis_Base", "attachment": "Pants_30" },
 	{ "name": "Pants_31", "bone": "Pelvis_Base", "attachment": "Pants_31" },
 	{ "name": "Pants_32", "bone": "Pelvis_Base", "attachment": "Pants_32" },
 	{ "name": "Pants_33", "bone": "Pelvis_Base", "attachment": "Pants_33" },
@@ -243,7 +279,6 @@
 	{ "name": "Hat_21", "bone": "Hat", "attachment": "Hat_21" },
 	{ "name": "Hat_22", "bone": "Hat", "attachment": "Hat_22" },
 	{ "name": "Hat_23", "bone": "Hat", "attachment": "Hat_23" },
-	{ "name": "Hat_26", "bone": "Hat", "attachment": "Hat_26" },
 	{ "name": "Hat_30", "bone": "Hat", "attachment": "Hat_30" },
 	{ "name": "Hat_32", "bone": "Hat", "attachment": "Hat_32" },
 	{ "name": "Hat_33", "bone": "Hat", "attachment": "Hat_33" },
@@ -491,7 +526,7 @@
 		"name": "Clothes/Clothes_21",
 		"attachments": {
 			"Clothes_21": {
-				"Clothes_21": { "x": 9.5, "y": 0.5, "rotation": -90, "width": 15, "height": 13 }
+				"Clothes_21": { "x": 9, "y": 1, "rotation": -90, "width": 16, "height": 12 }
 			},
 			"Clothes_21_ArmDown_L": {
 				"Clothes_21_ArmDown_L": { "x": 3.566026, "y": -0.10029341, "rotation": 101.71244, "width": 4, "height": 2 }
@@ -543,9 +578,6 @@
 	{
 		"name": "Clothes/Clothes_26",
 		"attachments": {
-			"Clothes_26": {
-				"Clothes_26": { "x": 8.5, "y": 0.5, "rotation": -90, "width": 15, "height": 13 }
-			},
 			"Clothes_26_ArmUp_L": {
 				"Clothes_26_ArmUp_L": { "x": 3.784506, "y": -0.7786282, "rotation": 131.1859, "width": 8, "height": 8 }
 			},
@@ -572,7 +604,7 @@
 		"name": "Clothes/Clothes_30",
 		"attachments": {
 			"Clothes_30": {
-				"Clothes_30": { "x": 8, "y": 0.5, "rotation": -90, "width": 17, "height": 14 }
+				"Clothes_30": { "x": 5, "y": 0.5, "rotation": -90, "width": 17, "height": 20 }
 			},
 			"Clothes_30_ArmUp_L": {
 				"Clothes_30_ArmUp_L": { "x": 4.113758, "y": -1.1549168, "rotation": 131.1859, "width": 7, "height": 10 }
@@ -1115,14 +1147,6 @@
 		}
 	},
 	{
-		"name": "Hat/Hat_26",
-		"attachments": {
-			"Hat_26": {
-				"Hat_26": { "x": 4, "y": 3.500001, "rotation": -90, "width": 17, "height": 10 }
-			}
-		}
-	},
-	{
 		"name": "Hat/Hat_30",
 		"attachments": {
 			"Hat_30": {
@@ -1513,6 +1537,9 @@
 			"Pants_1_Calf_R": {
 				"Pants_1_Calf_R": { "x": 3.533651, "y": -0.1153652, "rotation": 80, "width": 7, "height": 7 }
 			},
+			"Pants_1_Thigh_L": {
+				"Pants_1_Thigh_L": { "x": 3.781089, "y": 0.450963, "rotation": 120.00002, "width": 8, "height": 7 }
+			},
 			"Pants_1_Thigh_R": {
 				"Pants_1_Thigh_R": { "x": 4.464101, "y": -0.2679491, "rotation": 60, "width": 7, "height": 8 }
 			}
@@ -1532,6 +1559,9 @@
 			"Pants_3": {
 				"Pants_3": { "y": -0.5, "width": 13, "height": 9 }
 			},
+			"Pants_3_Thigh_L": {
+				"Pants_3_Thigh_L": { "x": 3.415064, "y": -0.915062, "rotation": 120.00002, "width": 8, "height": 5 }
+			},
 			"Pants_3_Thigh_R": {
 				"Pants_3_Thigh_R": { "x": 3.4150634, "y": 0.9150635, "rotation": 60, "width": 6, "height": 7 }
 			}
@@ -1543,6 +1573,9 @@
 			"Pants_4": {
 				"Pants_4": { "x": 0.5, "y": 0.5, "width": 14, "height": 7 }
 			},
+			"Pants_4_Thigh_L": {
+				"Pants_4_Thigh_L": { "x": 3.848076, "y": -0.665062, "rotation": 120.00002, "width": 8, "height": 6 }
+			},
 			"Pants_4_Thigh_R": {
 				"Pants_4_Thigh_R": { "x": 3.1650634, "y": 0.4820508, "rotation": 60, "width": 7, "height": 7 }
 			}
@@ -1553,6 +1586,9 @@
 		"attachments": {
 			"Pants_5": {
 				"Pants_5": { "width": 15, "height": 8 }
+			},
+			"Pants_5_Thigh_L": {
+				"Pants_5_Thigh_L": { "x": 1.183013, "y": -1.049038, "rotation": 120.00002, "width": 10, "height": 11 }
 			},
 			"Pants_5_Thigh_R": {
 				"Pants_5_Thigh_R": { "x": 3.781089, "y": -0.4509619, "rotation": 60, "width": 8, "height": 5 }
@@ -1579,6 +1615,9 @@
 			"Pants_12_Calf_R": {
 				"Pants_12_Calf_R": { "x": 6.082495, "y": -0.0570818, "rotation": 80, "width": 6, "height": 4 }
 			},
+			"Pants_12_Thigh_L": {
+				"Pants_12_Thigh_L": { "x": 2.915064, "y": -0.049037, "rotation": 120.00002, "width": 8, "height": 5 }
+			},
 			"Pants_12_Thigh_R": {
 				"Pants_12_Thigh_R": { "x": 6.01314, "y": -0.5849365, "rotation": 60, "width": 8, "height": 13 }
 			}
@@ -1589,6 +1628,9 @@
 		"attachments": {
 			"Pants_13": {
 				"Pants_13": { "x": 1, "y": -3, "width": 17, "height": 12 }
+			},
+			"Pants_13_Thigh_L": {
+				"Pants_13_Thigh_L": { "x": 2.982051, "y": -1.165062, "rotation": 120.00002, "width": 6, "height": 6 }
 			}
 		}
 	},
@@ -1603,6 +1645,9 @@
 			},
 			"Pants_14_Calf_R": {
 				"Pants_14_Calf_R": { "x": 5.010863, "y": -0.3758375, "rotation": 80, "width": 5, "height": 6 }
+			},
+			"Pants_14_Thigh_L": {
+				"Pants_14_Thigh_L": { "x": 2.732051, "y": -0.73205, "rotation": 120.00002, "width": 7, "height": 6 }
 			}
 		}
 	},
@@ -1611,6 +1656,9 @@
 		"attachments": {
 			"Pants_15": {
 				"Pants_15": { "x": 0.5, "y": -2.5, "width": 18, "height": 13 }
+			},
+			"Pants_15_Thigh_L": {
+				"Pants_15_Thigh_L": { "x": 2.982051, "y": -1.165062, "rotation": 120.00002, "width": 6, "height": 6 }
 			}
 		}
 	},
@@ -1635,6 +1683,9 @@
 		"attachments": {
 			"Pants_18": {
 				"Pants_18": { "y": -3, "width": 19, "height": 14 }
+			},
+			"Pants_18_Thigh_L": {
+				"Pants_18_Thigh_L": { "x": 3.848076, "y": -0.665062, "rotation": 120.00002, "width": 6, "height": 8 }
 			}
 		}
 	},
@@ -1650,6 +1701,9 @@
 			"Pants_19_Calf_R": {
 				"Pants_19_Calf_R": { "x": 2.954423, "y": -0.520945, "rotation": 80, "width": 8, "height": 6 }
 			},
+			"Pants_19_Thigh_L": {
+				"Pants_19_Thigh_L": { "x": 3.665064, "y": -1.348075, "rotation": 120.00002, "width": 9, "height": 5 }
+			},
 			"Pants_19_Thigh_R": {
 				"Pants_19_Thigh_R": { "x": 2.232051, "y": -0.1339746, "rotation": 60, "width": 9, "height": 4 }
 			}
@@ -1659,16 +1713,19 @@
 		"name": "Pants/Pants_21",
 		"attachments": {
 			"Pants_21": {
-				"Pants_21": { "x": -0.5, "y": -3, "width": 16, "height": 12 }
+				"Pants_21": { "x": 0.5, "y": -2.5, "width": 18, "height": 13 }
 			},
 			"Pants_21_Calf_L": {
 				"Pants_21_Calf_L": { "x": 2.819078, "y": 1.0260606, "rotation": 110, "width": 7, "height": 6 }
 			},
 			"Pants_21_Calf_R": {
-				"Pants_21_Calf_R": { "x": 3.446827, "y": -0.607769, "rotation": 80, "width": 8, "height": 7 }
+				"Pants_21_Calf_R": { "x": 3.446827, "y": -0.607769, "rotation": 80, "width": 6, "height": 7 }
+			},
+			"Pants_21_Thigh_L": {
+				"Pants_21_Thigh_L": { "x": 3.848076, "y": -0.665062, "rotation": 120.00002, "width": 8, "height": 4 }
 			},
 			"Pants_21_Thigh_R": {
-				"Pants_21_Thigh_R": { "x": 4.098076, "y": 1.0980762, "rotation": 60, "width": 7, "height": 4 }
+				"Pants_21_Thigh_R": { "x": 4.281089, "y": 0.415064, "rotation": 60, "width": 6, "height": 5 }
 			}
 		}
 	},
@@ -1680,6 +1737,9 @@
 			},
 			"Pants_22_Calf_R": {
 				"Pants_22_Calf_R": { "x": 1.4772114, "y": -0.2604727, "rotation": 80, "width": 6, "height": 3 }
+			},
+			"Pants_22_Thigh_L": {
+				"Pants_22_Thigh_L": { "x": 4.531089, "y": -0.848075, "rotation": 120.00002, "width": 7, "height": 5 }
 			},
 			"Pants_22_Thigh_R": {
 				"Pants_22_Thigh_R": { "x": 3.598076, "y": 0.2320508, "rotation": 60, "width": 7, "height": 4 }
@@ -1698,6 +1758,9 @@
 			"Pants_23_Calf_R": {
 				"Pants_23_Calf_R": { "x": 2.954423, "y": -0.520945, "rotation": 80, "width": 8, "height": 6 }
 			},
+			"Pants_23_Thigh_L": {
+				"Pants_23_Thigh_L": { "x": 3.415064, "y": -0.915062, "rotation": 120.00002, "width": 8, "height": 5 }
+			},
 			"Pants_23_Thigh_R": {
 				"Pants_23_Thigh_R": { "x": 2.9150636, "y": 0.0490381, "rotation": 60, "width": 10, "height": 5 }
 			}
@@ -1708,23 +1771,9 @@
 		"attachments": {
 			"Pants_25": {
 				"Pants_25": { "x": 0.5, "y": -3, "width": 20, "height": 14 }
-			}
-		}
-	},
-	{
-		"name": "Pants/Pants_26",
-		"attachments": {
-			"Pants_26": {
-				"Pants_26": { "x": 1.5, "y": -2.5, "width": 18, "height": 13 }
 			},
-			"Pants_26_Calf_L": {
-				"Pants_26_Calf_L": { "x": 2.2214055, "y": -0.2556523, "rotation": 110, "width": 5, "height": 4 }
-			},
-			"Pants_26_Calf_R": {
-				"Pants_26_Calf_R": { "x": 2.548843, "y": 0.05828297, "rotation": 80, "width": 5, "height": 5 }
-			},
-			"Pants_26_Thigh_R": {
-				"Pants_26_Thigh_R": { "x": 3.348076, "y": -0.2009619, "rotation": 60, "width": 6, "height": 6 }
+			"Pants_25_Thigh_L": {
+				"Pants_25_Thigh_L": { "x": 5.348077, "y": -3.263138, "rotation": 120.00002, "width": 2, "height": 4 }
 			}
 		}
 	},
@@ -1740,6 +1789,9 @@
 			"Pants_29_Calf_R": {
 				"Pants_29_Calf_R": { "x": 2.462019, "y": -0.4341209, "rotation": 80, "width": 8, "height": 5 }
 			},
+			"Pants_29_Thigh_L": {
+				"Pants_29_Thigh_L": { "x": 4.098077, "y": -1.098075, "rotation": 120.00002, "width": 9, "height": 4 }
+			},
 			"Pants_29_Thigh_R": {
 				"Pants_29_Thigh_R": { "x": 3.4150636, "y": 0.9150635, "rotation": 60, "width": 8, "height": 5 }
 			}
@@ -1748,14 +1800,14 @@
 	{
 		"name": "Pants/Pants_30",
 		"attachments": {
-			"Pants_30": {
-				"Pants_30": { "y": -2, "width": 15, "height": 6 }
-			},
 			"Pants_30_Calf_L": {
 				"Pants_30_Calf_L": { "x": 2.819078, "y": 1.0260606, "rotation": 110, "width": 7, "height": 6 }
 			},
 			"Pants_30_Calf_R": {
 				"Pants_30_Calf_R": { "x": 3.360003, "y": -1.100173, "rotation": 80, "width": 7, "height": 7 }
+			},
+			"Pants_30_Thigh_L": {
+				"Pants_30_Thigh_L": { "x": 3.848076, "y": -0.665062, "rotation": 120.00002, "width": 8, "height": 6 }
 			},
 			"Pants_30_Thigh_R": {
 				"Pants_30_Thigh_R": { "x": 2.6650636, "y": -0.3839746, "rotation": 60, "width": 9, "height": 5 }
@@ -1767,6 +1819,9 @@
 		"attachments": {
 			"Pants_31": {
 				"Pants_31": { "x": 0.5, "y": -2, "width": 18, "height": 10 }
+			},
+			"Pants_31_Thigh_L": {
+				"Pants_31_Thigh_L": { "x": 1.316988, "y": -3.281088, "rotation": 120.00002, "width": 2, "height": 1 }
 			}
 		}
 	},
@@ -1795,6 +1850,201 @@
 		"attachments": {
 			"Pants_33": {
 				"Pants_33": { "x": 1, "y": -5.5, "width": 25, "height": 15 }
+			},
+			"Pants_33_Thigh_L": {
+				"Pants_33_Thigh_L": { "x": 2.732051, "y": -0.73205, "rotation": 120.00002, "width": 9, "height": 8 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_34",
+		"attachments": {
+			"Pants_34_Thigh_L": {
+				"Pants_34_Thigh_L": { "x": 5.763139, "y": 1.017951, "rotation": 120.00002, "width": 1, "height": 1 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_35",
+		"attachments": {
+			"Pants_35_Thigh_L": {
+				"Pants_35_Thigh_L": { "x": 3.415064, "y": -0.915062, "rotation": 120.00002, "width": 10, "height": 7 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_36",
+		"attachments": {
+			"Pants_36_Thigh_L": {
+				"Pants_36_Thigh_L": { "x": 3.415064, "y": -0.915062, "rotation": 120.00002, "width": 8, "height": 5 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_37",
+		"attachments": {
+			"Pants_37_Thigh_L": {
+				"Pants_37_Thigh_L": { "x": 5.647115, "y": -0.781087, "rotation": 120.00002, "width": 10, "height": 1 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_38",
+		"attachments": {
+			"Pants_38_Thigh_L": {
+				"Pants_38_Thigh_L": { "x": 4.531089, "y": -0.848075, "rotation": 120.00002, "width": 9, "height": 9 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_39",
+		"attachments": {
+			"Pants_39_Thigh_L": {
+				"Pants_39_Thigh_L": { "x": 4.714102, "y": -0.165062, "rotation": 120.00002, "width": 8, "height": 2 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_40",
+		"attachments": {
+			"Pants_40_Thigh_L": {
+				"Pants_40_Thigh_L": { "x": 7.01314, "y": -1.147112, "rotation": 120.00002, "width": 8, "height": 1 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_41",
+		"attachments": {
+			"Pants_41_Thigh_L": {
+				"Pants_41_Thigh_L": { "x": 6.598078, "y": -5.428201, "rotation": 120.00002, "width": 3, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_42",
+		"attachments": {
+			"Pants_42_Thigh_L": {
+				"Pants_42_Thigh_L": { "x": 5.397114, "y": -0.348074, "rotation": 120.00002, "width": 9, "height": 3 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_43",
+		"attachments": {
+			"Pants_43_Thigh_L": {
+				"Pants_43_Thigh_L": { "x": 3.299039, "y": -2.7141, "rotation": 120.00002, "width": 5, "height": 1 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_44",
+		"attachments": {
+			"Pants_44_Thigh_L": {
+				"Pants_44_Thigh_L": { "x": 4.897114, "y": 0.517951, "rotation": 120.00002, "width": 1, "height": 3 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_45",
+		"attachments": {
+			"Pants_45_Thigh_L": {
+				"Pants_45_Thigh_L": { "x": 5.348077, "y": -3.263138, "rotation": 120.00002, "width": 2, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_46",
+		"attachments": {
+			"Pants_46_Thigh_L": {
+				"Pants_46_Thigh_L": { "x": 4.598077, "y": -1.9641, "rotation": 120.00002, "width": 7, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_47",
+		"attachments": {
+			"Pants_47_Thigh_L": {
+				"Pants_47_Thigh_L": { "x": 5.964102, "y": -2.330125, "rotation": 120.00002, "width": 1, "height": 2 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_48",
+		"attachments": {
+			"Pants_48_Thigh_L": {
+				"Pants_48_Thigh_L": { "x": 4.848077, "y": -2.397113, "rotation": 120.00002, "width": 8, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_49",
+		"attachments": {
+			"Pants_49_Thigh_L": {
+				"Pants_49_Thigh_L": { "x": 4.848077, "y": -2.397113, "rotation": 120.00002, "width": 12, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_50",
+		"attachments": {
+			"Pants_50_Thigh_L": {
+				"Pants_50_Thigh_L": { "x": 5.348077, "y": -3.263138, "rotation": 120.00002, "width": 2, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_51",
+		"attachments": {
+			"Pants_51_Thigh_L": {
+				"Pants_51_Thigh_L": { "x": 4.098077, "y": -1.098075, "rotation": 120.00002, "width": 5, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_52",
+		"attachments": {
+			"Pants_52_Thigh_L": {
+				"Pants_52_Thigh_L": { "x": 4.281089, "y": -0.415062, "rotation": 120.00002, "width": 6, "height": 5 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_54",
+		"attachments": {
+			"Pants_54_Thigh_L": {
+				"Pants_54_Thigh_L": { "x": 5.348077, "y": -3.263138, "rotation": 120.00002, "width": 4, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_55",
+		"attachments": {
+			"Pants_55_Thigh_L": {
+				"Pants_55_Thigh_L": { "x": 5.348077, "y": -3.263138, "rotation": 120.00002, "width": 4, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_56",
+		"attachments": {
+			"Pants_56_Thigh_L": {
+				"Pants_56_Thigh_L": { "x": 6.348078, "y": -4.995188, "rotation": 120.00002, "width": 4, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_57",
+		"attachments": {
+			"Pants_57_Thigh_L": {
+				"Pants_57_Thigh_L": { "x": 4.598077, "y": -1.9641, "rotation": 120.00002, "width": 5, "height": 4 }
+			}
+		}
+	},
+	{
+		"name": "Pants/Pants_58",
+		"attachments": {
+			"Pants_58_Thigh_L": {
+				"Pants_58_Thigh_L": { "x": 4.098077, "y": -1.098075, "rotation": 120.00002, "width": 5, "height": 4 }
 			}
 		}
 	},
