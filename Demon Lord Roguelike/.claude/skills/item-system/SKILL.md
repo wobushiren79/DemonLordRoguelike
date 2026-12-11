@@ -167,6 +167,17 @@ show_res:X&ui_show_res:X&ui_show_data:scale;x,y&show_data:scale;x,y - 完整组�
 - 右侧每行 6 个稀有度**枚举勾选**(N/R/SR/SSR/UR/L)，"清空"按钮=恢复全稀有度适配。
 - 保存：`ExcelUtil.SetExcelData` 写回 Excel(唯一真实源) + 定向补丁 `ItemsInfo.txt` 的 `reward_rarity`(只改该字段，避开 `name[language]` 特殊处理)。名字取多语言 `Language_ItemsInfo_cn.txt`(id→content)回退 remark。
 
+### 道具预览编辑器（游戏/道具预览）
+
+菜单「游戏/道具预览」→ `Assets/Editor/ItemPreviewEditorWindow.cs` + `.Items/.Creature/.Preview` partial，是非 Play、只读的道具外观与搭配验收工具，不写 Excel/JSON/存档，也不修改运行时 UI 或场景。
+
+- 支持名称/ID/备注搜索、类型/物种/武器子类型筛选、包含通用、仅当前生物可装备、仅已选与隐藏无外观；列表虚拟化，图标兼容多图集后缀、UV 裁剪和旋转。
+- 装备/武器按 Hat/Clothes/Pants/Shoe/NoseRing/FingerRing/Weapon 七槽多选，同槽替换，可逐槽卸下、清空和复制 `Slot:ItemId`；其他道具显示大图标与关键配置。
+- 预览目标使用具体 `CreatureInfo` 和 `ItemsInfoBean.CanEquipForCreature`，而非只按 model_id 推断；专属道具自动匹配合适生物，切换时清理并提示不兼容项。
+- 编辑器安全链：无参 `CreatureBean` 手动装配 → `AddSkinForBase` → `ChangeEquip` → `GetSkinData` → 纯 Spine Skin 合成。禁止 `new CreatureBean(creatureId)`、`*_language` 和运行时 Handler。
+- 无外观配置保留在 UI 清单但不注入临时生物；基础体型取区间中值、关闭随机颜色覆盖。换装保留动画和镜头，换骨架才重建。
+- 动画枚举最终骨架全部 `Skeleton.Data.Animations`，支持播放/暂停/停止/循环/速度/进度/缩放/平移；Mod 骨架不在编辑器工具中主动加载。
+
 ### source 道具来源白名单（征服模式奖励投放）
 
 `source` 声明「本道具可从哪些特殊来源产出」：**空/未配置 = 默认来源**（不参与任何特殊投放）；可配多个枚举值逗号分隔（如 `1,2`）。枚举 `ItemSourceEnum`（ItemsEnum.cs）：`ConquerReward = 1`（征服模式奖励）。
@@ -422,3 +433,4 @@ EventsInfo.UIViewItemEquip_OnClickSelect      // RegisterEvent<UIViewItemEquip>
 | 幻化形象解析 | `Assets/Scripts/Bean/Game/CreatureBeanPartial.cs`（`GetTransformSpineRes`） |
 | 道具项UI(基类/装备/背包) | `Assets/Scripts/Component/UI/Common/Item/` |
 | UI背包列表组件 | `Assets/Scripts/Component/UI/Common/Backpack/` |
+| 道具预览编辑器 | `Assets/Editor/ItemPreviewEditorWindow.cs` + `.Items/.Creature/.Preview` partial（非 Play 只读、七槽搭配、Spine 全动画） |

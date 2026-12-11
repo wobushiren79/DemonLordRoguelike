@@ -27,6 +27,7 @@ watched_files:
   - 消费点：`RewardSelectBean.CreateItemEquip`（征服/传送门装备奖励池）先定目标稀有度→按 `IsMatchRewardRarity` 过滤道具池→随机取一件；过滤后为空回退发魔晶。**仅**作用于装备奖励生成，扭蛋/其它路径不受影响。
   - `source`（string，逗号分隔 `ItemSourceEnum` 枚举值，空=默认来源）：**道具来源白名单**。辅助方法 `GetSourceList()`（解析缓存）、`HasSource(ItemSourceEnum)`、`IsEquipType()`。消费点：`RewardSelectBean.ReplaceCrystalSlotBySourceItem`——source 含 ConquerReward 且非装备的道具进候选池，征服奖励随机一个魔晶位替换为池内随机道具（数量1；无候选/全装备/测试模式不替换）。首个实例=AeonsEchoSpine 341 个幻化药全配 `source="1"`。
   - 编辑工具：菜单「游戏/道具稀有度配置」（`Assets/Editor/ItemRarityConfigEditorWindow.cs`）——虚拟化列表(图标懒加载)列出所有道具、同名相邻，右侧稀有度枚举勾选，保存写 Excel + 定向补丁 `ItemsInfo.txt` 的 `reward_rarity`。顶部支持名字搜索 + `item_type` 类型筛选 + **物种(creature_model_id→CreatureModel remark，0=通用)筛选**。新增该列后需在 Unity 对 ItemsInfo「生成 Entity」使 Bean 字段生效。
+  - 预览工具：菜单「游戏/道具预览」（`Assets/Editor/ItemPreviewEditorWindow.cs` + `.Items/.Creature/.Preview`）——非 Play 只读；类型/物种/武器子类型筛选，具体 CreatureInfo 资格匹配，七槽多选搭配、同槽替换、纯 Spine 皮肤合成与全部动画控制。不修改背包、配置或运行时 UI。
 
 ### 道具管理
 - **ItemsUtil** - 道具工具类
@@ -94,6 +95,7 @@ GM 调试成长消耗品（2026-10 新增）：类型固定 4 种（升级91/降
 | 道具信息气泡 | Assets/Scripts/Component/UI/Popup/ItemInfo/ |
 | 道具配置Bean(含 reward_rarity/level_delta 辅助) | Assets/Scripts/Bean/MVC/Game/ItemsInfoBeanPartial.cs |
 | 道具稀有度配置编辑器 | Assets/Editor/ItemRarityConfigEditorWindow.cs |
+| 道具预览编辑器 | Assets/Editor/ItemPreviewEditorWindow.cs + ItemPreviewEditorWindow.Items/Creature/Preview.cs |
 | 幻化相关 | Assets/Scripts/Bean/Game/CreatureBeanPartial.cs（`GetTransformSpineRes`）· Assets/Scripts/Component/UI/Game/CreatureManager/UICreatureManager.cs（`UseOrEquipItem`/`UseTransformPotionItem`/`UseRestorePotionItem`） |
 
 ## 约束

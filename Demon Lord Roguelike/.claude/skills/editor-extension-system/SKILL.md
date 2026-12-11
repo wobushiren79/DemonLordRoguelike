@@ -45,6 +45,7 @@ EditorWindow (Unity)
 ├── GameResourceEditor(+Spine/Atlas/Common partial)  # 游戏资源处理 (Spine/图集/通用 三板块页签)
 ├── SkinRandomEditorWindow         # 皮肤/装备/套装随机池配置 (CreatureRandomInfo 三模式: 皮肤池编辑skin_random_data/装备池·套装池编辑equip_random_data, 双列表点选增删, 写回Excel+同步JSON)
 ├── ItemRarityConfigEditorWindow   # 道具稀有度配置 (ItemsInfo.reward_rarity: 逐件/套装统一两模式, 六档白名单+混合态, Excel写回+定向同步JSON)
+├── ItemPreviewEditorWindow        # 道具预览 (类型/物种/武器子类型筛选 + 七槽搭配 + 具体 CreatureInfo Spine 全动画预览, 非Play只读)
 ├── EquipSuitEditorWindow          # 装备套装配置 (EquipSuitInfo 套装表: 物种下拉+7槽位点选填入+新建/删除套装, 单EPPlus会话写回+同步JSON)
 ├── FightSceneEditorWindow         # 战斗场景配置 (excel_fight_scene: 预制/道路色/天空盒/雾/环境光/细节预制直观编辑, 保存写回Excel+再生JSON, Play时实时应用到当前战斗场景)
 ├── FightModeEditorWindow(+TabConquer/TabChallengeHundred/TabInfinite)  # 战斗模式编辑工具 (征服模式/挑战100勇士/无尽模式三页签: 征服页签=前后难度对比列/ID列表名字下拉/场景配置整组复制粘贴及 BOSS 场景列表单独复制粘贴（均可跨难度）/敌人种类数量字符串字段(enemy_type_num/enemy_boss_type_num)/新增删除行; 无尽页签=编辑 excel_fight_type_infinite_info, 行下拉显示世界中文名(直读 GameWorldInfo.txt+Language_GameWorldInfo_cn.txt,不走TextHandler)+字段编辑（含指向 FightScene 的战斗场地 ID，0 时沿用冻结的 BOSS 场地）+新增/删除行+保存+导出Json, 复用挑战100勇士页签的 EPPlus 按id整行覆写模式; 均写回Excel+重导JSON)
@@ -367,6 +368,22 @@ LauncherTest (Inspector)
 - **套装统一设置**：在统计条开启后每套一行、散件仍逐件显示。`LoadSuitsFromExcel` 直读 `EquipSuitInfo` 七槽位，`SuitDisplayRow` 引用 `allRows` 中的有效成员；窗口刷新时重建引用。名字筛选匹配套装名或成员名，类型/物种/稀有度按套装及成员匹配，武器类型按套内武器成员匹配；此模式稀有度统计按套装/散件显示行各计一次。
 - **套装行交互**：全部成员图标按槽位顺序同排绘制（单个图标悬浮显示装备名/ID）+ 套装名/ID/物种/成员数，悬浮套装名查看成员清单。每档独立计算全选/全不选/混合状态，部分成员勾选时按钮文字带“?”标识，点击后全部勾选该档；其余点击仅同步当前档，「清空」同步清空整套。切换开关、筛选和重绘不修改数据。
 - **共享成员**：同一道具属于多套时出现在各套装行中并共享同一份 `ItemRow`，编辑后联动显示；`SaveData` 始终遍历唯一的 `allRows`，不会重复写同一道具。套装表缺失/读取失败时回退为全散件显示，不影响逐件模式。
+
+---
+
+## 道具预览 (ItemPreviewEditorWindow)
+
+**文件**: `Assets/Editor/ItemPreviewEditorWindow.cs` + 3 个 partial（`.Items/.Creature/.Preview`），**菜单**: `游戏/道具预览`
+
+非运行态、只读的道具外观验收窗口，不写 Excel/JSON/存档，不需要 UI prefab、场景或 LauncherTest 入口。三栏分别为道具筛选列表、详情与七槽搭配、具体生物 Spine 与动画。
+
+- **筛选与详情**：名称/ID/备注搜索，类型、物种、武器子类型组合筛选；支持包含通用、仅当前生物可装备、仅已选、隐藏无外观。列表按固定行高虚拟化；图标兼容 `icon_res="图标名,图集类型"`、图集 UV、独立贴图回退、缺图占位及 `icon_rotate_z`。非装备显示大图标和关键配置，不进入 Spine 搭配。
+- **具体生物与真实资格**：左侧物种筛选和右侧预览目标分离；预览目标为具体 `CreatureInfo`，用 `ItemsInfoBean.CanEquipForCreature` 同时校验槽位、物种模组与武器子类型。专属道具自动寻找同物种可装备生物，通用道具优先当前物种；切换后剔除不兼容搭配并一次性提示。
+- **七槽搭配**：帽/衣/裤/鞋/鼻环/戒指/武器按 `ItemTypeEnum` 槽位多选，同槽后选替换，支持逐槽卸下、清空与复制 `Slot:ItemId`。筛选、预览生物、搭配及动画设置经 EditorPrefs 恢复，long ID 用字符串保存。
+- **编辑器安全装配**：禁止 `new CreatureBean(creatureId)` 与 `*_language`/运行时 Handler；使用无参 `CreatureBean` 手动设置 ID、固定 UUID、体型区间中值，`AddSkinForBase → ChangeEquip → GetSkinData` 复用帽子隐藏头发、基础武器替换等真实规则。基础皮肤关闭随机颜色覆盖，避免刷新抖动。
+- **无外观隔离**：`creature_model_info_id=0` 或部件缺失项可留在 UI 搭配清单检查，但不注入临时生物，避免 ID 0 错误日志及无外观武器/帽子误抑制默认外观。
+- **Spine 预览**：移植 NPC 创建编辑的 `PreviewRenderUtility + EditorInstantiation + HideAndDontSave + Layer30 + AddSingleGO` 和编辑器 Update/LateUpdate 驱动，使用纯 Spine `FindSkin/AddSkin/SetSkin/SetupPoseSlots` 合成。换装备保留动作、TrackTime 与镜头，换模型才重建并重取景。
+- **动画与生命周期**：枚举最终骨架全部原始动画，静态 `SpineAnimationStateCfg.CheckSpineAnim` 选 Idle；支持播放/暂停/停止/循环/速度/进度/缩放/平移。OnDisable 与 Play 状态变化 Dispose，退出 Play 或域重载后 Layout 自愈。Mod 骨架不主动加载，AssetDatabase 读不到时明确提示。
 
 ---
 
@@ -705,6 +722,7 @@ public class InspectorMyComponent : Editor
 | Mod构建工具 | `Assets/Editor/ModBuildEditorWindow.cs` |
 | 皮肤/装备/套装随机池配置 | `Assets/Editor/SkinRandomEditorWindow.cs` |
 | 道具稀有度配置 | `Assets/Editor/ItemRarityConfigEditorWindow.cs` |
+| 道具预览 | `Assets/Editor/ItemPreviewEditorWindow.cs` + `.Items/.Creature/.Preview` 3 个 partial，菜单 `游戏/道具预览`；非 Play 只读、七槽搭配、具体生物 Spine 全动画 |
 | 装备套装配置 | `Assets/Editor/EquipSuitEditorWindow.cs` |
 | 纸城堡剧场战斗网格 | `Assets/Editor/PaperTheatreBatchEditor.cs`，从「游戏 → 场景工具 → 重建纸城堡剧场战斗网格」按当前预制体重烘 |
 | 战斗场景配置 | `Assets/Editor/FightSceneEditorWindow.cs` |
