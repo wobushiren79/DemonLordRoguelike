@@ -48,11 +48,11 @@ public partial class ItemPreviewEditorWindow : EditorWindow
     /// <summary>中栏宽度。</summary>
     private const float DetailsColumnWidth = 340f;
     /// <summary>标题样式。</summary>
-    private GUIStyle titleStyle;
+    [NonSerialized] private GUIStyle titleStyle;
     /// <summary>分区标题样式。</summary>
-    private GUIStyle sectionStyle;
+    [NonSerialized] private GUIStyle sectionStyle;
     /// <summary>道具行按钮样式。</summary>
-    private GUIStyle itemRowButtonStyle;
+    [NonSerialized] private GUIStyle itemRowButtonStyle;
     #endregion
 
     #region 窗口生命周期
@@ -253,11 +253,14 @@ public partial class ItemPreviewEditorWindow : EditorWindow
         weaponTypeLabels = weaponTypeLabels == null || weaponTypeLabels.Length == 0 ? new[] { "全部武器类型" } : weaponTypeLabels;
     }
 
-    /// <summary>在 OnGUI 内按需创建样式，兼容域重载后的空样式字段。</summary>
+    /// <summary>在 OnGUI 内按需创建样式，解除标题和双行道具按钮的默认单行限高。</summary>
     private void EnsureStyles()
     {
         if (titleStyle == null)
-            titleStyle = new GUIStyle(EditorStyles.largeLabel) { fontSize = 17, fontStyle = FontStyle.Bold };
+            titleStyle = new GUIStyle(EditorStyles.largeLabel)
+            {
+                fontSize = 17, fontStyle = FontStyle.Bold, fixedHeight = 0f, alignment = TextAnchor.MiddleLeft
+            };
         if (sectionStyle == null)
             sectionStyle = new GUIStyle(EditorStyles.boldLabel) { fontSize = 12 };
         if (itemRowButtonStyle == null)
@@ -265,18 +268,19 @@ public partial class ItemPreviewEditorWindow : EditorWindow
             itemRowButtonStyle = new GUIStyle(EditorStyles.miniButton)
             {
                 alignment = TextAnchor.MiddleLeft,
-                fontSize = 11,
-                padding = new RectOffset(6, 6, 2, 2)
+                fixedHeight = 0f,
+                fontSize = 12,
+                padding = new RectOffset((int)ItemRowIconSize + 12, 6, 2, 2)
             };
         }
     }
 
-    /// <summary>绘制标题、只读数据源说明和刷新按钮。</summary>
+    /// <summary>按刷新按钮的高度绘制标题，数据源说明按文本宽度布局。</summary>
     private void DrawWindowHeader()
     {
         EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
-        EditorGUILayout.LabelField("道具 Spine 预览", titleStyle, GUILayout.Width(180));
-        EditorGUILayout.LabelField("数据源：Resources/JsonText（只读；Excel 修改需先导出）", EditorStyles.miniLabel);
+        GUILayout.Label("道具 Spine 预览", titleStyle, GUILayout.Width(180), GUILayout.Height(24));
+        GUILayout.Label("数据源 Resources/JsonText（只读，修改 Excel 后需先导出）", EditorStyles.miniLabel);
         GUILayout.FlexibleSpace();
         if (GUILayout.Button("刷新配置", GUILayout.Width(90), GUILayout.Height(24)))
             ReloadAllCfg();

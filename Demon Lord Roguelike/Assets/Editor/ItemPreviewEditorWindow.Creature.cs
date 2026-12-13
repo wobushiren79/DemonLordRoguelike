@@ -377,7 +377,7 @@ public partial class ItemPreviewEditorWindow
         SetStatus("已复制当前搭配：" + GUIUtility.systemCopyBuffer, MessageType.Info);
     }
 
-    /// <summary>绘制七槽已选清单、逐槽卸下、复制和全部清空操作。</summary>
+    /// <summary>绘制七槽搭配，分行显示名称与 ID，支持逐槽卸下、复制和清空。</summary>
     private void DrawSelectedItemsPanel()
     {
         EditorGUILayout.Space(8);
@@ -399,7 +399,10 @@ public partial class ItemPreviewEditorWindow
             if (selectedItemIds.TryGetValue(slot, out long itemId) && itemRowsById.TryGetValue(itemId, out ItemPreviewRow row))
             {
                 string warning = row.HasAppearance ? "" : "  [无外观]";
-                EditorGUILayout.LabelField(new GUIContent($"{row.Name}{warning}\nID:{itemId}", row.AppearanceIssue), GUILayout.MinWidth(150));
+                EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true));
+                GUILayout.Label(new GUIContent($"{row.Name}{warning}", row.AppearanceIssue), EditorStyles.wordWrappedLabel);
+                EditorGUILayout.LabelField($"ID:{itemId}", EditorStyles.miniLabel);
+                EditorGUILayout.EndVertical();
                 if (GUILayout.Button("卸下", GUILayout.Width(46)))
                     RemoveSelectedSlot(slot);
             }

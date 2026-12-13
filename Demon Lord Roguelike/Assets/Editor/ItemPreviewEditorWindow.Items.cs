@@ -82,6 +82,8 @@ public partial class ItemPreviewEditorWindow
     private Vector2 scrollDetails;
     /// <summary>道具行高。</summary>
     private const float ItemRowHeight = 56f;
+    /// <summary>道具行左侧图标边长，按钮文字按此宽度留白。</summary>
+    private const float ItemRowIconSize = 42f;
     #endregion
 
     #region 图标缓存
@@ -437,27 +439,33 @@ public partial class ItemPreviewEditorWindow
         SavePreferences();
     }
 
-    /// <summary>仅绘制可视范围内的道具行，上下用固定高度占位支撑长列表。</summary>
+    /// <summary>按固定行高绘制可见道具，结束滚动区域后再处理会改变筛选结果的点击。</summary>
     private void DrawVirtualItemList()
     {
         int total = filteredItems.Count;
+        ItemPreviewRow clickedRow = null;
         scrollItems = EditorGUILayout.BeginScrollView(scrollItems, GUILayout.ExpandHeight(true));
-        float viewHeight = Mathf.Max(ItemRowHeight, position.height - 285f);
-        int first = Mathf.Max(0, Mathf.FloorToInt(scrollItems.y / ItemRowHeight) - 2);
-        int visibleCount = Mathf.CeilToInt(viewHeight / ItemRowHeight) + 4;
+        int first = Mathf.Clamp(Mathf.FloorToInt(scrollItems.y / ItemRowHeight) - 1, 0, total);
+        int visibleCount = Mathf.CeilToInt(position.height / ItemRowHeight) + 2;
         int last = Mathf.Min(total, first + visibleCount);
         if (first > 0)
             GUILayout.Space(first * ItemRowHeight);
         for (int i = first; i < last; i++)
-            DrawItemRow(filteredItems[i]);
+        {
+            if (DrawItemRow(filteredItems[i]))
+                clickedRow = filteredItems[i];
+        }
         if (last < total)
             GUILayout.Space((total - last) * ItemRowHeight);
         EditorGUILayout.EndScrollView();
+        if (clickedRow != null)
+            HandleItemRowClick(clickedRow);
     }
 
-    /// <summary>绘制单件道具的图标、名称、类型、物种与选择状态。</summary>
+    /// <summary>用同一固定行高绘制整行按钮，首行显示名称，次行显示 ID、类型与物种。</summary>
     /// <param name="row">道具显示行。</param>
-    private void DrawItemRow(ItemPreviewRow row)
+    /// <returns>本行是否被点击。</returns>
+    private bool DrawItemRow(ItemPreviewRow row)
     {
         ItemsInfoBean item = row.Item;
         bool isSelected = IsItemSelected(item.id);
@@ -467,18 +475,19 @@ public partial class ItemPreviewEditorWindow
         else if (selectedItemId == item.id)
             GUI.backgroundColor = new Color(0.5f, 0.75f, 1f);
 
-        EditorGUILayout.BeginHorizontal(EditorStyles.helpBox, GUILayout.Height(ItemRowHeight - 2f));
-        DrawItemIcon(item, 42f);
+        Rect rowRect = GUILayoutUtility.GetRect(0f, ItemRowHeight, GUILayout.ExpandWidth(true));
+        Rect buttonRect = new Rect(rowRect.x, rowRect.y + 2f, rowRect.width, ItemRowHeight - 4f);
         string selectedMark = isSelected ? "✓ " : "";
         string appearanceMark = item.IsEquipType() && !row.HasAppearance ? "  [无外观]" : "";
         string actionHint = item.IsEquipType() ? "点击穿上/卸下" : "点击查看详情";
-        GUIContent content = new GUIContent(
-            $"{selectedMark}{row.Name}{appearanceMark}\nID:{item.id}  {GetItemTypeName(item.item_type)}  {GetModelName(item.creature_model_id)}",
-            $"{actionHint}\n{row.Item.remark}");
-        if (GUILayout.Button(content, itemRowButtonStyle, GUILayout.ExpandWidth(true), GUILayout.Height(48f)))
-            HandleItemRowClick(row);
-        EditorGUILayout.EndHorizontal();
+        string text = $"{selectedMark}{row.Name}{appearanceMark}\nID:{item.id}  {GetItemTypeName(item.item_type)}  {GetModelName(item.creature_model_id)}";
+        string tooltip = string.IsNullOrEmpty(item.remark) || item.remark == row.Name
+            ? $"{text}\n{actionHint}"
+            : $"{text}\n{item.remark}\n{actionHint}";
+        bool clicked = GUI.Button(buttonRect, new GUIContent(text, tooltip), itemRowButtonStyle);
         GUI.backgroundColor = oldColor;
+        DrawItemIcon(item, new Rect(rowRect.x + 6f, rowRect.center.y - ItemRowIconSize * 0.5f, ItemRowIconSize, ItemRowIconSize));
+        return clicked;
     }
     #endregion
 
@@ -548,13 +557,16 @@ public partial class ItemPreviewEditorWindow
         EditorGUILayout.EndVertical();
     }
 
-    /// <summary>绘制带悬浮原文的详情键值行。</summary>
+    /// <summary>为字段名留出固定宽度，较长的资源名和备注在值列内换行。</summary>
     /// <param name="label">字段名。</param>
     /// <param name="value">字段值。</param>
     private void DrawDetailLabel(string label, string value)
     {
         string display = string.IsNullOrEmpty(value) ? "—" : value;
-        EditorGUILayout.LabelField(new GUIContent(label), new GUIContent(display, display));
+        EditorGUILayout.BeginHorizontal();
+        EditorGUILayout.LabelField(label, GUILayout.Width(86f));
+        GUILayout.Label(new GUIContent(display, display), EditorStyles.wordWrappedLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true));
+        EditorGUILayout.EndHorizontal();
     }
 
     /// <summary>获取当前详情道具行。</summary>
