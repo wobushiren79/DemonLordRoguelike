@@ -1,11 +1,11 @@
 {
 "skeleton": {
-	"hash": "hdW/hx2BPf8",
+	"hash": "w+dg7fuonf0",
 	"spine": "4.3.26",
-	"x": -8,
-	"y": 7.999999,
-	"width": 16,
-	"height": 16,
+	"x": 7.196698,
+	"y": 8.868276,
+	"width": 26.87006,
+	"height": 26.87006,
 	"images": "./images/",
 	"audio": "E:/Unity/DemonLordRoguelike/资源/生物/哥布林"
 },
@@ -33,7 +33,8 @@
 	{ "name": "Line_Down", "parent": "Weapon_R", "length": 7.372769, "rotation": 90, "y": -7 },
 	{ "name": "Pelvis_Base", "parent": "Pelvis", "x": -0.5 },
 	{ "name": "Arrow", "parent": "Weapon_R" },
-	{ "name": "Clothes_1_ArmDown_L", "parent": "ArmDown_L" }
+	{ "name": "Clothes_1_ArmDown_L", "parent": "ArmDown_L" },
+	{ "name": "Weapon_R_1", "parent": "Palm_R", "rotation": 19.72234, "x": 0.9992218, "y": -0.01847458 }
 ],
 "slots": [
 	{ "name": "ArmDown_R", "bone": "ArmDown_R", "attachment": "ArmDown_R" },
@@ -282,7 +283,7 @@
 	{ "name": "Hat_30", "bone": "Hat", "attachment": "Hat_30" },
 	{ "name": "Hat_32", "bone": "Hat", "attachment": "Hat_32" },
 	{ "name": "Hat_33", "bone": "Hat", "attachment": "Hat_33" },
-	{ "name": "Weapon_R_1", "bone": "Weapon_R", "attachment": "Weapon_R_1" },
+	{ "name": "Weapon_R_1", "bone": "Weapon_R_1", "attachment": "Weapon_R_1" },
 	{ "name": "Weapon_R_2", "bone": "Weapon_R", "attachment": "Weapon_R_2" },
 	{ "name": "Weapon_R_3", "bone": "Weapon_R", "attachment": "Weapon_R_3" },
 	{ "name": "Weapon_R_4", "bone": "Weapon_R", "attachment": "Weapon_R_4" },
@@ -290,10 +291,10 @@
 	{ "name": "Weapon_R_6", "bone": "Weapon_R", "attachment": "Weapon_R_6" },
 	{ "name": "Weapon_R_7", "bone": "Weapon_R", "attachment": "Weapon_R_7" },
 	{ "name": "Weapon_R_8", "bone": "Weapon_R", "attachment": "Weapon_R_8" },
-	{ "name": "Weapon_R_9", "bone": "Weapon_R", "attachment": "Weapon_R_9" },
-	{ "name": "Weapon_R_10", "bone": "Weapon_R", "attachment": "Weapon_R_10" },
-	{ "name": "Weapon_R_11", "bone": "Weapon_R", "attachment": "Weapon_R_11" },
-	{ "name": "Weapon_R_12", "bone": "Weapon_R", "attachment": "Weapon_R_12" },
+	{ "name": "Weapon_R_9", "bone": "Weapon_R_1", "attachment": "Weapon_R_9" },
+	{ "name": "Weapon_R_10", "bone": "Weapon_R_1", "attachment": "Weapon_R_10" },
+	{ "name": "Weapon_R_11", "bone": "Weapon_R_1", "attachment": "Weapon_R_11" },
+	{ "name": "Weapon_R_12", "bone": "Weapon_R_1", "attachment": "Weapon_R_12" },
 	{ "name": "Weapon_R_13", "bone": "Weapon_R", "attachment": "Weapon_R_13" },
 	{ "name": "Weapon_R_14", "bone": "Weapon_R", "attachment": "Weapon_R_14" },
 	{ "name": "Weapon_R_15", "bone": "Weapon_R", "attachment": "Weapon_R_15" },
@@ -302,10 +303,10 @@
 	{ "name": "Weapon_R_18", "bone": "Weapon_R", "attachment": "Weapon_R_18" },
 	{ "name": "Weapon_R_19", "bone": "Weapon_R", "attachment": "Weapon_R_19" },
 	{ "name": "Weapon_R_20", "bone": "Weapon_R", "attachment": "Weapon_R_20" },
-	{ "name": "Weapon_R_21", "bone": "Weapon_R", "attachment": "Weapon_R_21" },
-	{ "name": "Weapon_R_22", "bone": "Weapon_R", "attachment": "Weapon_R_22" },
-	{ "name": "Weapon_R_23", "bone": "Weapon_R", "attachment": "Weapon_R_23" },
-	{ "name": "Weapon_R_24", "bone": "Weapon_R", "attachment": "Weapon_R_24" },
+	{ "name": "Weapon_R_21", "bone": "Weapon_R_1", "attachment": "Weapon_R_21" },
+	{ "name": "Weapon_R_22", "bone": "Weapon_R_1", "attachment": "Weapon_R_22" },
+	{ "name": "Weapon_R_23", "bone": "Weapon_R_1", "attachment": "Weapon_R_23" },
+	{ "name": "Weapon_R_24", "bone": "Weapon_R_1", "attachment": "Weapon_R_24" },
 	{ "name": "Weapon_R_25", "bone": "Weapon_R", "attachment": "Weapon_R_25" },
 	{ "name": "Weapon_R_26", "bone": "Weapon_R", "attachment": "Weapon_R_26" },
 	{ "name": "Weapon_R_27", "bone": "Weapon_R", "attachment": "Weapon_R_27" },
@@ -318,32 +319,32 @@
 	{ "name": "Weapon_R_34", "bone": "Weapon_R", "attachment": "Weapon_R_34" },
 	{ "name": "Weapon_R_35", "bone": "Weapon_R", "attachment": "Weapon_R_35" },
 	{ "name": "Weapon_R_36", "bone": "Weapon_R", "attachment": "Weapon_R_36" },
-	{ "name": "Weapon_R_37", "bone": "Weapon_R", "attachment": "Weapon_R_37" },
-	{ "name": "Weapon_R_38", "bone": "Weapon_R", "attachment": "Weapon_R_38" },
-	{ "name": "Weapon_R_39", "bone": "Weapon_R", "attachment": "Weapon_R_39" },
-	{ "name": "Weapon_R_40", "bone": "Weapon_R", "attachment": "Weapon_R_40" },
-	{ "name": "Weapon_R_41", "bone": "Weapon_R", "attachment": "Weapon_R_41" },
-	{ "name": "Weapon_R_42", "bone": "Weapon_R", "attachment": "Weapon_R_42" },
-	{ "name": "Weapon_R_43", "bone": "Weapon_R", "attachment": "Weapon_R_43" },
-	{ "name": "Weapon_R_44", "bone": "Weapon_R", "attachment": "Weapon_R_44" },
-	{ "name": "Weapon_R_45", "bone": "Weapon_R", "attachment": "Weapon_R_45" },
-	{ "name": "Weapon_R_46", "bone": "Weapon_R", "attachment": "Weapon_R_46" },
-	{ "name": "Weapon_R_47", "bone": "Weapon_R", "attachment": "Weapon_R_47" },
-	{ "name": "Weapon_R_48", "bone": "Weapon_R", "attachment": "Weapon_R_48" },
-	{ "name": "Weapon_R_49", "bone": "Weapon_R", "attachment": "Weapon_R_49" },
-	{ "name": "Weapon_R_50", "bone": "Weapon_R", "attachment": "Weapon_R_50" },
-	{ "name": "Weapon_R_51", "bone": "Weapon_R", "attachment": "Weapon_R_51" },
-	{ "name": "Weapon_R_52", "bone": "Weapon_R", "attachment": "Weapon_R_52" },
-	{ "name": "Weapon_R_53", "bone": "Weapon_R", "attachment": "Weapon_R_53" },
-	{ "name": "Weapon_R_54", "bone": "Weapon_R", "attachment": "Weapon_R_54" },
-	{ "name": "Weapon_R_55", "bone": "Weapon_R", "attachment": "Weapon_R_55" },
-	{ "name": "Weapon_R_56", "bone": "Weapon_R", "attachment": "Weapon_R_56" },
-	{ "name": "Weapon_R_57", "bone": "Weapon_R", "attachment": "Weapon_R_57" },
-	{ "name": "Weapon_R_58", "bone": "Weapon_R", "attachment": "Weapon_R_58" },
-	{ "name": "Weapon_R_59", "bone": "Weapon_R", "attachment": "Weapon_R_59" },
-	{ "name": "Weapon_R_60", "bone": "Weapon_R", "attachment": "Weapon_R_60" },
-	{ "name": "Weapon_R_61", "bone": "Weapon_R", "attachment": "Weapon_R_61" },
-	{ "name": "Weapon_R_62", "bone": "Weapon_R", "attachment": "Weapon_R_62" },
+	{ "name": "Weapon_R_37", "bone": "Weapon_R_1", "attachment": "Weapon_R_37" },
+	{ "name": "Weapon_R_38", "bone": "Weapon_R_1", "attachment": "Weapon_R_38" },
+	{ "name": "Weapon_R_39", "bone": "Weapon_R_1", "attachment": "Weapon_R_39" },
+	{ "name": "Weapon_R_40", "bone": "Weapon_R_1", "attachment": "Weapon_R_40" },
+	{ "name": "Weapon_R_41", "bone": "Weapon_R_1", "attachment": "Weapon_R_41" },
+	{ "name": "Weapon_R_42", "bone": "Weapon_R_1", "attachment": "Weapon_R_42" },
+	{ "name": "Weapon_R_43", "bone": "Weapon_R_1", "attachment": "Weapon_R_43" },
+	{ "name": "Weapon_R_44", "bone": "Weapon_R_1", "attachment": "Weapon_R_44" },
+	{ "name": "Weapon_R_45", "bone": "Weapon_R_1", "attachment": "Weapon_R_45" },
+	{ "name": "Weapon_R_46", "bone": "Weapon_R_1", "attachment": "Weapon_R_46" },
+	{ "name": "Weapon_R_47", "bone": "Weapon_R_1", "attachment": "Weapon_R_47" },
+	{ "name": "Weapon_R_48", "bone": "Weapon_R_1", "attachment": "Weapon_R_48" },
+	{ "name": "Weapon_R_49", "bone": "Weapon_R_1", "attachment": "Weapon_R_49" },
+	{ "name": "Weapon_R_50", "bone": "Weapon_R_1", "attachment": "Weapon_R_50" },
+	{ "name": "Weapon_R_51", "bone": "Weapon_R_1", "attachment": "Weapon_R_51" },
+	{ "name": "Weapon_R_52", "bone": "Weapon_R_1", "attachment": "Weapon_R_52" },
+	{ "name": "Weapon_R_53", "bone": "Weapon_R_1", "attachment": "Weapon_R_53" },
+	{ "name": "Weapon_R_54", "bone": "Weapon_R_1", "attachment": "Weapon_R_54" },
+	{ "name": "Weapon_R_55", "bone": "Weapon_R_1", "attachment": "Weapon_R_55" },
+	{ "name": "Weapon_R_56", "bone": "Weapon_R_1", "attachment": "Weapon_R_56" },
+	{ "name": "Weapon_R_57", "bone": "Weapon_R_1", "attachment": "Weapon_R_57" },
+	{ "name": "Weapon_R_58", "bone": "Weapon_R_1", "attachment": "Weapon_R_58" },
+	{ "name": "Weapon_R_59", "bone": "Weapon_R_1", "attachment": "Weapon_R_59" },
+	{ "name": "Weapon_R_60", "bone": "Weapon_R_1", "attachment": "Weapon_R_60" },
+	{ "name": "Weapon_R_61", "bone": "Weapon_R_1", "attachment": "Weapon_R_61" },
+	{ "name": "Weapon_R_62", "bone": "Weapon_R_1", "attachment": "Weapon_R_62" },
 	{ "name": "Arrow_1", "bone": "Arrow", "attachment": "Arrow_1" },
 	{ "name": "Line_Up", "bone": "Line_Up", "attachment": "Line_Up" },
 	{ "name": "Line_Down", "bone": "Line_Down", "attachment": "Line_Down" },
@@ -2052,7 +2053,7 @@
 		"name": "Weapon/Weapon_R_1",
 		"attachments": {
 			"Weapon_R_1": {
-				"Weapon_R_1": { "x": 1.9999983, "y": 9.5, "width": 11, "height": 27 }
+				"Weapon_R_1": { "x": 1.999997, "y": 9.500002, "width": 11, "height": 27 }
 			}
 		}
 	},
@@ -2116,7 +2117,7 @@
 		"name": "Weapon/Weapon_R_9",
 		"attachments": {
 			"Weapon_R_9": {
-				"Weapon_R_9": { "y": 7.499999, "width": 7, "height": 21 }
+				"Weapon_R_9": { "y": 7.5, "width": 7, "height": 21 }
 			}
 		}
 	},
@@ -2124,7 +2125,7 @@
 		"name": "Weapon/Weapon_R_10",
 		"attachments": {
 			"Weapon_R_10": {
-				"Weapon_R_10": { "y": 11.5, "width": 15, "height": 33 }
+				"Weapon_R_10": { "y": 11.500002, "width": 15, "height": 33 }
 			}
 		}
 	},
@@ -2132,7 +2133,7 @@
 		"name": "Weapon/Weapon_R_11",
 		"attachments": {
 			"Weapon_R_11": {
-				"Weapon_R_11": { "x": -1.500002, "y": 11.5, "width": 14, "height": 33 }
+				"Weapon_R_11": { "x": -1.500003, "y": 11.500002, "width": 14, "height": 33 }
 			}
 		}
 	},
@@ -2140,7 +2141,7 @@
 		"name": "Weapon/Weapon_R_12",
 		"attachments": {
 			"Weapon_R_12": {
-				"Weapon_R_12": { "x": 1.9999982, "y": 10.5, "width": 7, "height": 31 }
+				"Weapon_R_12": { "x": 1.999997, "y": 10.500002, "width": 7, "height": 31 }
 			}
 		}
 	},
@@ -2212,7 +2213,7 @@
 		"name": "Weapon/Weapon_R_21",
 		"attachments": {
 			"Weapon_R_21": {
-				"Weapon_R_21": { "x": 1.4999983, "y": 9.5, "width": 10, "height": 27 }
+				"Weapon_R_21": { "x": 1.499997, "y": 9.500002, "width": 10, "height": 27 }
 			}
 		}
 	},
@@ -2220,7 +2221,7 @@
 		"name": "Weapon/Weapon_R_22",
 		"attachments": {
 			"Weapon_R_22": {
-				"Weapon_R_22": { "y": 7.999999, "width": 9, "height": 24 }
+				"Weapon_R_22": { "y": 8, "width": 9, "height": 24 }
 			}
 		}
 	},
@@ -2228,7 +2229,7 @@
 		"name": "Weapon/Weapon_R_23",
 		"attachments": {
 			"Weapon_R_23": {
-				"Weapon_R_23": { "y": 9.5, "width": 9, "height": 27 }
+				"Weapon_R_23": { "y": 9.500002, "width": 9, "height": 27 }
 			}
 		}
 	},
@@ -2236,7 +2237,7 @@
 		"name": "Weapon/Weapon_R_24",
 		"attachments": {
 			"Weapon_R_24": {
-				"Weapon_R_24": { "x": 0.4999985, "y": 8.5, "width": 10, "height": 25 }
+				"Weapon_R_24": { "x": 0.4999971, "y": 8.500002, "width": 10, "height": 25 }
 			}
 		}
 	},
@@ -2340,7 +2341,7 @@
 		"name": "Weapon/Weapon_R_37",
 		"attachments": {
 			"Weapon_R_37": {
-				"Weapon_R_37": { "x": 0.49999845, "y": 9, "width": 10, "height": 26 }
+				"Weapon_R_37": { "x": 0.4999971, "y": 9.000002, "width": 10, "height": 26 }
 			}
 		}
 	},
@@ -2348,7 +2349,7 @@
 		"name": "Weapon/Weapon_R_38",
 		"attachments": {
 			"Weapon_R_38": {
-				"Weapon_R_38": { "x": 2.499998, "y": 9, "width": 10, "height": 26 }
+				"Weapon_R_38": { "x": 2.499997, "y": 9.000002, "width": 10, "height": 26 }
 			}
 		}
 	},
@@ -2356,7 +2357,7 @@
 		"name": "Weapon/Weapon_R_39",
 		"attachments": {
 			"Weapon_R_39": {
-				"Weapon_R_39": { "y": 9, "width": 13, "height": 26 }
+				"Weapon_R_39": { "y": 9.000002, "width": 13, "height": 26 }
 			}
 		}
 	},
@@ -2364,7 +2365,7 @@
 		"name": "Weapon/Weapon_R_40",
 		"attachments": {
 			"Weapon_R_40": {
-				"Weapon_R_40": { "y": 9.5, "width": 11, "height": 27 }
+				"Weapon_R_40": { "y": 9.500002, "width": 11, "height": 27 }
 			}
 		}
 	},
@@ -2372,7 +2373,7 @@
 		"name": "Weapon/Weapon_R_41",
 		"attachments": {
 			"Weapon_R_41": {
-				"Weapon_R_41": { "y": 10.5, "width": 11, "height": 29 }
+				"Weapon_R_41": { "y": 10.500002, "width": 11, "height": 29 }
 			}
 		}
 	},
@@ -2380,7 +2381,7 @@
 		"name": "Weapon/Weapon_R_42",
 		"attachments": {
 			"Weapon_R_42": {
-				"Weapon_R_42": { "x": 0.4999983, "y": 10, "width": 10, "height": 28 }
+				"Weapon_R_42": { "x": 0.4999971, "y": 10.000002, "width": 10, "height": 28 }
 			}
 		}
 	},
@@ -2388,7 +2389,7 @@
 		"name": "Weapon/Weapon_R_43",
 		"attachments": {
 			"Weapon_R_43": {
-				"Weapon_R_43": { "x": 1.4999985, "y": 9, "width": 10, "height": 26 }
+				"Weapon_R_43": { "x": 1.499997, "y": 9.000002, "width": 10, "height": 26 }
 			}
 		}
 	},
@@ -2396,7 +2397,7 @@
 		"name": "Weapon/Weapon_R_44",
 		"attachments": {
 			"Weapon_R_44": {
-				"Weapon_R_44": { "x": 0.4999985, "y": 8.5, "width": 10, "height": 25 }
+				"Weapon_R_44": { "x": 0.4999971, "y": 8.500002, "width": 10, "height": 25 }
 			}
 		}
 	},
@@ -2404,7 +2405,7 @@
 		"name": "Weapon/Weapon_R_45",
 		"attachments": {
 			"Weapon_R_45": {
-				"Weapon_R_45": { "x": 0.49999845, "y": 9, "width": 10, "height": 26 }
+				"Weapon_R_45": { "x": 0.4999971, "y": 9.000002, "width": 10, "height": 26 }
 			}
 		}
 	},
@@ -2412,7 +2413,7 @@
 		"name": "Weapon/Weapon_R_46",
 		"attachments": {
 			"Weapon_R_46": {
-				"Weapon_R_46": { "x": 0.4999983, "y": 10, "width": 10, "height": 28 }
+				"Weapon_R_46": { "x": 0.4999971, "y": 10.000002, "width": 10, "height": 28 }
 			}
 		}
 	},
@@ -2420,7 +2421,7 @@
 		"name": "Weapon/Weapon_R_47",
 		"attachments": {
 			"Weapon_R_47": {
-				"Weapon_R_47": { "y": 7.499999, "width": 11, "height": 23 }
+				"Weapon_R_47": { "y": 7.5, "width": 11, "height": 23 }
 			}
 		}
 	},
@@ -2428,7 +2429,7 @@
 		"name": "Weapon/Weapon_R_48",
 		"attachments": {
 			"Weapon_R_48": {
-				"Weapon_R_48": { "x": 0.4999983, "y": 10, "width": 10, "height": 28 }
+				"Weapon_R_48": { "x": 0.4999971, "y": 10.000002, "width": 10, "height": 28 }
 			}
 		}
 	},
@@ -2436,7 +2437,7 @@
 		"name": "Weapon/Weapon_R_49",
 		"attachments": {
 			"Weapon_R_49": {
-				"Weapon_R_49": { "x": -0.5000015, "y": 8.5, "width": 10, "height": 25 }
+				"Weapon_R_49": { "x": -0.5000028, "y": 8.500002, "width": 10, "height": 25 }
 			}
 		}
 	},
@@ -2444,7 +2445,7 @@
 		"name": "Weapon/Weapon_R_50",
 		"attachments": {
 			"Weapon_R_50": {
-				"Weapon_R_50": { "y": 9, "width": 11, "height": 26 }
+				"Weapon_R_50": { "y": 9.000002, "width": 11, "height": 26 }
 			}
 		}
 	},
@@ -2452,7 +2453,7 @@
 		"name": "Weapon/Weapon_R_51",
 		"attachments": {
 			"Weapon_R_51": {
-				"Weapon_R_51": { "x": 0.49999845, "y": 9, "width": 10, "height": 26 }
+				"Weapon_R_51": { "x": 0.4999971, "y": 9.000002, "width": 10, "height": 26 }
 			}
 		}
 	},
@@ -2460,7 +2461,7 @@
 		"name": "Weapon/Weapon_R_52",
 		"attachments": {
 			"Weapon_R_52": {
-				"Weapon_R_52": { "x": 0.4999984, "y": 9.5, "width": 10, "height": 27 }
+				"Weapon_R_52": { "x": 0.4999971, "y": 9.500002, "width": 10, "height": 27 }
 			}
 		}
 	},
@@ -2468,7 +2469,7 @@
 		"name": "Weapon/Weapon_R_53",
 		"attachments": {
 			"Weapon_R_53": {
-				"Weapon_R_53": { "y": 9.5, "width": 11, "height": 27 }
+				"Weapon_R_53": { "y": 9.500002, "width": 11, "height": 27 }
 			}
 		}
 	},
@@ -2476,7 +2477,7 @@
 		"name": "Weapon/Weapon_R_54",
 		"attachments": {
 			"Weapon_R_54": {
-				"Weapon_R_54": { "x": 0.4999987, "y": 7.499999, "width": 10, "height": 23 }
+				"Weapon_R_54": { "x": 0.4999971, "y": 7.5, "width": 10, "height": 23 }
 			}
 		}
 	},
@@ -2484,7 +2485,7 @@
 		"name": "Weapon/Weapon_R_55",
 		"attachments": {
 			"Weapon_R_55": {
-				"Weapon_R_55": { "x": -0.5000016, "y": 10, "width": 12, "height": 28 }
+				"Weapon_R_55": { "x": -0.5000028, "y": 10.000002, "width": 12, "height": 28 }
 			}
 		}
 	},
@@ -2492,7 +2493,7 @@
 		"name": "Weapon/Weapon_R_56",
 		"attachments": {
 			"Weapon_R_56": {
-				"Weapon_R_56": { "x": 0.4999985, "y": 8.5, "width": 6, "height": 25 }
+				"Weapon_R_56": { "x": 0.4999971, "y": 8.500002, "width": 6, "height": 25 }
 			}
 		}
 	},
@@ -2500,7 +2501,7 @@
 		"name": "Weapon/Weapon_R_57",
 		"attachments": {
 			"Weapon_R_57": {
-				"Weapon_R_57": { "y": 9.5, "width": 11, "height": 27 }
+				"Weapon_R_57": { "y": 9.500002, "width": 11, "height": 27 }
 			}
 		}
 	},
@@ -2508,7 +2509,7 @@
 		"name": "Weapon/Weapon_R_58",
 		"attachments": {
 			"Weapon_R_58": {
-				"Weapon_R_58": { "y": 10, "width": 9, "height": 28 }
+				"Weapon_R_58": { "y": 10.000002, "width": 9, "height": 28 }
 			}
 		}
 	},
@@ -2516,7 +2517,7 @@
 		"name": "Weapon/Weapon_R_59",
 		"attachments": {
 			"Weapon_R_59": {
-				"Weapon_R_59": { "y": 9, "width": 11, "height": 28 }
+				"Weapon_R_59": { "y": 9.000002, "width": 11, "height": 28 }
 			}
 		}
 	},
@@ -2524,7 +2525,7 @@
 		"name": "Weapon/Weapon_R_60",
 		"attachments": {
 			"Weapon_R_60": {
-				"Weapon_R_60": { "x": 0.4999983, "y": 10, "width": 10, "height": 28 }
+				"Weapon_R_60": { "x": 0.4999971, "y": 10.000002, "width": 10, "height": 28 }
 			}
 		}
 	},
@@ -2532,7 +2533,7 @@
 		"name": "Weapon/Weapon_R_61",
 		"attachments": {
 			"Weapon_R_61": {
-				"Weapon_R_61": { "x": 1.4999987, "y": 7.5, "width": 10, "height": 23 }
+				"Weapon_R_61": { "x": 1.499997, "y": 7.500002, "width": 10, "height": 23 }
 			}
 		}
 	},
@@ -2540,7 +2541,7 @@
 		"name": "Weapon/Weapon_R_62",
 		"attachments": {
 			"Weapon_R_62": {
-				"Weapon_R_62": { "y": 10.5, "width": 11, "height": 29 }
+				"Weapon_R_62": { "y": 10.500002, "width": 11, "height": 29 }
 			}
 		}
 	}
