@@ -62,7 +62,7 @@
 - [project_spine_mod_unlit_material.md](project_spine_mod_unlit_material.md) — Mod 生物战斗场景偏暗根因与修复（2026-10-04 换受光 shader 已修）：主项目生物=自拷贝 URP 受光 Spine-Sprite-URP.shader，Mod 图集默认=内置无光照 Spine/Skeleton；Other+AeonsEcho 882 个普通页材质已换受光 shader 并重建部署，混合页保持不换；**新增资源入库必须同样替换否则复发**；过亮后遗症（贴图亮度差×光照增益）2026-10-05 已修=other_data `show_brightness` 键（域 (0,2]，1=原亮度，<1调暗/>1调亮；scan 自动算 65/avg 只压不提+保留优先，>1 调亮 2026-10-08 起放开、仅测试面板手调）+ 场景实例 CustomMaterialOverride 调亮暗（UI 零影响）；**⚠️bundle 内嵌 shader 变体裁剪坑：运行时给 bundle 材质 EnableKeyword 开新关键字静默失效，修复=克隆时换主项目 shader 资产（Resources dummy 保变体）**；新键四处同步铁律=TransformOtherData+Parse+BuildOtherData+gen PRESERVED_KEYS；spine 4.3 SkeletonAnimation/Renderer 已分离 CustomMaterialOverride 须经 Renderer 强转；batchmode CPU≈0 多为许可证 token 刷新阻塞（等会自愈勿杀）
 
 ### Project Work
-- [魅魔装备逐套精修记录](project_succubus_retouch.md) — 原第 10–306 帧共 297 套已写回装备子文件，记录各款分层处理和全量验收结果。
+- [魅魔装备逐套精修记录](project_succubus_retouch.md) — 第 10–306 帧共 297 套已按同号帧回填母版并同步素材名字表，保留排除导出标记。
 - [`project_loop_sound_design.md`](project_loop_sound_design.md) — 连续音效(LoopSound)已实现：框架层通用"循环播放能力"(非新audio_type/目录/枚举,复用任意clip按audio_type加载在循环AudioSource池上播)；音量跟随soundVolume、异步竞态token防护、暂停只恢复被暂停源、MaxLoopSource16池；走路声复用sound_walk_1挂ControlForGameBase(移动/静止/禁用三处),ClearWorldData兜底StopAllLoopSound；未做loopVolume条/3D多路/同id换clip
 - [`project_attack_dead_pos_pool_aba_bug.md`](project_attack_dead_pos_pool_aba_bug.md) — 进攻生物"攻击死亡位置/原地抽搐"偶发BUG排查中(2026-08-03起未结案)：主嫌疑=FightCreatureEntity对象池ABA复用(SetData重置state=Live使持尸引用IsDead()=false)；含已排除路径清单与下次复现的三处插桩方案
 
