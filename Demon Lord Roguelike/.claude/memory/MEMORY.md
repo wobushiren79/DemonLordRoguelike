@@ -15,7 +15,7 @@
 - MVC: GameConfig + UserData controllers
 
 ### Reference
-- [reference_aseprite_equipment_fit.md](reference_aseprite_equipment_fit.md) — Aseprite 装备贴身修整。沿实际身体 alpha 检查肩袖、胸腰和裤脚，回读装备帧和原生效果图。含魅魔第 06 批、哥布林 V1 复检。各魔物共用母版旁 `装备/A<母版名>_装备.aseprite`，同目录用 `A<母版名>_装备.xlsx` 登记子帧，每套一帧，分件落到既有装备层且 Z 为 `0`，两张 PNG 按帧号命名，新参考图默认[压到原始裁片 PNG 的 1/10 以内](../skills/aseprite-equipment-from-preview/references/tools.md#压缩参考-png)。新套装[从最早的空装备帧补位](../skills/aseprite-equipment-from-preview/SKILL.md#选帧和装备图层)，无空位再追加。
+- [reference_aseprite_equipment_fit.md](reference_aseprite_equipment_fit.md) — Aseprite 装备贴身修整。沿实际身体 alpha 检查肩袖、胸腰和裤脚，回读装备帧和原生效果图。遮挡处也要[画全各层分件](../skills/aseprite-equipment-from-preview/SKILL.md#遮挡处的分件完整性)，单看 BG 并换身体复验。含魅魔第 06 批、哥布林 V1 复检。各魔物共用母版旁 `装备/A<母版名>_装备.aseprite`，同目录用 `A<母版名>_装备.xlsx` 登记子帧，每套一帧，分件落到既有装备层且 Z 为 `0`，两张 PNG 按帧号命名，新参考图默认[压到原始裁片 PNG 的 1/10 以内](../skills/aseprite-equipment-from-preview/references/tools.md#压缩参考-png)。新套装[从最早的空装备帧补位](../skills/aseprite-equipment-from-preview/SKILL.md#选帧和装备图层)，无空位再追加。
 - [reference_research_white_icons.md](reference_research_white_icons.md) — 研究图标 ui_research_* 风格规范：原生16x16、纯白剪影、透明负空间、无描边；后处理=实心剪影挖近黑(dark_cut=35，勿用旧亮度阈值≥115)；暂存已到 ui_research_577，下一个从 578 起。新图按[像素图生成方式](../../CLAUDE.md#像素图生成方式)确定流程。
 - [reference_colored_icons.md](reference_colored_icons.md) — 正式深渊馈赠图标 1–125 连号，另有 13 张具名图标。9 号为 32×32 历史紫水晶，其余均为 16×16（2026-12-04），成就与深渊暂存素材沿用 32×32。彩色图标保留黑描边、简明明暗和透明背景，通常每张 ≤6 色。深渊暂存已到 2621，成就已到 63。
 - [reference_item_ppu_base_compensation.md](reference_item_ppu_base_compensation.md) — 道具贴图 PPU 已统一 100→16：世界空间道具图标统一走 IconHandler.SetItemIcon(SpriteRenderer 版)，内置 ppuFix(=贴图PPU/基准100) 补偿，世界尺寸=targetSize÷100 与贴图 PPU 解耦（默认100=1单位；弹道换图 targetSize=0 按原始像素+StartSize 作 scaleMul，换图须在遍历解析完后统一调）；DSP 通道换图 _VertexScaleXY=换图像素÷基础桶贴图像素（32px 基准，2026-10-19 起按绝对像素缩放）与 PPU 无关，UI Image 亦无关（2026-10-07）
@@ -62,10 +62,12 @@
 - [project_spine_mod_unlit_material.md](project_spine_mod_unlit_material.md) — Mod 生物战斗场景偏暗根因与修复（2026-10-04 换受光 shader 已修）：主项目生物=自拷贝 URP 受光 Spine-Sprite-URP.shader，Mod 图集默认=内置无光照 Spine/Skeleton；Other+AeonsEcho 882 个普通页材质已换受光 shader 并重建部署，混合页保持不换；**新增资源入库必须同样替换否则复发**；过亮后遗症（贴图亮度差×光照增益）2026-10-05 已修=other_data `show_brightness` 键（域 (0,2]，1=原亮度，<1调暗/>1调亮；scan 自动算 65/avg 只压不提+保留优先，>1 调亮 2026-10-08 起放开、仅测试面板手调）+ 场景实例 CustomMaterialOverride 调亮暗（UI 零影响）；**⚠️bundle 内嵌 shader 变体裁剪坑：运行时给 bundle 材质 EnableKeyword 开新关键字静默失效，修复=克隆时换主项目 shader 资产（Resources dummy 保变体）**；新键四处同步铁律=TransformOtherData+Parse+BuildOtherData+gen PRESERVED_KEYS；spine 4.3 SkeletonAnimation/Renderer 已分离 CustomMaterialOverride 须经 Renderer 强转；batchmode CPU≈0 多为许可证 token 刷新阻塞（等会自愈勿杀）
 
 ### Project Work
+- [魅魔装备逐套精修记录](project_succubus_retouch.md) — 原第 10–306 帧共 297 套已写回装备子文件，记录各款分层处理和全量验收结果。
 - [`project_loop_sound_design.md`](project_loop_sound_design.md) — 连续音效(LoopSound)已实现：框架层通用"循环播放能力"(非新audio_type/目录/枚举,复用任意clip按audio_type加载在循环AudioSource池上播)；音量跟随soundVolume、异步竞态token防护、暂停只恢复被暂停源、MaxLoopSource16池；走路声复用sound_walk_1挂ControlForGameBase(移动/静止/禁用三处),ClearWorldData兜底StopAllLoopSound；未做loopVolume条/3D多路/同id换clip
 - [`project_attack_dead_pos_pool_aba_bug.md`](project_attack_dead_pos_pool_aba_bug.md) — 进攻生物"攻击死亡位置/原地抽搐"偶发BUG排查中(2026-08-03起未结案)：主嫌疑=FightCreatureEntity对象池ABA复用(SetData重置state=Live使持尸引用IsDead()=false)；含已排除路径清单与下次复现的三处插桩方案
 
 ### Collaboration Feedback
+- [Aseprite 逐件精修](../skills/aseprite-pixel-editor/SKILL.md#逐件绘制与光影精修) — 禁用通用造型与光影模板。穿戴装备默认按[装备连续制作](../skills/aseprite-equipment-from-preview/SKILL.md#装备连续制作)自行选稿、逐套验收后写回装备子文件，无需逐款或分批询问。
 - [后台 MCP 与桌面使用](feedback_background_mcp.md) — 优先用跨 AI 客户端可复用的后台 MCP，前台桌面留给用户。
 - [`feedback_play_verify_manual.md`](feedback_play_verify_manual.md) — 需要 Unity Play 模式验证的环节一律由用户手动 Play + 截图反馈（AI 列检查要点并等待截图判断），禁止 MCP 自动启动/停止 Play 自行验证（manage_editor play/pause/stop、batch_execute 等）
 - [`feedback_task_summary.md`](feedback_task_summary.md) — 任务总结必须列出参与的 Agent/Skill 名称及操作

@@ -188,6 +188,8 @@ public class BaseSingletonMonoBehaviour<T> : BaseMonoBehaviour
 }
 ```
 
+> **编辑态防污染**：实际实现中，`!Application.isPlaying` 时自动创建的实例会设为 `HideFlags.HideAndDontSave`（不显示在 Hierarchy、不随场景保存）；静态构造为每个闭合泛型注册 `AssemblyReloadEvents.beforeAssemblyReload → CleanupEditorInstance`，在域重载前销毁这些隐藏实例，避免编辑器会话内累积。因此编辑器窗口读配置（`BaseCfg.GetInitDataForMods` → `ModHandler.Instance`）或读多语言文本（Bean `*_language` → `TextHandler.Instance`）不会再把 Handler/Manager 物体写进 `.unity`；Play 下仍是原来的自动创建 + `DontDestroyOnLoad`。已保存进旧场景的污染对象不会被自动清除，需手动删除。
+
 ---
 
 ## BaseManager - 管理器基类

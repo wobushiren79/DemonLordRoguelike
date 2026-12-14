@@ -79,19 +79,21 @@ public partial class UIViewCreatureCardItem : BaseUIView, IPointerEnterHandler
     }
 
     /// <summary>
-    /// 设置等级（按等级配置表的等级颜色给等级字体着色：0 级白色，1-10 级渐进色）。
-    /// <para>isHide=true(魔王)时隐藏等级文本节点,不显示等级。</para>
+    /// 设置等级，并让等级与名字共用等级配置表颜色（0 级白色，1-10 级渐进色）。
+    /// <para>isHide=true(魔王)时隐藏等级文本节点，名字仍按当前等级颜色显示。</para>
     /// </summary>
     /// <param name="level">等级</param>
     /// <param name="isHide">是否隐藏等级显示(魔王隐藏等级)</param>
     public void SetLevel(int level, bool isHide = false)
     {
+        Color levelColor = LevelInfoCfg.GetLevelColor(level);
+        ui_Name.color = levelColor;
         //魔王隐藏等级显示
         ui_LevelText.gameObject.SetActive(!isHide);
         if (isHide)
             return;
         ui_LevelText.text = $"{level}";
-        ui_LevelText.color = LevelInfoCfg.GetLevelColor(level);
+        ui_LevelText.color = levelColor;
     }
 
     /// <summary>

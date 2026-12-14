@@ -563,6 +563,12 @@ public class MyEquip : IAttributeModifierSource
 }
 ```
 
+## BUFF 快速配置编辑器
+
+菜单 `游戏/BUFF快速编辑` 提供非 Play 的三栏配置工作台。实现位于 `Assets/Editor/BuffEditorWindow.cs`（`.List/.Edit/.Preview/.Save` partial）与 `Assets/Editor/BuffEditorSchema.cs`：直读 BUFF/前置/语言 Excel，按实体显示专用参数控件，实时替换中文描述占位符并试算数值；支持多条编辑、新建、复制、删除引用保护，以及写回 Excel 后重导并核验 JSON。
+
+编辑器 schema 必须跟随运行时语义维护：百分比存小数、稀有度按整数/整数百分点随机、ASPD 仍填攻速百分比、攻击时间类使用独立时间倍率、独行者 `trigger_value` 是衰减百分点。新增实体若引入新的 `class_entity_data` 结构或特殊数值单位，应同步在 `BuffEditorSchema` 增加专用 profile；未配置 profile 的实体会回退为原始文本编辑。具体界面和保存规则见 [editor-extension-system](../editor-extension-system/SKILL.md#buff-快速编辑-buffeditorwindow)。
+
 ## 文件位置速查
 
 | 功能 | 文件路径 |

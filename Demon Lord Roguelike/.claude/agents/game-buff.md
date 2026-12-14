@@ -150,6 +150,7 @@ BuffEventDispatcher.dicBindings  # 事件名 → IBuffEventBinding 字典
 | BuffEntityBean | Assets/Scripts/Bean/Game/BuffEntityBean.cs |
 | BuffInfoBean | Assets/Scripts/Bean/MVC/Game/BuffInfoBean.cs（自动生成，禁改） |
 | BuffInfoBean 扩展 | Assets/Scripts/Bean/MVC/Game/BuffInfoBeanPartial.cs（含 BuffStackMode 枚举） |
+| BUFF 快速配置编辑器 | Assets/Editor/BuffEditorWindow.cs（.List/.Edit/.Preview/.Save partial）+ Assets/Editor/BuffEditorSchema.cs；菜单 `游戏/BUFF快速编辑`，非 Play 直读 Excel、结构化填参、文案/数值预览、删除引用保护、保存后重导并核验 JSON。新增实体数据格式或特殊数值单位时同步维护 schema |
 
 ## 约束
 

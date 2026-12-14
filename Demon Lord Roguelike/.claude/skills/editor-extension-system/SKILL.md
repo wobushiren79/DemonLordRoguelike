@@ -21,6 +21,7 @@ watched_files:
 ```
 EditorWindow (Unity)
 ├── ExcelEditorWindow              # Excel 配置导出
+├── BuffEditorWindow               # BUFF 三栏快速配置、文案/数值预览与保存核验
 ├── MVCEditorWindow                # MVC 代码生成
 ├── UIEditorWindow                 # UI 代码生成
 ├── BaseUICreateWindow             # UI 脚本创建向导
@@ -44,7 +45,9 @@ EditorWindow (Unity)
 ├── ModBuildEditorWindow           # Mod构建工具 (批量模式构建MOD项目 + 导出JsonText + 移动到本项目Mods)
 ├── GameResourceEditor(+Spine/Atlas/Common partial)  # 游戏资源处理 (Spine/图集/通用 三板块页签)
 ├── SkinRandomEditorWindow         # 皮肤/装备/套装随机池配置 (CreatureRandomInfo 三模式: 皮肤池编辑skin_random_data/装备池·套装池编辑equip_random_data, 双列表点选增删, 写回Excel+同步JSON)
+├── CreatureModelInfoEditorWindow(+Preview partial)  # 物种身体部件编辑 (物种/部位联动筛选 + 部件图标与全参数虚拟表格 + 行尾color_state编辑 + 右侧同物种部件组合/逐部件调色/亮度滑条Spine动画预览, Excel写回+JSON校验)
 ├── ItemRarityConfigEditorWindow   # 道具稀有度配置 (ItemsInfo.reward_rarity: 逐件/套装统一两模式, 六档白名单+混合态, Excel写回+定向同步JSON)
+├── CreatureCardPreviewWindow      # 卡牌预览（正式大小卡预制、NPC 外观、稀有度、等级、BUFF 与扫光，编辑模式只读）
 ├── ItemPreviewEditorWindow        # 道具预览 (类型/物种/武器子类型筛选 + 七槽搭配 + 具体 CreatureInfo Spine 全动画预览, 非Play只读)
 ├── EquipSuitEditorWindow          # 装备套装配置 (EquipSuitInfo 套装表: 物种下拉+7槽位点选填入+新建/删除套装, 单EPPlus会话写回+同步JSON)
 ├── FightSceneEditorWindow         # 战斗场景配置 (excel_fight_scene: 预制/道路色/天空盒/雾/环境光/细节预制直观编辑, 保存写回Excel+再生JSON, Play时实时应用到当前战斗场景)
@@ -332,6 +335,21 @@ LauncherTest (Inspector)
 
 ---
 
+## BUFF 快速编辑 (BuffEditorWindow)
+
+**文件**: `Assets/Editor/BuffEditorWindow.cs` + `.List/.Edit/.Preview/.Save` 4 个 partial + `BuffEditorSchema.cs`，**菜单**: `游戏/BUFF快速编辑`
+
+非 Play 的三栏 BUFF 配置工作台，直读 `excel_buff_info[buff信息].xlsx`、`excel_buff_pre_info[buff前置条件信息].xlsx` 和语言 Excel 的 `BuffInfo` sheet，不经过运行时 Handler 或旧 JSON 预览：
+
+- **左栏导航**：名称/ID/描述/备注搜索，类型、稀有度、实体类筛选，仅未保存/仅有问题过滤；固定行高虚拟列表。列表项用背景按钮 + 三条独立 GUI.Label 分绘名称、效果摘要与 ID/类型，不要用单行 Button 绘制多行文本，避免内容被裁切。效果摘要复用正式中文描述并替换占位符，稀有度随机词条显示整数/整数百分点上下限区间，悬浮显示完整描述。多条编辑副本跨选择保留，支持新建、复制、暂存删除和单项还原。
+- **中栏结构化编辑**：实体类从 `BuffBaseEntity` 所在程序集反射发现，事件从 `BuffEventDispatcher.dicBindings` 反射读取；`BuffEditorSchema` 按实体集中定义数值单位、机制提示、默认事件和 `class_entity_data` 格式。单属性/多属性、周期攻击组合参数、护盾、死亡税、策反死者、震撼到场等使用中文专用控件，未知实体保留原始文本入口。
+- **数值口径**：百分比默认以 `%` 输入再存小数；稀有度随机词条沿用整数/整数百分点闭区间。ASPD 仍填攻速百分比，攻击时间倍率、独行者衰减百分点和周期攻击伤害倍率分别显示。前置条件可增删并序列化为 `id:value&`。
+- **右栏预览**：稀有度颜色、图标、身体颜色、目标、事件、触发和堆叠摘要；中文描述实时替换 `{Value}/{Percentage}/{PercentageSecondary}/{TriggerChance}/{Time_S}`、前置 token、`{ValueRange}`、`{ForwardRange}`，未解析 token 标黄。支持上限/下限/自定义取值与数值试算；单属性复用 `BuffEntityAttribute.ChangeData`，多属性用全新编辑副本调用 `BuffEntityAttributeMulti.ChangeDataForConfig`，动态率和特殊机制不伪造静态结果。
+- **保存闭环**：错误阻断、警告确认；删除检查 `CreatureInfo.creature_buff`、`AttackModeInfo.buff/other_data(shield_buff)`、`AbyssalBlessingInfo.buff_ids` 和旧版父链。两个 Excel 先探测占用，各自单 EPPlus 会话写回；数字保持数值类型，新增按 ID 升序插入，删除降序，复制新建可继承模板其他语言。保存后 `ExcelUtil.ExcelToJsonItem` 重导业务表和语言表，回读 `BuffInfo.txt/Language_BuffInfo_cn.txt` 逐字段核验，再清 Cfg 缓存；失败时保留编辑状态并区分 Excel 写入与 JSON 同步阶段。
+- **编辑器安全**：禁止 `TextHandler.Instance`、`BuffHandler.Instance`、`*_language` 和非 Play 下 `new BuffBean(id)`；路径由 `Application.dataPath` 推导。栏宽用 EditorPrefs 保存，样式只在 OnGUI 初始化。工具不自动进入 Play。
+
+---
+
 ## 皮肤/装备/套装随机池配置 (SkinRandomEditorWindow)
 
 **文件**: `Assets/Editor/SkinRandomEditorWindow.cs`，**菜单**: `游戏/皮肤随机池配置`
@@ -355,6 +373,26 @@ LauncherTest (Inspector)
 
 ---
 
+## 物种身体部件编辑 (CreatureModelInfoEditorWindow)
+
+**文件**: `Assets/Editor/CreatureModelInfoEditorWindow.cs` + `.Preview.cs`（Spine 预览 partial），**菜单**: `游戏/物种身体部件编辑`
+
+### 功能
+
+直读 `excel_creature_model_info[生物模型详情信息] .xlsx`（工作表 `CreatureModelInfo`）与 `excel_creature_model[生物模型信息].xlsx`，按物种、该物种已有的身体部位联动筛选，并支持 ID/资源名/备注搜索。逐行显示 32×32 部件图标，并完整展示 `id/model_id/show_type/part_type/res_name/remark/color_state`，行尾可直接切换 `color_state`：0=不可设置颜色、1=可设置不透明颜色、2=可设置透明颜色。
+
+- **部件图标**：沿用 `{CreatureModel.mark_name}_Atlas_{res_name 的 / 换成 _}` 命名，依次查找 `Assets/LoadResources/Textures/Skins/`（身体皮肤）、`Assets/LoadResources/Textures/Items/`（装备和武器）及项目内精确同名贴图；懒加载并按图标名缓存，缺失时显示 `?` 占位，悬浮提示预期图标名和通过「游戏/游戏资源处理」补齐的方法。
+- **表格显示**：固定表头随列表水平滚动同步，GUI.ScrollView 只绘制可视行；未保存行黄色高亮并显示圆点，筛选切换不会丢失其他行的编辑状态，刷新前确认丢弃。当前调色目标行蓝色高亮，其余组合部件行青色高亮；组合部件有未保存修改时保留黄色左条。
+- **同物种组合**：点击部件加入组合，不同部位叠加、同部位替换并保留该部位预览色；切换物种自动清空旧组合。`selectedPreviewPartIds` 按 `part_type` 存部件 ID，`selectedPreviewRowId` 只表示当前调色目标。右侧组合清单支持切换调色目标、逐项移除和清空；源表刷新剔除失效 ID 及不再同物种的部件。
+- **右侧 Spine 预览**：参考 `ItemPreviewEditorWindow.Preview.cs`，以「物种基础 Base 皮肤 + 当前同物种部件组合」合成外观，直接消费窗口从 Excel 读取的 `res_name`，不依赖待导出的新增部件已进入 Cfg。物种资源路径和 `size_spine` 同样直读模型 Excel；同物种切换只刷新皮肤并保留 TrackTime/动画/镜头，跨物种重建骨架并重新取景。
+- **逐部件调色**：`previewPartColors` 按部位保存预览色，`color_state=0` 禁止调色、`1` 调 RGB 且强制 alpha=1、`2` 调 RGBA 并额外显示透明度滑条；按运行时同规则取 `res_name` 末段作为 Slot 名 `SetColor`，颜色变化即时重跑皮肤/颜色应用，支持一键重置白色。颜色仅用于预览，不写回 Excel/JSON；行尾修改已组合部件的 `color_state` 也会立即刷新预览。
+- **预览亮度**：播放控制区提供 `0~2` 倍亮度滑条，默认 `1`，值存 EditorPrefs `CreatureModelInfoEditorWindow.PreviewBrightness`。按 `SkeletonDataAsset.atlasAssets` 权威材质清单克隆普通页材质，启用 `_COLOR_ADJUST` 并设置 `_Brightness`，经 `SkeletonRenderer.CustomMaterialOverride` 只覆盖当前预览实例；跳过 `-Multiply/-Screen` 混合页和无 `_Brightness` 属性材质，不改共享原材质。Dispose 时销毁全部克隆并清空覆盖状态，切换物种后按当前亮度重建。
+- **预览驱动与控制**：`PreviewRenderUtility + EditorInstantiation.InstantiateSkeletonAnimation + HideAndDontSave + Layer30 + AddSingleGO`，保持 Renderer 启用，编辑器 Update 手动 `Update(dt)+Renderer.LateUpdate()`；默认静态 `SpineAnimationStateCfg.CheckSpineAnim` 匹配 Idle，支持全部原始动画、播放/暂停/停止/循环/速度/进度、滚轮缩放、拖拽平移、重置视角和手动重建。缺失基础皮肤或选中皮肤只显示非阻断警告；OnDisable 与 Play 状态变化释放预览，返回编辑态后 Layout 自愈。
+- **编辑器安全**：物种名直读 Excel，部位中文名使用窗口内枚举映射，不调用 `TextHandler` 或 `*_language`，避免非 Play 模式创建运行时单例。
+- **保存**：先探测 Excel 文件占用 → 单 EPPlus 会话按 ID 定位并以 int 数值写入 `color_state` → `ExcelUtil.ExcelToJsonItem` 重导 `CreatureModelInfo.txt` → 逐条反序列化校验新值 → 清理 `CreatureModelInfoCfg` 的 `dicData/arrayData/dicDetailsModelInfo` 缓存。JSON 校验失败时保留未保存状态，并明确提示 Excel 已写入但同步未完成。
+
+---
+
 ## 道具稀有度配置 (ItemRarityConfigEditorWindow)
 
 **文件**: `Assets/Editor/ItemRarityConfigEditorWindow.cs`，**菜单**: `游戏/道具稀有度配置`
@@ -370,6 +408,16 @@ LauncherTest (Inspector)
 - **共享成员**：同一道具属于多套时出现在各套装行中并共享同一份 `ItemRow`，编辑后联动显示；`SaveData` 始终遍历唯一的 `allRows`，不会重复写同一道具。套装表缺失/读取失败时回退为全散件显示，不影响逐件模式。
 
 ---
+
+## 卡牌预览 (CreatureCardPreviewWindow)
+
+菜单 `游戏/卡牌预览`。主窗口在 `Assets/Editor/CreatureCardPreviewWindow.cs`，另有 `.Preview`、`.Binding`、`.Spine`、`.Buffs` 四个 partial。窗口只读已导出的配置，不写回预制、存档或配置表。需要运行时属性、幻化或尺寸保存时仍使用原有 Play 模式卡片测试。
+
+- 按名称、ID、职业或备注查找有模型的生物和有效 NPC。选择角色恢复该角色的默认值。可覆盖名称、等级 0～10、N 至 L 和魔王配色。普通属性取基础配置，召唤消耗含等级与稀有度倍率，未计入装备、BUFF、研究和战斗加成。
+- 采用 `PreviewRenderUtility` 的独立场景，世界空间 Canvas 挂正式 `UIViewCreatureCardItem` 与 `UIViewCreatureCardDetails` 副本。当前 URP 下相机须用 `CameraType.Game` 才能画出 UGUI，保留禁用状态，显式渲染到带模板缓冲的 RenderTexture。Canvas 保留 TexCoord1；布局重算后按卡面和侧栏实际边界取景。保存预制后按依赖哈希更新副本。
+- 临时生物走无参构造和编辑器 NPC 注入，直读中文语言表，不调用完整卡牌 `SetData`。两张卡共用同次装配的外观，名字与等级共用 `LevelInfoCfg.GetLevelColor` 的颜色，改词条或稀有度不重抽。小卡取待机首帧，大卡由窗口驱动 Spine 4.3 动画与网格。关闭、重载和进入 Play 前释放预览。
+- 词条数量按详情预制槽位限制。支持职业自带或稀有度来源、搜索添加和替换、随机生成、单条和批量最优、清空及恢复职业配置。自动模式复用 `BuffBean.GetMaxRollFlags()`，强制开关只改变视觉。预览与游戏共用 `UIViewBuffShowItem` 的描述参数和扫光材质生成方法，使用独立材质和窗口时间推进贴图偏移。
+- 显示数值滑块前检查文案是否引用对应的随机参数。固定文案可用强制开启查看数字标金与扫光。拖动时间条会暂停播放并对齐待机动画和扫光相位。滚轮缩放，拖动平移，双击恢复取景。
 
 ## 道具预览 (ItemPreviewEditorWindow)
 
@@ -722,13 +770,15 @@ public class InspectorMyComponent : Editor
 | 打包游戏工具 | `Assets/Editor/GameBuildEditorWindow.cs` |
 | Mod构建工具 | `Assets/Editor/ModBuildEditorWindow.cs` |
 | 皮肤/装备/套装随机池配置 | `Assets/Editor/SkinRandomEditorWindow.cs` |
+| 物种身体部件编辑 | `Assets/Editor/CreatureModelInfoEditorWindow.cs` + `.Preview.cs`，菜单 `游戏/物种身体部件编辑`；物种/部位联动筛选、部件图标与全参数虚拟表格、行尾颜色状态编辑、右侧同物种部件组合、逐部件调色与亮度滑条 Spine 动画预览及保存校验 |
 | 道具稀有度配置 | `Assets/Editor/ItemRarityConfigEditorWindow.cs` |
+| 卡牌预览 | `Assets/Editor/CreatureCardPreviewWindow.cs` 与同名 partial，菜单 `游戏/卡牌预览`，编辑模式预览大小卡和 BUFF |
 | 道具预览 | `Assets/Editor/ItemPreviewEditorWindow.cs` + `.Items/.Creature/.Preview` 3 个 partial，菜单 `游戏/道具预览`；非 Play 只读、七槽搭配、具体生物 Spine 全动画 |
 | 装备套装配置 | `Assets/Editor/EquipSuitEditorWindow.cs` |
-| 纸城堡剧场战斗网格 | `Assets/Editor/PaperTheatreBatchEditor.cs`，从「游戏 → 场景工具 → 重建纸城堡剧场战斗网格」按当前预制体重烘 |
 | 战斗场景配置 | `Assets/Editor/FightSceneEditorWindow.cs` |
 | 战斗模式编辑工具 | `Assets/Editor/FightModeEditorWindow.cs` + `FightModeEditorTabConquer.cs`（征服页签）+ `FightModeEditorTabChallengeHundred.cs`（挑战100勇士页签）+ `FightModeEditorTabInfinite.cs`（无尽页签，编辑 `excel_fight_type_infinite_info`） |
 | 故事演出编辑 | `Assets/Editor/StoryEditorWindow.cs` |
+| BUFF 快速编辑 | `Assets/Editor/BuffEditorWindow.cs` + `.List/.Edit/.Preview/.Save` + `BuffEditorSchema.cs`，菜单 `游戏/BUFF快速编辑`；三栏结构化配置、文案/数值预览、多行编辑、引用保护与 Excel/JSON 核验 |
 | 终焉议会编辑 | `Assets/Editor/DoomCouncilEditorWindow.cs`（含泛型页签基类 `DoomCouncilEditorTabBase<T>`）+ `DoomCouncilEditorTabBill.cs`（议案页签，编辑 `excel_doom_council_info`）+ `DoomCouncilEditorTabRatings.cs`（议员评级页签，编辑 `excel_doom_council_ratings_info`），菜单 `游戏/终焉议会编辑` |
 | NPC 创建编辑 | `Assets/Editor/NpcCreateEditorWindow.cs` + 5 个 partial（.List/.Edit/.Appearance/.Preview/.Save） |
 | 研究模块编辑 | `Assets/Editor/ResearchEditorWindow.cs` |

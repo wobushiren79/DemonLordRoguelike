@@ -731,6 +731,8 @@ EventsInfo.Language_Change                // 语言切换
 
 由详情传入稀有度词条来源，行组件决定是否标金数字并应用 TMP 原生扫光。描述占位中 `{Percentage}`=roll后效果率，`{TriggerChance}`=实际触发概率（`trigger_chance`，0按必然触发显示100），两者不得混用。`SetData()` 切到普通词条时恢复实例自己的原材质和映射设置。扫光材质应用前配置 Glow，让 TMP 在赋值时计算字形留边。运行时贴图与材质按原材质及底色全局缓存，最后一个使用过扫光的行销毁时释放。判定和参数见 [creature-card-system](../creature-card-system/SKILL.md)。
 
+编辑模式下的 `游戏/卡牌预览` 使用 `BuildDescriptionReplacements` 生成与游戏一致的描述参数。游戏从前置实体取类型，编辑器从前置配置解析类型。两边通过 `CreateBuffDescriptionShineStyle` 构造材质和贴图，各自管理缓存与释放。编辑器将副本的自动滚动速度设为 0，按窗口时间更新字面 UV 偏移，保证暂停时扫光也冻结。
+
 ### UIGameSystem（ESC 系统界面）
 
 `Assets/Scripts/Component/UI/Game/GameSystem/UIGameSystem.cs` 基地模式的「返回主界面」与「退出游戏」分别由 `OnClickForBackMain` / `OnClickForExitGame` 先调用 `UIHandler.ShowDialogNormal`，使用 UIText 505 / 506；原 `SaveUserData()` 与跳转/退出逻辑只放在 `actionSubmit` 中，取消不执行退出。战斗模式的结束战斗 503、重新挑战 504 确认流程保持不变。

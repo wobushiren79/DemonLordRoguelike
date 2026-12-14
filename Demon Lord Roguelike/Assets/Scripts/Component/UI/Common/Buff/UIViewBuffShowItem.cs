@@ -28,7 +28,30 @@ public partial class UIViewBuffShowItem : BaseUIView
         ui_BuffName.color = buffColor;
         //设置背景颜色
         ui_UIViewBuffShowItem_Image.color = buffColor;
-        //设置提示弹窗
+        var (isValueMaxRoll, isRateMaxRoll, isFullRoll) = isRarityBuff ? buffData.GetMaxRollFlags() : (false, false, false);
+        var dicReplace = BuildDescriptionReplacements(buffInfo, buffData, GetPreconditionType,
+            isFullRoll && isValueMaxRoll, isFullRoll && isRateMaxRoll);
+        string contentText = TextHandler.Instance.GetTextReplace(buffInfo.ApplyFixedEffectText(buffInfo.content_language), dicReplace);
+        ui_BuffName.text = $"> {contentText}";
+        showBuffDescriptionShine = isFullRoll;
+        if (isFullRoll && isActiveAndEnabled)
+            ApplyBuffDescriptionShine();
+        else if (!isFullRoll)
+            RestoreBuffDescriptionStyle();
+        ui_UIViewBuffShowItem_PopupButtonCommonView.SetData(buffInfo.name_language, PopupEnum.Text);
+    }
+
+    /// <summary>通过运行时的前置条件实例读取类型。</summary>
+    private static System.Type GetPreconditionType(long id)
+    {
+        var buffPreInfo = BuffPreInfoCfg.GetItemData(id);
+        return BuffHandler.Instance.manager.GetBuffPreEntity(buffPreInfo)?.GetType();
+    }
+
+    /// <summary>构建卡片与编辑器共用的描述占位符。前置条件的类型由调用方提供。</summary>
+    public static Dictionary<TextReplaceEnum, string> BuildDescriptionReplacements(BuffInfoBean buffInfo, BuffBean buffData,
+        System.Func<long, System.Type> getPreconditionType, bool goldValue, bool goldRate)
+    {
         Dictionary<TextReplaceEnum, string> dicReplace = new Dictionary<TextReplaceEnum, string>()
         {
             {TextReplaceEnum.Percentage, $"{MathUtil.GetPercentage(buffData.trigger_value_rate, 2)}"},
@@ -47,68 +70,53 @@ public partial class UIViewBuffShowItem : BaseUIView
         {
             foreach (var itemData in preInfo)
             {
-                var buffPreInfo = BuffPreInfoCfg.GetItemData(itemData.Key);
-                var buffPreEntity = BuffHandler.Instance.manager.GetBuffPreEntity(buffPreInfo);
-                if (buffPreEntity is BuffPreEntityForKillNum)
-                {         
+                var condition = getPreconditionType(itemData.Key);
+                if (typeof(BuffPreEntityForKillNum).IsAssignableFrom(condition))
+                {
                     dicReplace.Add(TextReplaceEnum.KillNum, $"{Mathf.FloorToInt(itemData.Value)}");
                 }
-                else if (buffPreEntity is BuffPreEntityForUnderAttackDamage)
+                else if (typeof(BuffPreEntityForUnderAttackDamage).IsAssignableFrom(condition))
                 {
                     dicReplace.Add(TextReplaceEnum.UnderAttackDamage, $"{Mathf.FloorToInt(itemData.Value)}");
-                }    
-                else if (buffPreEntity is BuffPreEntityForAttackDamage)
+                }
+                else if (typeof(BuffPreEntityForAttackDamage).IsAssignableFrom(condition))
                 {
                     dicReplace.Add(TextReplaceEnum.AttackDamage, $"{Mathf.FloorToInt(itemData.Value)}");
                 }
-                else if (buffPreEntity is BuffPreEntityForHPRateLess)
+                else if (typeof(BuffPreEntityForHPRateLess).IsAssignableFrom(condition))
                 {
                     dicReplace.Add(TextReplaceEnum.HPRateLess, $"{MathUtil.GetPercentage(itemData.Value, 2)}");
                 }
-                else if (buffPreEntity is BuffPreEntityForRegainHPReceived)
+                else if (typeof(BuffPreEntityForRegainHPReceived).IsAssignableFrom(condition))
                 {
                     dicReplace.Add(TextReplaceEnum.RegainHPReceived, $"{Mathf.FloorToInt(itemData.Value)}");
                 }
-                else if (buffPreEntity is BuffPreEntityForRegainHPCast)
+                else if (typeof(BuffPreEntityForRegainHPCast).IsAssignableFrom(condition))
                 {
                     dicReplace.Add(TextReplaceEnum.RegainHPCast, $"{Mathf.FloorToInt(itemData.Value)}");
                 }
-                else if (buffPreEntity is BuffPreEntityForOnFieldTime)
+                else if (typeof(BuffPreEntityForOnFieldTime).IsAssignableFrom(condition))
                 {
                     dicReplace.Add(TextReplaceEnum.OnFieldTime, $"{Mathf.FloorToInt(itemData.Value)}");
                 }
             }
         }
 
-        var (isValueMaxRoll, isRateMaxRoll, isFullRoll) = isRarityBuff ? buffData.GetMaxRollFlags() : (false, false, false);
-        if (isFullRoll)
+        if (goldValue)
+            dicReplace[TextReplaceEnum.Value] = FormatGoldNumber(dicReplace[TextReplaceEnum.Value]);
+        if (goldRate)
         {
-            if (isValueMaxRoll)
-                dicReplace[TextReplaceEnum.Value] = FormatGoldNumber(dicReplace[TextReplaceEnum.Value]);
-            if (isRateMaxRoll)
-            {
-                dicReplace[TextReplaceEnum.Percentage] = FormatGoldNumber(dicReplace[TextReplaceEnum.Percentage]);
-                if (dicReplace.TryGetValue(TextReplaceEnum.PercentageSecondary, out string secondaryPercentage))
-                    dicReplace[TextReplaceEnum.PercentageSecondary] = FormatGoldNumber(secondaryPercentage);
-            }
+            dicReplace[TextReplaceEnum.Percentage] = FormatGoldNumber(dicReplace[TextReplaceEnum.Percentage]);
+            if (dicReplace.TryGetValue(TextReplaceEnum.PercentageSecondary, out string secondaryPercentage))
+                dicReplace[TextReplaceEnum.PercentageSecondary] = FormatGoldNumber(secondaryPercentage);
         }
-
-        string contentText = TextHandler.Instance.GetTextReplace(buffInfo.ApplyFixedEffectText(buffInfo.content_language), dicReplace);
-        //名字栏改为显示效果详情，前面拼接 ">" 前缀
-        ui_BuffName.text = $"> {contentText}";
-        showBuffDescriptionShine = isFullRoll;
-        if (isFullRoll && isActiveAndEnabled)
-            ApplyBuffDescriptionShine();
-        else if (!isFullRoll)
-            RestoreBuffDescriptionStyle();
-        //提示弹窗改为显示名字
-        ui_UIViewBuffShowItem_PopupButtonCommonView.SetData(buffInfo.name_language, PopupEnum.Text);
+        return dicReplace;
     }
 
     /// <summary>
     /// 为数值占位符的替换文本添加 TMP 金色标签。
     /// </summary>
-    private static string FormatGoldNumber(string number)
+    public static string FormatGoldNumber(string number)
     {
         return $"<color=#FFD36C>{number}</color>";
     }
@@ -118,7 +126,8 @@ public partial class UIViewBuffShowItem : BaseUIView
     #region 满值词条扫光
 
     private const float BuffShineSweepDuration = 0.6f;
-    private const float BuffShineCycleDuration = 1.8f;
+    /// <summary>单轮扫光时长，编辑器进度与游戏字面贴图共用。</summary>
+    public const float BuffShineCycleDuration = 1.8f;
     private const float BuffShineCoreLeadingWidth = 0.05f;
     private const float BuffShineCoreTrailingWidth = 0.095f;
     private const float BuffShineTailWidth = 0.38f;
@@ -152,19 +161,13 @@ public partial class UIViewBuffShowItem : BaseUIView
     private void ApplyBuffDescriptionShine()
     {
         Material source = buffDescriptionSourceMaterial != null ? buffDescriptionSourceMaterial : ui_BuffName.fontSharedMaterial;
-        if (source == null || !source.HasProperty(BuffFaceTextureId)
-            || !source.HasProperty(BuffFaceUvSpeedXId) || !source.HasProperty(ShaderUtilities.ID_FaceColor))
-        {
-            return;
-        }
-
         Color32 tint = ui_BuffName.color;
         var styleKey = (source, tint);
         if (!buffDescriptionShineStyles.TryGetValue(styleKey, out var shineStyle))
         {
-            Color faceTint = (Color)tint * source.GetColor(ShaderUtilities.ID_FaceColor);
-            Texture2D texture = CreateBuffDescriptionShineTexture(faceTint);
-            shineStyle = (CreateBuffDescriptionShineMaterial(source, texture), texture);
+            shineStyle = CreateBuffDescriptionShineStyle(source, tint);
+            if (shineStyle.material == null)
+                return;
             buffDescriptionShineStyles.Add(styleKey, shineStyle);
         }
 
@@ -194,6 +197,18 @@ public partial class UIViewBuffShowItem : BaseUIView
         ui_BuffName.fontSharedMaterial = buffDescriptionSourceMaterial;
         ui_BuffName.horizontalMapping = buffDescriptionSourceMapping;
         buffDescriptionSourceMaterial = null;
+    }
+
+    /// <summary>创建独立扫光材质与贴图，调用方负责缓存和释放。字体不支持扫光时返回空值。</summary>
+    public static (Material material, Texture2D texture) CreateBuffDescriptionShineStyle(Material source, Color32 tint)
+    {
+        if (source == null || !source.HasProperty(BuffFaceTextureId)
+            || !source.HasProperty(BuffFaceUvSpeedXId) || !source.HasProperty(ShaderUtilities.ID_FaceColor))
+            return default;
+
+        Color faceTint = (Color)tint * source.GetColor(ShaderUtilities.ID_FaceColor);
+        Texture2D texture = CreateBuffDescriptionShineTexture(faceTint);
+        return (CreateBuffDescriptionShineMaterial(source, texture), texture);
     }
 
     /// <summary>

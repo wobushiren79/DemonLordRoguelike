@@ -533,7 +533,7 @@ public class TestCreatureCardGUI : MonoBehaviour
     }
 
     /// <summary>
-    /// 把启用的自定义颜色覆盖到卡片显示(主板色: 小卡底板+大卡底板/场景底; 副板色: 小卡图标底+大卡稀有度条; 等级色: 两者等级字体)
+    /// 把启用的自定义颜色覆盖到卡片显示(主板色: 小卡底板+大卡底板/场景底; 副板色: 小卡图标底+大卡稀有度条; 等级色: 两者等级与名字字体)
     /// </summary>
     private void ApplyCustomColors()
     {
@@ -554,7 +554,9 @@ public class TestCreatureCardGUI : MonoBehaviour
         if (customLevelColor)
         {
             cardItem.ui_LevelText.color = levelColorState.color;
+            cardItem.ui_Name.color = levelColorState.color;
             cardDetails.ui_LevelText.color = levelColorState.color;
+            cardDetails.ui_Name.color = levelColorState.color;
         }
     }
 

@@ -21,7 +21,7 @@ watched_files:
 
 ### Steam 管理
 - **SteamHandler** - Steam 逻辑处理 [FrameWork/Scripts/Component/Handler/SteamHandler.cs](Assets/FrameWork/Scripts/Component/Handler/SteamHandler.cs)
-- **SteamManager** - Steam 管理器 [FrameWork/Scripts/BaseSystem/Steam/SteamManager.cs](Assets/FrameWork/Scripts/BaseSystem/Steam/SteamManager.cs)
+- **SteamManager** - Steam 管理器 [FrameWork/Scripts/BaseSystem/Steam/SteamManager.cs](Assets/FrameWork/Scripts/BaseSystem/Steam/SteamManager.cs)；`Initialized` 在编辑态只查询真实状态（`s_instance != null && m_bInitialized`），不再为查询而懒创建对象（防止 `LanguageCfg` 静态构造等在场景里生成 SteamManager），Play 下保持原懒创建初始化
 
 ### Steam 功能模块
 - **SteamUserStatsHandle** - 用户统计 [FrameWork/Scripts/BaseSystem/Steam/SteamUserStatsHandle.cs](Assets/FrameWork/Scripts/BaseSystem/Steam/SteamUserStatsHandle.cs)

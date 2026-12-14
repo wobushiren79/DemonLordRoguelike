@@ -10,7 +10,6 @@ watched_files:
   - Assets/Shaders/Shader_HolyWarClouds_1.shader
   - Assets/Shaders/Shader_HolyWarBanner_1.shader
   - Assets/LoadResources/Prefabs/Theatre/Building_Theatre_PaperCastle_1.prefab
-  - Assets/Editor/PaperTheatreBatchEditor.cs
   - Assets/Shaders/Shader_PaperTheatreBatchLit_1.shader
   - Assets/LoadResources/Fbx/Building/Theatre/
   - Assets/LoadResources/Anim/Building/PaperCastleClouds_Hoist.anim
@@ -308,7 +307,7 @@ watched_files:
 - 战斗变体按游戏镜头调整台面、纸板布景、幕布与悬灯的位置和比例。六路十格时，最近的纸板树丛距最后一排格缘约 0.48 米。两盏夜间射灯通过 ParentConstraint 跟随共用灯架。
 - 白天的两朵纸云使用 `PaperCastleClouds_Hoist.anim`，挂在昼景吊架的 Animation 上。两朵云各用一个吊点，5.8 秒一圈，错开 2.15 弧度。战斗版的上下行程约 0.30 和 0.24 米。吊线下端跟着云，上端固定，同一朵云的 `Cord shadow caster` 共用吊线网格，只负责投影。原模型中实线向梁后延长 0.45 米、向云板内延长 0.06 米，影线分别延长 0.95 米和 0.13 米，两端在升降全程相接。
 - 战斗台面贴着道路，台口上沿保持原位。观众席地板抬高 0.30 米，台裙绕台鼻收短，台面与观众席地面的净高由 0.85 米降至 0.55 米。观众席分两排，每排六张短凳，十二张均引用同一网格。每张长 1.61 米、深 0.26 米、高 0.27 米，中央过道宽 1.63 米。两侧扎幕后各接 18 米带立体褶纹的回折侧幕。台裙、侧台和观众席木地板延伸到幕布外侧，挡住超宽镜头下沿。复查时在一路和六路把镜头拖到四个角，分别检查 16:9 和 32:9 的幕布及台口边角。
-- 战斗变体按静态部件与灯具转轴合并绘制。共用建筑保留可编辑的原件。修改已保存的道具、材质或构图后，从「游戏 → 场景工具 → 重建纸城堡剧场战斗网格」更新 `PaperCastleTheatre_CombinedMeshes.asset`。合批使用原贴图，逐面保留颜色、金属度与光滑度，分开绘制需独立运动的纸云、吊线、投影和灯火。
+- 战斗变体按静态部件与灯具转轴合并绘制，186 个源渲染器已烘焙为 `PaperCastleTheatre_CombinedMeshes.asset` 中的 24 份网格。共用建筑保留可编辑的原件。合批使用原贴图，逐面保留颜色、金属度与光滑度，分开绘制需独立运动的纸云、吊线、投影和灯火。正式工程不再提供专用 Editor 重建菜单；后续如需调整合批，按保存的源路径清单重新离线烘焙并回读。
 - 1920×1080 编辑模式 Game 视图只加载正式战斗相机、场地、分支灯光和道路，空画面为 14 批。相同六路中央机位从白天 1170 批、夜晚 1221 批降至 99 和 83 批。新场地的一路及六路、中央及各拖动边界共 18 个机位样本为白天 95–100 批、夜晚 74–83 批。角色、HUD 及战斗特效的实际总数用相同路数在 Play 的 Stats 复测。
 - 两个编号仅用于普通战斗场景测试。调整配置时，修改 `Assets/Data/Excel/excel_fight_scene[战斗场景].xlsx` 的 `FightScene` 工作表，导出至 `Assets/Resources/JsonText/FightScene.txt`。征服、无尽和挑战 100 勇士沿用各自的场地池。
 - 打开 `TestScene`，在 `Launcher → 战斗场景测试 → 普通模式` 分别选择 `[130001] 纸城堡剧场·白天`、`[130002] 纸城堡剧场·夜晚`。手动 Play 后点击「开始战斗测试」，对照日月布景、两侧射灯与棋盘，再检查首末格部署及右侧刷怪。

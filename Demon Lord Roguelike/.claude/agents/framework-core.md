@@ -16,7 +16,7 @@ watched_files:
 
 - **BaseMonoBehaviour** - 所有 MonoBehaviour 的基类，提供 Instantiate、Find、AutoLinkUI
 - **BaseSingleton\<T\>** - 非 MonoBehaviour 单例（双重检查锁）
-- **BaseSingletonMonoBehaviour\<T\>** - MonoBehaviour 单例
+- **BaseSingletonMonoBehaviour\<T\>** - MonoBehaviour 单例；编辑态（`!Application.isPlaying`）自动创建的是 `HideFlags.HideAndDontSave` 临时对象（不显示在 Hierarchy、不随场景保存），静态构造为每个闭合泛型注册 `AssemblyReloadEvents.beforeAssemblyReload → CleanupEditorInstance` 在域重载前销毁，避免编辑器读配置/文本时把 Handler/Manager 物体写进场景，Play 行为不变
 - **BaseMVC / BaseMVCModel / BaseMVCController\<M,V\> / BaseMVCService** - MVC 基类
 - **BaseManager** - 管理器基类，资源加载与数据管理
 - **BaseHandler\<T, M\>** - Handler-Manager 配对模式基类
