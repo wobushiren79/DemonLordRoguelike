@@ -63,6 +63,7 @@ SpriteAtlas:
     - df42a350da3fc6c46a83a50d5bf52ec9: 21300000
     - d5042f60cc7199843a05889d4955f622: 21300000
     - 65b17f60260f00345aa551f7a39e1a5a: 21300000
+    - c50a92703d14aba4b998092e72790411: 21300000
     - 2e091d7027da8a74fa44770ee20bea64: 21300000
     - f766df70664c31e4c8a95e20aa217e6c: 21300000
     - a51e6180baacb844697eec5cdf916c54: 21300000
@@ -76,6 +77,7 @@ SpriteAtlas:
     - 58d948e013856924c93492165eb401a5: 21300000
     - e4558be0bf0061f43a7af966c114d835: 21300000
     - 8594ddf088b56d54cba0602931740920: 21300000
+    - 62befe0164894734a8ecc6c6d2a8520b: 21300000
     - 8d2dff01cafbc2f438abdcac15177a1c: 21300000
     - 19c6221175a733445840521527d1582e: 21300000
     - 1ff02d1120e51fa46bfd637db09dddd4: 21300000
@@ -94,6 +96,8 @@ SpriteAtlas:
     - d801a491e2b4b2d4c9f415a422faaff9: 21300000
     - 078bb79196b201d4cbc0ff4402f8c5da: 21300000
     - 80c80d911c1f6a340ad44020c47bbce9: 21300000
+    - c7471e91115f6254a92c111f26b3705c: 21300000
+    - 61d476a1424b8ee47af45d944cd3874d: 21300000
     - ec4e7da17b2bdb046b3849a3f2ba6c8d: 21300000
     - 88f62ec17ae97b9498bd46cfb32431ac: 21300000
     - eab442f18bca18548bbcebcaf74a2652: 21300000
@@ -106,6 +110,7 @@ SpriteAtlas:
     - c8486842519e7de40822881a82790255: 21300000
     - 0f5b2f72d4522634294e8b3028ebee75: 21300000
     - 22cca09263ee86a4ebc2ecb9298a98ef: 21300000
+    - 2634c7921b59955468482809fbe232a6: 21300000
     - e983f8927ee4c264dadb4601fa81c241: 21300000
     - 5d2b19a26cda79640ab5797cbeb0b838: 21300000
     - f5f78bb246f838640877e9b4622a9cd1: 21300000
@@ -121,8 +126,10 @@ SpriteAtlas:
     - eb45aa3392114af4bb48bf4bb1986c27: 21300000
     - d5f60c33eec3e6e48bd31aae7f10fb2a: 21300000
     - 8bc53e33f966352499041198e143272b: 21300000
+    - e097de435ccf6134e865b9ba9c03b069: 21300000
     - ead09f5326bc2ca4aa69d1b94a4a7c26: 21300000
     - 20111163a52f8444680cc7f2276b79f7: 21300000
+    - 77dc6b73f8692da4bb6e0015dbef26d6: 21300000
     - ebeaae734b526f1429e058ac705b22af: 21300000
     - f2859283a29a9c94aa5ec116491b2bf9: 21300000
     - 7940b483295cb2a40b6a5784cd7e41ef: 21300000
@@ -160,6 +167,7 @@ SpriteAtlas:
     - af723085b93a7874e9996057fc233390: 21300000
     - e185ef85cc07fac4fb31f6f99231aa4b: 21300000
     - cabe65953d8af1848b043db13595fff4: 21300000
+    - 9b15fc95707a1c34289c0a6fea433a99: 21300000
     - 4ec12eb5cc26cc34d950289bc7dd9fac: 21300000
     - 9f786fc57447e9d41ad3009a3b8b745f: 21300000
     - 356568e5a72159148a8d68d3cd7d1e40: 21300000
@@ -192,6 +200,7 @@ SpriteAtlas:
     - 1cad864778b10de4eb0f7ece18263a01: 21300000
     - 53e5ed47e0e10054ba7975d8bd533006: 21300000
     - 120f4567f0dacc24e9acaee823d02bf9: 21300000
+    - 1f53e6670aca0694dbe3c9aa273d015f: 21300000
     - c243cd87adc6eb048b0cc0a85f2c4be2: 21300000
     - 90faea97d4c34d345b2c73947efcbf25: 21300000
     - ec09b0a7ff8925d448d915dd5ddfb84e: 21300000
@@ -206,6 +215,7 @@ SpriteAtlas:
     - 1c9c533874be11046b15eb06153dcd85: 21300000
     - b34fd43819fb5714993912e649998fa7: 21300000
     - c744dc580d5c7564e9a57329cdef4254: 21300000
+    - f150e868bb8bf2844ac9f15d8d1394b1: 21300000
     - 7043bb6840bb8374b9416b3b7cebfdd3: 21300000
     - bfdfb5780a564c742a7de5f3aaf63fc9: 21300000
     - ec16177832b62ff4f8a1cc1a1e94fac4: 21300000
@@ -215,6 +225,7 @@ SpriteAtlas:
     - 5ef742b81dbd8994094a1a11dca87aa1: 21300000
     - a7376bb897c00ca46b318b081777041e: 21300000
     - bb693dc8a6b9c424c8a01456f82c0c56: 21300000
+    - 04fd2bd87b100f44a962e41582c617c1: 21300000
     - 5a331ed8148ddc64eb0aed1f4eb6e899: 21300000
     - a6361ce80cc414b48aba08c07a39d9e1: 21300000
     - 10d5efe8a67e535479269cc288969dd7: 21300000
@@ -223,6 +234,7 @@ SpriteAtlas:
     - 5b119009517518846ba44de6f69c4781: 21300000
     - d6fd1029df40e4c4199b8773d91c81ff: 21300000
     - 7782a029133d6104d88be416886f3e7e: 21300000
+    - d01fd139acd9eba42a3096a4892b789a: 21300000
     - 5fb6ce3993b9e6f45a8f68b3626248ea: 21300000
     - cc535549ebb5c3847a467e6eb9f6c812: 21300000
     - 48a6715996f63ee479fda999262a9dc2: 21300000
@@ -241,11 +253,13 @@ SpriteAtlas:
     - 391f46f9fdd337f4cac89c6982b3a62e: 21300000
     - 2d35660a27d6b3c4e9e6921f9a2ecb97: 21300000
     - 6ccfa01ab8af7c14989acee7c9e0455c: 21300000
+    - 5021781aca2a6fb468125a082414385b: 21300000
     - c0557f5a00c4f9d439554ea3e2adc2ce: 21300000
     - ff82506a27248f5498ef68787372f664: 21300000
     - cc186e7a298ef2540bbf148474e68a07: 21300000
     - 1f3f858a3213c974ab4de48756a8215e: 21300000
     - c8bec58aa71cda34eb4c97178ae953c2: 21300000
+    - 318eff8ade9fe2947a4619f17b56f329: 21300000
     - 3a405a9a342e3d04292d2e73a235c44b: 21300000
     - 6d613b9a28ae97449969e3643148f049: 21300000
     - f2288eaae9f53624eadf5cda981cd480: 21300000
@@ -253,6 +267,7 @@ SpriteAtlas:
     - fa996dcac8690bb48a38e957b828cc06: 21300000
     - 4fc021fae8d22904a856f9137affcf6a: 21300000
     - 782041fa89aac054e92d22b8a28b1d74: 21300000
+    - 39be070bf01d26c4f91d5c26e0a96dfb: 21300000
     - 6678153bd3fab1449bbaf5c1bb105036: 21300000
     - a825573b9a0048340b520c96ac14d8ae: 21300000
     - 489a844ba8a21c24fa8be0a0d61d422f: 21300000
@@ -294,6 +309,7 @@ SpriteAtlas:
     - c310f83de4415b24fb73aa36df3e307f: 21300000
     - 0010b24d5b304b84dbe489e852c5817e: 21300000
     - ff7d094dadeb5ff4986179a933ade9a4: 21300000
+    - 803a647df2502b6479611443c93218cb: 21300000
     - 49a9567d8b0a8fd48a04410d6a1aae2c: 21300000
     - aa62ba7d16d108145b5419d64d1389e4: 21300000
     - f037bb7d4a7e2b744bce4d0fc6335c97: 21300000
@@ -303,6 +319,7 @@ SpriteAtlas:
     - 9aeccc9d71f074f4eb474be7ae0ec44f: 21300000
     - 3c321acd7e08a3340b36ac004d21e14d: 21300000
     - 5c143fcd53fc24d478e64fb75782fd7b: 21300000
+    - a5e407ddac726454db90730edcd0cdd7: 21300000
     - dc95c8dd6dfe5894cbe1b02e11e55ac9: 21300000
     - 86f978ed9ed81684da807f4bfc681e08: 21300000
     - 78cd7ced1745f1c499e73d65c8dc1b58: 21300000
@@ -317,6 +334,7 @@ SpriteAtlas:
     - fa75c94eea7d9fe4181c0cc25f50591f: 21300000
     - 8812955e19ca18148b32db2c6ff1ff08: 21300000
     - 03be975ef00182c4f882ae26b0950956: 21300000
+    - 1eacaf5eafbb7374280a20194660f5e8: 21300000
     - 5b1f096e448621f419fbbb2e615ccaac: 21300000
     - 8655e38ee86e66e4a90f7cc26f8ed0d6: 21300000
     - 86982b8eaa3700b428ae9d436a61344e: 21300000
@@ -361,6 +379,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: df42a350da3fc6c46a83a50d5bf52ec9, type: 3}
   - {fileID: 21300000, guid: d5042f60cc7199843a05889d4955f622, type: 3}
   - {fileID: 21300000, guid: 65b17f60260f00345aa551f7a39e1a5a, type: 3}
+  - {fileID: 21300000, guid: c50a92703d14aba4b998092e72790411, type: 3}
   - {fileID: 21300000, guid: 2e091d7027da8a74fa44770ee20bea64, type: 3}
   - {fileID: 21300000, guid: f766df70664c31e4c8a95e20aa217e6c, type: 3}
   - {fileID: 21300000, guid: a51e6180baacb844697eec5cdf916c54, type: 3}
@@ -374,6 +393,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 58d948e013856924c93492165eb401a5, type: 3}
   - {fileID: 21300000, guid: e4558be0bf0061f43a7af966c114d835, type: 3}
   - {fileID: 21300000, guid: 8594ddf088b56d54cba0602931740920, type: 3}
+  - {fileID: 21300000, guid: 62befe0164894734a8ecc6c6d2a8520b, type: 3}
   - {fileID: 21300000, guid: 8d2dff01cafbc2f438abdcac15177a1c, type: 3}
   - {fileID: 21300000, guid: 19c6221175a733445840521527d1582e, type: 3}
   - {fileID: 21300000, guid: 1ff02d1120e51fa46bfd637db09dddd4, type: 3}
@@ -392,6 +412,8 @@ SpriteAtlas:
   - {fileID: 21300000, guid: d801a491e2b4b2d4c9f415a422faaff9, type: 3}
   - {fileID: 21300000, guid: 078bb79196b201d4cbc0ff4402f8c5da, type: 3}
   - {fileID: 21300000, guid: 80c80d911c1f6a340ad44020c47bbce9, type: 3}
+  - {fileID: 21300000, guid: c7471e91115f6254a92c111f26b3705c, type: 3}
+  - {fileID: 21300000, guid: 61d476a1424b8ee47af45d944cd3874d, type: 3}
   - {fileID: 21300000, guid: ec4e7da17b2bdb046b3849a3f2ba6c8d, type: 3}
   - {fileID: 21300000, guid: 88f62ec17ae97b9498bd46cfb32431ac, type: 3}
   - {fileID: 21300000, guid: eab442f18bca18548bbcebcaf74a2652, type: 3}
@@ -404,6 +426,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: c8486842519e7de40822881a82790255, type: 3}
   - {fileID: 21300000, guid: 0f5b2f72d4522634294e8b3028ebee75, type: 3}
   - {fileID: 21300000, guid: 22cca09263ee86a4ebc2ecb9298a98ef, type: 3}
+  - {fileID: 21300000, guid: 2634c7921b59955468482809fbe232a6, type: 3}
   - {fileID: 21300000, guid: e983f8927ee4c264dadb4601fa81c241, type: 3}
   - {fileID: 21300000, guid: 5d2b19a26cda79640ab5797cbeb0b838, type: 3}
   - {fileID: 21300000, guid: f5f78bb246f838640877e9b4622a9cd1, type: 3}
@@ -419,8 +442,10 @@ SpriteAtlas:
   - {fileID: 21300000, guid: eb45aa3392114af4bb48bf4bb1986c27, type: 3}
   - {fileID: 21300000, guid: d5f60c33eec3e6e48bd31aae7f10fb2a, type: 3}
   - {fileID: 21300000, guid: 8bc53e33f966352499041198e143272b, type: 3}
+  - {fileID: 21300000, guid: e097de435ccf6134e865b9ba9c03b069, type: 3}
   - {fileID: 21300000, guid: ead09f5326bc2ca4aa69d1b94a4a7c26, type: 3}
   - {fileID: 21300000, guid: 20111163a52f8444680cc7f2276b79f7, type: 3}
+  - {fileID: 21300000, guid: 77dc6b73f8692da4bb6e0015dbef26d6, type: 3}
   - {fileID: 21300000, guid: ebeaae734b526f1429e058ac705b22af, type: 3}
   - {fileID: 21300000, guid: f2859283a29a9c94aa5ec116491b2bf9, type: 3}
   - {fileID: 21300000, guid: 7940b483295cb2a40b6a5784cd7e41ef, type: 3}
@@ -458,6 +483,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: af723085b93a7874e9996057fc233390, type: 3}
   - {fileID: 21300000, guid: e185ef85cc07fac4fb31f6f99231aa4b, type: 3}
   - {fileID: 21300000, guid: cabe65953d8af1848b043db13595fff4, type: 3}
+  - {fileID: 21300000, guid: 9b15fc95707a1c34289c0a6fea433a99, type: 3}
   - {fileID: 21300000, guid: 4ec12eb5cc26cc34d950289bc7dd9fac, type: 3}
   - {fileID: 21300000, guid: 9f786fc57447e9d41ad3009a3b8b745f, type: 3}
   - {fileID: 21300000, guid: 356568e5a72159148a8d68d3cd7d1e40, type: 3}
@@ -490,6 +516,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 1cad864778b10de4eb0f7ece18263a01, type: 3}
   - {fileID: 21300000, guid: 53e5ed47e0e10054ba7975d8bd533006, type: 3}
   - {fileID: 21300000, guid: 120f4567f0dacc24e9acaee823d02bf9, type: 3}
+  - {fileID: 21300000, guid: 1f53e6670aca0694dbe3c9aa273d015f, type: 3}
   - {fileID: 21300000, guid: c243cd87adc6eb048b0cc0a85f2c4be2, type: 3}
   - {fileID: 21300000, guid: 90faea97d4c34d345b2c73947efcbf25, type: 3}
   - {fileID: 21300000, guid: ec09b0a7ff8925d448d915dd5ddfb84e, type: 3}
@@ -504,6 +531,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 1c9c533874be11046b15eb06153dcd85, type: 3}
   - {fileID: 21300000, guid: b34fd43819fb5714993912e649998fa7, type: 3}
   - {fileID: 21300000, guid: c744dc580d5c7564e9a57329cdef4254, type: 3}
+  - {fileID: 21300000, guid: f150e868bb8bf2844ac9f15d8d1394b1, type: 3}
   - {fileID: 21300000, guid: 7043bb6840bb8374b9416b3b7cebfdd3, type: 3}
   - {fileID: 21300000, guid: bfdfb5780a564c742a7de5f3aaf63fc9, type: 3}
   - {fileID: 21300000, guid: ec16177832b62ff4f8a1cc1a1e94fac4, type: 3}
@@ -513,6 +541,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 5ef742b81dbd8994094a1a11dca87aa1, type: 3}
   - {fileID: 21300000, guid: a7376bb897c00ca46b318b081777041e, type: 3}
   - {fileID: 21300000, guid: bb693dc8a6b9c424c8a01456f82c0c56, type: 3}
+  - {fileID: 21300000, guid: 04fd2bd87b100f44a962e41582c617c1, type: 3}
   - {fileID: 21300000, guid: 5a331ed8148ddc64eb0aed1f4eb6e899, type: 3}
   - {fileID: 21300000, guid: a6361ce80cc414b48aba08c07a39d9e1, type: 3}
   - {fileID: 21300000, guid: 10d5efe8a67e535479269cc288969dd7, type: 3}
@@ -521,6 +550,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 5b119009517518846ba44de6f69c4781, type: 3}
   - {fileID: 21300000, guid: d6fd1029df40e4c4199b8773d91c81ff, type: 3}
   - {fileID: 21300000, guid: 7782a029133d6104d88be416886f3e7e, type: 3}
+  - {fileID: 21300000, guid: d01fd139acd9eba42a3096a4892b789a, type: 3}
   - {fileID: 21300000, guid: 5fb6ce3993b9e6f45a8f68b3626248ea, type: 3}
   - {fileID: 21300000, guid: cc535549ebb5c3847a467e6eb9f6c812, type: 3}
   - {fileID: 21300000, guid: 48a6715996f63ee479fda999262a9dc2, type: 3}
@@ -539,11 +569,13 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 391f46f9fdd337f4cac89c6982b3a62e, type: 3}
   - {fileID: 21300000, guid: 2d35660a27d6b3c4e9e6921f9a2ecb97, type: 3}
   - {fileID: 21300000, guid: 6ccfa01ab8af7c14989acee7c9e0455c, type: 3}
+  - {fileID: 21300000, guid: 5021781aca2a6fb468125a082414385b, type: 3}
   - {fileID: 21300000, guid: c0557f5a00c4f9d439554ea3e2adc2ce, type: 3}
   - {fileID: 21300000, guid: ff82506a27248f5498ef68787372f664, type: 3}
   - {fileID: 21300000, guid: cc186e7a298ef2540bbf148474e68a07, type: 3}
   - {fileID: 21300000, guid: 1f3f858a3213c974ab4de48756a8215e, type: 3}
   - {fileID: 21300000, guid: c8bec58aa71cda34eb4c97178ae953c2, type: 3}
+  - {fileID: 21300000, guid: 318eff8ade9fe2947a4619f17b56f329, type: 3}
   - {fileID: 21300000, guid: 3a405a9a342e3d04292d2e73a235c44b, type: 3}
   - {fileID: 21300000, guid: 6d613b9a28ae97449969e3643148f049, type: 3}
   - {fileID: 21300000, guid: f2288eaae9f53624eadf5cda981cd480, type: 3}
@@ -551,6 +583,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: fa996dcac8690bb48a38e957b828cc06, type: 3}
   - {fileID: 21300000, guid: 4fc021fae8d22904a856f9137affcf6a, type: 3}
   - {fileID: 21300000, guid: 782041fa89aac054e92d22b8a28b1d74, type: 3}
+  - {fileID: 21300000, guid: 39be070bf01d26c4f91d5c26e0a96dfb, type: 3}
   - {fileID: 21300000, guid: 6678153bd3fab1449bbaf5c1bb105036, type: 3}
   - {fileID: 21300000, guid: a825573b9a0048340b520c96ac14d8ae, type: 3}
   - {fileID: 21300000, guid: 489a844ba8a21c24fa8be0a0d61d422f, type: 3}
@@ -592,6 +625,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: c310f83de4415b24fb73aa36df3e307f, type: 3}
   - {fileID: 21300000, guid: 0010b24d5b304b84dbe489e852c5817e, type: 3}
   - {fileID: 21300000, guid: ff7d094dadeb5ff4986179a933ade9a4, type: 3}
+  - {fileID: 21300000, guid: 803a647df2502b6479611443c93218cb, type: 3}
   - {fileID: 21300000, guid: 49a9567d8b0a8fd48a04410d6a1aae2c, type: 3}
   - {fileID: 21300000, guid: aa62ba7d16d108145b5419d64d1389e4, type: 3}
   - {fileID: 21300000, guid: f037bb7d4a7e2b744bce4d0fc6335c97, type: 3}
@@ -601,6 +635,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 9aeccc9d71f074f4eb474be7ae0ec44f, type: 3}
   - {fileID: 21300000, guid: 3c321acd7e08a3340b36ac004d21e14d, type: 3}
   - {fileID: 21300000, guid: 5c143fcd53fc24d478e64fb75782fd7b, type: 3}
+  - {fileID: 21300000, guid: a5e407ddac726454db90730edcd0cdd7, type: 3}
   - {fileID: 21300000, guid: dc95c8dd6dfe5894cbe1b02e11e55ac9, type: 3}
   - {fileID: 21300000, guid: 86f978ed9ed81684da807f4bfc681e08, type: 3}
   - {fileID: 21300000, guid: 78cd7ced1745f1c499e73d65c8dc1b58, type: 3}
@@ -615,6 +650,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: fa75c94eea7d9fe4181c0cc25f50591f, type: 3}
   - {fileID: 21300000, guid: 8812955e19ca18148b32db2c6ff1ff08, type: 3}
   - {fileID: 21300000, guid: 03be975ef00182c4f882ae26b0950956, type: 3}
+  - {fileID: 21300000, guid: 1eacaf5eafbb7374280a20194660f5e8, type: 3}
   - {fileID: 21300000, guid: 5b1f096e448621f419fbbb2e615ccaac, type: 3}
   - {fileID: 21300000, guid: 8655e38ee86e66e4a90f7cc26f8ed0d6, type: 3}
   - {fileID: 21300000, guid: 86982b8eaa3700b428ae9d436a61344e, type: 3}
@@ -658,6 +694,7 @@ SpriteAtlas:
   - Skeleton_Atlas_Head_Head_14
   - Goblin_Atlas_Mouth_Mouth_31
   - Slime_Atlas_Body_Body_1
+  - Slime_Atlas_Eye_Eye_22
   - Orc_Atlas_Eye_Eye_2
   - Skeleton_Atlas_Head_Head_2
   - Goblin_Atlas_Mouth_Mouth_15
@@ -671,6 +708,7 @@ SpriteAtlas:
   - Goblin_Atlas_Mouth_Mouth_19
   - Skeleton_Atlas_Head_Head_18
   - Goblin_Atlas_Eye_Eye_10
+  - Slime_Atlas_Eye_Eye_15
   - Minotaur_Atlas_Eye_Eye_25
   - Minotaur_Atlas_Horn_Horn_4
   - Goblin_Atlas_Mouth_Mouth_13
@@ -689,6 +727,8 @@ SpriteAtlas:
   - Minotaur_Atlas_Horn_Horn_24
   - Human_Atlas_Mouth_Mouth_4
   - Minotaur_Atlas_Horn_Horn_12
+  - Slime_Atlas_Eye_Eye_21
+  - Slime_Atlas_Eye_Eye_20
   - Goblin_Atlas_Eye_Eye_21
   - Minotaur_Atlas_Horn_Horn_1
   - Goblin_Atlas_Eye_Eye_26
@@ -701,6 +741,7 @@ SpriteAtlas:
   - Human_Atlas_Hair_Hair_2
   - Goblin_Atlas_Mouth_Mouth_3
   - Goblin_Atlas_Eye_Eye_6
+  - Slime_Atlas_Eye_Eye_18
   - Minotaur_Atlas_Horn_Horn_30
   - Human_Atlas_Hair_Hair_3
   - Minotaur_Atlas_Eye_Eye_1
@@ -716,8 +757,10 @@ SpriteAtlas:
   - Minotaur_Atlas_Horn_Horn_27
   - Minotaur_Atlas_Eye_Eye_16
   - Skeleton_Atlas_Head_Head_17
+  - Slime_Atlas_Eye_Eye_30
   - Goblin_Atlas_Eye_Eye_35
   - Succubus_Atlas_Hair_Hair_1
+  - Slime_Atlas_Eye_Eye_12
   - Goblin_Atlas_Eye_Eye_32
   - Succubus_Atlas_Eye_Eye_4
   - Goblin_Atlas_Mouth_Mouth_36
@@ -755,6 +798,7 @@ SpriteAtlas:
   - Minotaur_Atlas_Eye_Eye_10
   - Slime_Atlas_Eye_Eye_9
   - Succubus_Atlas_Mouth_Mouth_8
+  - Slime_Atlas_Eye_Eye_17
   - Minotaur_Atlas_Horn_Horn_16
   - Goblin_Atlas_Mouth_Mouth_40
   - Minotaur_Atlas_Eye_Eye_21
@@ -787,6 +831,7 @@ SpriteAtlas:
   - Minotaur_Atlas_Horn_Horn_29
   - Minotaur_Atlas_Horn_Horn_25
   - Goblin_Atlas_Mouth_Mouth_27
+  - Slime_Atlas_Eye_Eye_16
   - Succubus_Atlas_Horn_Horn_4
   - Orc_Atlas_Eye_Eye_1
   - Minotaur_Atlas_Eye_Eye_19
@@ -801,6 +846,7 @@ SpriteAtlas:
   - Slime_Atlas_Eye_Eye_5
   - Goblin_Atlas_Mouth_Mouth_34
   - Succubus_Atlas_Wing_Wing_4
+  - Slime_Atlas_Eye_Eye_11
   - Goblin_Atlas_Eye_Eye_42
   - Minotaur_Atlas_Eye_Eye_23
   - Skeleton_Atlas_Head_Head_35
@@ -810,6 +856,7 @@ SpriteAtlas:
   - Minotaur_Atlas_Eye_Eye_13
   - Goblin_Atlas_Eye_Eye_12
   - Goblin_Atlas_Mouth_Mouth_7
+  - Slime_Atlas_Eye_Eye_29
   - Minotaur_Atlas_Horn_Horn_11
   - Orc_Atlas_Mouth_Mouth_4
   - Succubus_Atlas_Eye_Eye_8
@@ -818,6 +865,7 @@ SpriteAtlas:
   - Succubus_Atlas_Horn_Horn_9
   - Minotaur_Atlas_Horn_Horn_34
   - Human_Atlas_Eye_Eye_2
+  - Slime_Atlas_Eye_Eye_19
   - Human_Atlas_Hair_Hair_10
   - Minotaur_Atlas_Horn_Horn_26
   - Minotaur_Atlas_Horn_Horn_15
@@ -836,11 +884,13 @@ SpriteAtlas:
   - Goblin_Atlas_Mouth_Mouth_38
   - Orc_Atlas_Eye_Eye_5
   - Human_Atlas_Hair_Hair_11
+  - Slime_Atlas_Eye_Eye_13
   - Human_Atlas_Eye_Eye_11
   - Skeleton_Atlas_Head_Head_12
   - Slime_Atlas_Eye_Eye_8
   - Minotaur_Atlas_Horn_Horn_23
   - Goblin_Atlas_Base_Base_1
+  - Slime_Atlas_Eye_Eye_31
   - Succubus_Atlas_Horn_Horn_7
   - Goblin_Atlas_Eye_Eye_28
   - Goblin_Atlas_Mouth_Mouth_9
@@ -848,6 +898,7 @@ SpriteAtlas:
   - Goblin_Atlas_Mouth_Mouth_12
   - Goblin_Atlas_Mouth_Mouth_23
   - Goblin_Atlas_Mouth_Mouth_26
+  - Slime_Atlas_Eye_Eye_28
   - Minotaur_Atlas_Horn_Horn_14
   - Slime_Atlas_Eye_Eye_6
   - Goblin_Atlas_Mouth_Mouth_8
@@ -889,6 +940,7 @@ SpriteAtlas:
   - Succubus_Atlas_Horn_Horn_10
   - Goblin_Atlas_Mouth_Mouth_18
   - Succubus_Atlas_Base_Base_1
+  - Slime_Atlas_Eye_Eye_24
   - Slime_Atlas_Eye_Eye_7
   - Human_Atlas_Eye_Eye_9
   - Goblin_Atlas_Eye_Eye_22
@@ -898,6 +950,7 @@ SpriteAtlas:
   - Minotaur_Atlas_Eye_Eye_26
   - Goblin_Atlas_Mouth_Mouth_11
   - Skeleton_Atlas_Head_Head_28
+  - Slime_Atlas_Eye_Eye_14
   - Minotaur_Atlas_Horn_Horn_13
   - Orc_Atlas_Hair_Hair_1
   - Skeleton_Atlas_Head_Head_5
@@ -912,6 +965,7 @@ SpriteAtlas:
   - Succubus_Atlas_Horn_Horn_5
   - Human_Atlas_Hair_Hair_6
   - Minotaur_Atlas_Eye_Eye_9
+  - Slime_Atlas_Eye_Eye_23
   - Skeleton_Atlas_Head_Head_25
   - Human_Atlas_Eye_Eye_6
   - Slime_Atlas_Eye_Eye_1
