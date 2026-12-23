@@ -42,6 +42,7 @@ public partial class CreatureCardPreviewWindow
         large.ui_LevelText.text = string.IsNullOrEmpty(levelFormat) ? $"{level}" : levelFormat.Replace("{0}", $"{level}");
         large.ui_LevelText.color = small.ui_LevelText.color;
         large.ui_Name.color = small.ui_Name.color;
+        large.ui_ClassName.color = small.ui_Name.color;
         var next = LevelInfoCfg.GetItemData(level + 1);
         large.ui_LevelProgressData.fillAmount = next == null ? 1f : 0f;
         large.ui_LevelProgressText.text = next == null ? "100%" : $"0%(0/{next.level_exp})";
