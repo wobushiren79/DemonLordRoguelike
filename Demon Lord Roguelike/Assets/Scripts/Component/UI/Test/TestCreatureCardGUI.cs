@@ -557,6 +557,7 @@ public class TestCreatureCardGUI : MonoBehaviour
             cardItem.ui_Name.color = levelColorState.color;
             cardDetails.ui_LevelText.color = levelColorState.color;
             cardDetails.ui_Name.color = levelColorState.color;
+            cardDetails.ui_ClassName.color = levelColorState.color;
         }
     }
 

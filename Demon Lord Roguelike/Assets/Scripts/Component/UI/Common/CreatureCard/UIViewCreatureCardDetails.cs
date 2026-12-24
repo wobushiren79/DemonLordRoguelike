@@ -275,7 +275,7 @@ public partial class UIViewCreatureCardDetails : BaseUIView
     }
 
     /// <summary>
-    /// 设置等级数据，并让等级与名字共用等级配置表颜色。
+    /// 设置等级数据，并让等级、名字与职业名共用等级配置表颜色。
     /// </summary>
     /// <param name="level">等级</param>
     /// <param name="levelExp">当前等级经验</param>
@@ -283,6 +283,7 @@ public partial class UIViewCreatureCardDetails : BaseUIView
     {
         Color levelColor = LevelInfoCfg.GetLevelColor(level);
         ui_Name.color = levelColor;
+        ui_ClassName.color = levelColor;
         //魔王隐藏等级:等级容器 ui_Level 已在 SetData 关闭,此处直接跳过赋值
         if (IsDemonLord())
             return;

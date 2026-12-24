@@ -113,7 +113,7 @@ UIPopupCreatureCardDetails   // 卡片详情弹窗
 
 > **阵容标记通用控件 `UIViewCreatureCardItemLineUpMark`**（2026-10 由魔物管理卡片专属逻辑抽出；独立 prefab `Assets/Resources/UI/Common/UIViewCreatureCardItemLineUpMark.prefab`：根节点默认 inactive，Image 黑底 0.8 + VerticalLayoutGroup + ContentSizeFitter 纵向自适应，子节点 `ui_CreatureLineUpMarkItem` 为 TMP 模板）：**接入方式**——以嵌套 prefab 实例挂到卡片 prefab 的 `CreatureCardItem/CardContent` 下（锚点居中、pivot(0.5,0)、anchoredPosition(12,-39)），卡片子类的 `*Component.cs` 声明 `ui_UIViewCreatureCardItemLineUpMark` 字段（**运行时 `AutoLinkUI` 按名字绑定，无需 prefab 序列化**），`SetData` override 末尾调 `ui_UIViewCreatureCardItemLineUpMark.SetData(creatureData)` 即可。**逻辑**——经 `UserDataBean.GetLineupIndexes(creatureUUId)`（返回生物所在的**全部**阵容序号列表，升序；区别于只取首个的 `GetLinupIndex`）逐行展示各阵容显示名（`GetLineupShowName`：自定义名优先，否则默认「阵容 {序号}」，一个生物可同时属于多套阵容）；**不在任何阵容（或传 null）时隐藏整个 Mark**。Item 数量用 `queuePoolMarkItem`/`listShowMarkItem` 池化增删（模板 Item 在 Awake 隐藏仅作实例化模型，池随控件实例被 ScrollGrid 复用而保留）；Mark 及其子元素在 Awake 统一 `raycastTarget = false`（与卡片其它遮罩元素一致，纯展示不挡卡片点击）。**当前使用方**：魔物管理卡片、进阶卡片。魔王从不入阵容，自然隐藏，无需特判。
 
-> **卡面名字与等级同色**：小卡 `SetLevel` 与详情卡 `SetLevelData` 统一通过 `LevelInfoCfg.GetLevelColor(level)` 同时设置 `ui_Name` 和 `ui_LevelText`；魔王隐藏等级但名字仍按当前等级着色（0 级为白色），避免卡片复用时残留旧颜色。编辑模式卡牌预览与运行时卡片编辑器均同步此规则，自定义等级色也会覆盖名字。
+> **卡面名字与等级同色**：小卡 `SetLevel` 与详情卡 `SetLevelData` 统一通过 `LevelInfoCfg.GetLevelColor(level)` 同时设置 `ui_Name` 和 `ui_LevelText`；详情卡 `ui_ClassName`（详情职业名）同用该等级色；魔王隐藏等级但名字仍按当前等级着色（0 级为白色），避免卡片复用时残留旧颜色。编辑模式卡牌预览与运行时卡片编辑器均同步此规则，自定义等级色也会覆盖名字。
 
 ## 创建/使用生物卡片
 
