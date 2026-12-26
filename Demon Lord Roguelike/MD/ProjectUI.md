@@ -1,6 +1,6 @@
 # 魔王 Roguelike - UI框架文档
 
-> 最后更新：2026年4月10日
+> 最后更新：2026年12月26日
 > 
 > ⚠️ **重要提示**：每次新增UI都必须更新此文档！
 
@@ -140,7 +140,7 @@ public enum UIOpenAnimEnum
 | `UICreatureVat` | Game/CreatureVat | 生物培养界面 |
 | `UILineupManager` | Game/LineupManager | 阵容管理界面 |
 | `UIGashaponMachine` | Game/GashaponMachine | 扭蛋机界面 |
-| `UIGashaponBreak` | Game/GashaponBreak | 扭蛋爆裂界面 |
+| `UIGashaponBreak` | Game/GashaponBreak | 孕育破壳、单卡揭示、连续翻牌总览 |
 | `UIRewardSelect` | Game/RewardSelect | 奖励选择界面 |
 | `UIDoomCouncilBill` | Game/DoomCouncil | 终焉议会主界面 |
 | `UIDoomCouncilVote` | Game/DoomCouncil | 终焉议会投票界面 |
@@ -193,6 +193,8 @@ public enum UIOpenAnimEnum
 | `UIViewItemBackpack` | Common/Backpack | 背包道具项 |
 | `UIViewItemBackpackList` | Common/Backpack | 背包列表 |
 | `UIViewItemEquip` | Common/ItemEquip | 装备项 |
+| `CardBackGraphic` | Common/CreatureCard | 通用魔眼卡背，`Create(parent)` |
+| `CardFlipAnimation` | Common/CreatureCard | 通用翻牌，`Play(front, delay, onReveal)` |
 | `UIViewCreatureCardItem` | Common/CreatureCard | 生物卡片项 |
 | `UIViewCreatureCardList` | Common/CreatureCard | 生物卡片列表 |
 | `UIViewCreatureCardDetails` | Common/CreatureCard | 生物卡片详情 |
@@ -340,6 +342,8 @@ Assets/Scripts/Component/UI/
     ├── Backpack/
     ├── ItemEquip/
     ├── CreatureCard/
+    │   ├── CardBackGraphic.cs
+    │   └── CardFlipAnimation.cs
     ├── BasePortal/
     ├── BaseResearch/
     ├── Store/
@@ -519,6 +523,7 @@ public class UIDialogExample : DialogView
 
 | 日期 | 更新内容 | 更新人 |
 |------|----------|--------|
+| 2026-12-26 | 接入孕育翻牌，补充通用魔眼卡背及翻牌接口。 | - |
 | 2026-04-10 | 创建UI框架文档 | - |
 
 ---

@@ -63,7 +63,9 @@ watched_files:
 
 - **创建支撑**：`CreatureBean.AddSkinForBase` 开头守卫——`CreatureInfoCfg.GetItemData(creatureId)==null` 时直接跳过（直查 Cfg 无日志，绕开 `creatureInfo` getter 的 LogError），空 `skin_data`/`equip_*` 列本已安全（SplitForListLong("")→空表、InitRandomEquip poolId=0 早退），故 `new CreatureBean(npcInfo)` 全程不碰 spine。
 - **已知脆弱点（禁止踩）**：此类生物 `creatureInfo`/`creatureModel` 为 null，`GetAttribute` **任意属性**都会经 `GetListBuffData`→`creatureInfo.GetCreatureBuffs()` NRE（不止 MPR/MPF/RCD/CMP）——仅供对话展示，禁止进战斗/生物详情/榨汁等一切属性链路。
-- **当前唯一实例**：监视之塔 id=10001（新手引导 NPC，excel_npc_info 行：creature_id 空、level/HP/MP/DR/ATK/ASPD/MSPD/attack_search_range=9999、rarity=6(L)、icon_res=`ui_book_1`；名字多语言 id 同 10001）。新增同类 NPC：excel_npc_info 加行（icon_res 填图集 sprite 名）+ excel_language 的 NpcInfo 子表配同名 id 的多语言行（注意该子表 14-19 列是 4-9 列的重复列，需双份同值）→ 编辑器「生成 Entity」+「导出 JSON」。
+- **当前唯一实例**：监视之塔 id=10001（新手引导 NPC，excel_npc_info 行：creature_id 空、level/HP/MP/DR/ATK/ASPD/MSPD/attack_search_range=9999、rarity=6(L)、icon_res=`ui_npc_10001`；名字多语言 id 同 10001）。新增同类 NPC：excel_npc_info 加行（icon_res 填图集 sprite 名）+ excel_language 的 NpcInfo 子表配同名 id 的多语言行（注意该子表 14-19 列是 4-9 列的重复列，需双份同值）→ 编辑器「生成 Entity」+「导出 JSON」。
+
+监视之塔的头像 `Assets/LoadResources/Textures/UI/ui_npc_10001.png` 由 `AtlasForUI` 收录。重拍时取基地 `Core` 预制体上半部，在预览副本里让 `CoreEye` 朝向镜头。`IconContent` 内框为 176×276，顶部约 60 像素留给名字。
 
 ## 台词配置（ConversationCouncilorInfo）
 

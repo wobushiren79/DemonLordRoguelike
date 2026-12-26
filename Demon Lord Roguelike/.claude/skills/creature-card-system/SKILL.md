@@ -130,6 +130,14 @@ cardItem.SetData(creatureData, CardUseStateEnum.Show);
 
 > **卡片详情属性显示配置化 + 回复型显示**（`UIViewCreatureCardDetails.SetAttribute`）：按 `creatureInfo.GetShowAttributeList()`（`show_attribute` 列，逗号分隔枚举值，空=默认 `1,3,4,6`，见 creature-system）开关槽位——HP→Life/DR→Def/ATK→Atk/ASPD→Speed/MSPD→Speed/MP→MP/MPF→MPR 槽，未配置的属性隐藏（如烂泥/毒液史莱姆 3003/3004 配 `4` 只显示攻击力）；Speed 槽 ASPD/MSPD 共用（同时配置优先攻速），MPR(魔力回复%) 无槽位忽略；8 槽每次全部显式 SetActive 防池化残留，AttributeList 容器 GridLayoutGroup+ContentSizeFitter 自动收紧。其上回复型生物（攻击方式 class_name 为 `AttackModeRegain` 系，见 attack-mode-system）配置含 ATK 时不显攻击力条目 `ui_ViewCreatureCardItemAttribute_Atk`，按回复子类二选一改显：加血型（`creatureInfo.IsRegainHPAttackMode()`，`AttackModeRegainHP` 系，攻击模式 id=500001）显示治疗量条目 `ui_ViewCreatureCardItemAttribute_AddLife`，加护甲型（`IsRegainDRAttackMode()`，`AttackModeRegainDR` 系，id=500002）显示回甲量条目 `ui_ViewCreatureCardItemAttribute_AddDef`（值均 = 当前ATK×攻击模式 `GetDamageAddRate()`，与战斗实际恢复量口径一致）。魔王同样走配置（其物种行 id 1-7 配 `4,5,2,11` = ATK/MSPD/MP/MPF），无特判分支。所有属性值统一经 `SetAttributeText` 写入，赋值后立即 `UGUIUtil.RefreshUISize(text.transform.parent)` 强制重建文本父级 `TextBG` 布局，避免背景宽度停留在旧值。
 
+#### 魔眼卡背和通用翻牌
+
+`CardBackGraphic.Create(parent)` 创建铺满父级 `RectTransform` 的静态卡背，返回 `CardBackGraphic`。边框和双菱形按 146×220 设计尺寸绘制，中央魔眼通过 `IconHandler.SetUIIcon` 复用 UI 图集的 `ui_demon_eye`。编辑模式直接读取同一图标，方便单独预览。卡背忽略布局，不响应射线。单独创建时由调用方管理显隐和销毁。
+
+`CardFlipAnimation.Play(cardItem.rectTransform, delay, onReveal)` 在 `SetData` 后调用。传入卡片根节点，保留外层卡槽和按钮的布局。延迟期间隐藏正面，卡背淡入上提，0.17 秒侧立换面，`RevealTime`（0.26 秒）触发一次 `onReveal`，`Duration`（0.38 秒）落位。时间均从延迟结束起算。连续翻牌由调用方安排各卡延迟和揭面音效。
+
+保留返回的独立 `Sequence`，切页或回收前可调用 `Kill()` 或 `cardItem.rectTransform.DOKill()`。正常完成、中断、禁用时自动回收临时卡背并恢复正面，保留组件的 `OnKill` 回调。外部需要整批锁定输入时由界面统一调用 `UIHandler.ShowScreenLock/HideScreenLock`。
+
 ### 2. 战斗卡片使用
 
 有水面高度的棋盘在可见水面拾取 X/Z 格。拖卡和落点预览使用生物地面高度，删除标记按水面高度显示。
@@ -408,6 +416,7 @@ protected void OnConfirmOrderFilter(OrderFilterResultBean result) {
 |------|----------|
 | 卡片基类 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItem.cs`(实现 `IPointerEnterHandler`：`OnPointerEnter`(virtual) 鼠标悬停统一播放 `sound_card_7`，子类 override 须调 base) + `UIViewCreatureCardItemAnim.cs`(partial：出现动画两种——战斗发牌 `AnimForCardShow`(下方弹入回弹)/阵容管理 `AnimForCardShowByFadeScale`(原地淡入+0.85→1.08→1 放大，懒加 CanvasGroup)；`ResetCardAnimStateForReuse` 入池/复用前杀序列并把 alpha/scale 回满；序列 `SetTarget(rectTransform)` 可被 `transform.DOKill()` 整体杀掉) |
 | 卡片组件声明 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItemComponent.cs` |
+| 魔眼卡背与翻牌 | `Assets/Scripts/Component/UI/Common/CreatureCard/CardBackGraphic.cs`、`CardFlipAnimation.cs` |
 | 战斗卡片 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItemForFight.cs`(主体：生命周期/快捷按键/状态/触摸事件/深渊馈赠展示) + `UIViewCreatureCardItemForFightAnim.cs`(partial：动画参数/Tween 句柄/创建·选择·避让动画 `AnimForCreateShow`(委托基类 `AnimForCardShow`,可选完成回调 actionForComplete)/`PlaySelectEnterAnim`/`PlaySelectExitAnim`(可选完成回调:层级在复原动画播完后才还原)/`PlaySelectKeepAnim`/`PlaySelectKeepReturnAnim`/`ClearAnim`/`KillAnim*`/`IsPlayingCreateAnim`(创建动画是否播放中,含延迟阶段;重排布局时据此跳过坐标写入)/`PauseAnimForCreate`·`ResumeAnimForCreate`(战斗主UI关闭挂起、重开续播发牌序列,UIFightMain.CloseUI/OpenUI 调用)) |
 | 阵容行卡片 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItemForLineup.cs` |
 | 阵容管理列表卡片 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItemForLineupList.cs` |

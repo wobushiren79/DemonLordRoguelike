@@ -3,6 +3,13 @@ name: gashapon-system
 description: Demon Lord Roguelike 游戏的孕育系统（又叫扭蛋系统 / Gashapon）开发指南。使用此SKILL当需要创建或修改孕育/扭蛋逻辑、扭蛋机商店、抽蛋随机生物、破蛋动画、稀有度随机、扭蛋配置表、孕育解锁条件、孕育UI等，包括 GashaponMachineLogic 扭蛋逻辑、GashaponMachineBean/GashaponItemBean 运行时数据、StoreGashaponMachineInfoBean 配置、UIGashaponMachine 扭蛋商店、UIGashaponBreak 破蛋界面、GashaponMachine_* 事件常量、UnlockEnum.GashaponMachine 解锁等。
 watched_files:
   - Assets/Scripts/Game/Logic/GashaponMachineLogic.cs
+  - Assets/Scripts/Game/Logic/GashaponEggView.cs
+  - Assets/Scripts/Game/Logic/GashaponShell.cs
+  - Assets/Scripts/Game/Logic/GashaponLight.cs
+  - Assets/Resources/GashaponLight.shader
+  - Assets/Resources/GashaponShard.shader
+  - Assets/Scripts/Component/Game/Scene/ScenePrefabForBase.cs
+  - Assets/Scripts/Common/GashaponSounds.cs
   - Assets/Scripts/Bean/Game/GashaponMachineBean.cs
   - Assets/Scripts/Bean/Game/GashaponItemBean.cs
   - Assets/Scripts/Bean/MVC/Game/StoreGashaponMachineInfoBean.cs
@@ -47,8 +54,8 @@ GameHandler.StartGashaponMachine(GashaponMachineBean)
 GashaponMachineLogic (BaseGameLogic)   扭蛋玩法逻辑
     │  PreGame → TryCreateGashaponBatch() → TryCommitGashaponBatch()
     │           → 提交成功后设为活动逻辑 → BeginGashaponPresentation()
-    │  StartGame → ProcessForShowAllEgg / ProcessForFocusEgg(聚焦第一个蛋)
-    │  EventForEggBreak → AnimForEggBreak(破壳+显示生物) → UIGashaponBreak.InitForBreak
+    │  StartGame → ProcessForShowEgg → ProcessForFocusEgg(聚焦第一个蛋)
+    │  EventForEggBreak → GashaponEggView.Break → UIGashaponBreak.InitForBreak
     │  EventForNextEgg / EventForReset(再扣费重抽) / EventForEnd
     ▼
 UIGashaponBreak (BaseUIComponent)   破蛋交互界面
@@ -137,7 +144,7 @@ UserDataService.TrySaveGashaponBatch()   // 恢复日志提交与回放
 | `GashaponMachine_ClickNext` | 下一个 | Logic.EventForNextEgg |
 | `GashaponMachine_ClickReset` | 重置（再扣魔晶） | Logic.EventForReset |
 | `GashaponMachine_ClickEnd` | 结束返回基地 | Logic.EventForEnd |
-| `GashaponMachine_ClickShowAll` | 跳过逐个破壳（需解锁 `GashaponShowAll`） | Logic.EventForShowAll 一次性显示全部（点击时先显式播一次破壳音效） |
+| `GashaponMachine_ClickShowAll` | 跳过逐个展示（需解锁 `GashaponShowAll`） | Logic.EventForShowAll 依次破开剩余的蛋并进入总览 |
 | `Achievement_GashaponDraw` | 生成蛋入账时（`GameDataManager.TryCommitGashaponBatch` 循环，参数 long creatureId） | AchievementHandler 累计职业抽取统计（见 achievement-system） |
 
 > UIGashaponBreak 还监听 `Creature_Rename`：当前展示生物被改名时刷新卡牌。
@@ -196,7 +203,17 @@ UIGashaponBreak (BaseUIComponent)     破蛋交互
 > 同一套 `GashaponRarity*`/`*Rate` 解锁门控还被**展示用**的 `GashaponItemBean.GetRarityProbabilityList()` 消费（孕育商店项概率弹窗）。概率数值已收口 `UserUnlockBean.GetGashaponRarityRateForLevel(rarity, level)`（= `RarityInfo.gashapon_rate` 基础概率 + 研究等级），`RandomRarity`(实际抽取) 与 `GetRarityProbabilityList`(展示概率) 均走该方法，改口径只改一处；改稀有度顺序/门控仍需两处同步，否则弹窗显示与真实概率不符。
 
 ### 改破蛋流程/动画
-改 `GashaponMachineLogic`（AnimForEggBreak / AnimForShowEgg / AnimForEggPunch / ProcessForFocusEgg）。蛋子物体名：`Egg_1`(壳) / `Renderer`(Spine)；破壳粒子走 `scenePrefab.effectEggBreak`（VFX，传 Color1/Color2）；破壳音效在 `AnimForEggBreak` 播 `AudioHandler.Instance.PlaySound(AudioEnum.sound_break_1)`；点击「跳过所有」(`EventForShowAll`) 会先显式再播一次 `sound_break_1`，因为随后逐帧连续破蛋会被 `AudioHandler` 的 0.1s 同音重复保护抑制（否则跳过时听不到破壳声）。**蛋出现（吐蛋）音效**：`AnimForShowEgg` 在蛋跳出（DOJump）时播 `AudioHandler.Instance.PlaySound(AudioEnum.sound_btn_31)`，每个蛋出现各播一次。
+`GashaponMachineLogic` 只在整批入账后启动演出。保留原来的镜头、塔体、`Gashapon_1` 池、`Egg_1` 壳、`Renderer` 待机骨架和展示、下一个、跳过所有、再来一次、结束事件。
+
+1. `ProcessForShowEgg` 用可取消的 GTask 按 0.2 秒间隔从核心吐出原模型。飞行 0.54 秒，落地回弹 0.11 秒，最后一颗落定后聚焦第一颗。花纹仅供展示。`ScenePrefabForBase.AnimForBuildingCoreSpit` 只对塔身 X、Y 轴做弹动，Z 轴保持不变，避免穿过塔口的独立折射面。仅在飞行时将蛋壳实例材质的绘制顺序放到折射面之后，触地即恢复。
+2. `GashaponEggView.HasFullRoll` 只看本颗魔物的 `dicRarityBuff.Values`。任一条 `BuffBean.GetMaxRollFlags().isFullRoll` 才播一次特殊演出。整条必须有随机区间且所有随机字段都达到最优端点，冷却、耗魔取最大减免。固定能力、加点、稀有度本身和同批最高值均不触发。与详情行扫光同口径。
+3. 普通蛋 0.31 秒内逐渐透光。满值在 0、0.34、0.61 秒裂响，0.87 秒收声，1.03 秒爆开。原模型须保留 Read/Write。`GashaponShell` 按网格邻接划分 30 片，裂缝和断口共用边界，单网格逐片运动。原场景的破壳 VFX 不再叠放。
+   - 地面光和空中光共用 `Resources/GashaponLight.shader`。落地、蓄力和爆裂的贴地光圈按世界 XZ 平面生成，距基准面 0.008，朝向镜头的光斑在接近地面时衰减。
+   - 碎片以根节点落点为地面，按旋转后每片最低顶点检测碰撞，回弹时向平放姿态翻转，第二次触地停稳后单独淡出。`Resources/GashaponShard.shader` 沿用原壳调色板和 UV，通过顶点透明度控制显隐。碎片动画最长 1.12 秒，独立于普通 0.48 秒、满值 0.78 秒的闪光，保持原翻牌和交互时机。
+   - 原蛋使用已开启投影、接收阴影的 `ShaderEgg_1`，`GashaponEggView` 只压低实例材质的壳色和斑纹，透光使用原始斑纹色。裂纹阶段禁投影。破壳后 `GashaponShard.shader` 用同一色板并补足背光面环境光，按世界坐标采样主光阴影，`ShadowCaster` 用每片透明度在阴影图上抖动淡出。第二个子网格复用 `GashaponLight.shader` 的 `_ContactShadow` 在地面画软影，强度随最低壳角离地距离和透明度变化。
+   - `GashaponShell.Burst(actor.transform)` 取魔物的实际骨架平面。Spine 透明材质不写深度，碎片共用顶点和三角形，按相机与碎片像素是否位于平面同侧分开绘制。顺序为贴地软影 2990、后方碎片 2999、魔物 3000、前方碎片 3010。后层材质禁用 `ShadowCaster`，前层投影覆盖完整壳片。
+4. `EventForShowAll` 跳过详情，仅处理剩余的蛋。普通蛋预热 0.24 秒，按顺序至少间隔 0.14 秒爆开。满值保留蓄力，可与其他蛋并行。最后一颗爆开后 0.22 秒回到总览。
+5. `UIGashaponBreak` 在魔物出场后启动[通用翻牌](../creature-card-system/SKILL.md#魔眼卡背和通用翻牌)，单张和总览均保留原有重命名。总览按 0.19 秒错开翻牌，正面到位逐张升调，十连独立十音阶。音效预热与播放见[孕育音效](../audio-system/SKILL.md#孕育音效)。关闭时 `StopFlips` 释放屏幕锁，重置和清场时 `StopPresentation` 取消等待、还原镜头噪声并回收材质与碎片。
 
 ## 数据流与存档
 

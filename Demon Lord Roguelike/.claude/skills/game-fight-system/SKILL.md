@@ -59,6 +59,8 @@ GameFightTypeEnum
 
 ## 战斗逻辑生命周期
 
+同目录中，`GashaponMachineLogic` 的生成、入账及演出由[孕育系统](../gashapon-system/SKILL.md#改破蛋流程动画)独立管理。`GashaponEggView`、`GashaponShell`、`GashaponLight` 的补间和资源由该逻辑统一回收。
+
 ```csharp
 public class GameFightLogic : BaseGameLogic
 {

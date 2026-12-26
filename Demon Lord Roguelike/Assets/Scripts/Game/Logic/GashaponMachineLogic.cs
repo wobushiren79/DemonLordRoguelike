@@ -2,12 +2,10 @@ using DG.Tweening;
 using Spine.Unity;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
+using Cysharp.Threading.Tasks;
 using System.Threading.Tasks;
-using Unity.Mathematics;
-using Unity.VisualScripting;
+using Unity.Cinemachine;
 using UnityEngine;
-using UnityEngine.VFX;
 
 [Serializable]
 public class GashaponMachineLogic : BaseGameLogic
@@ -33,6 +31,11 @@ public class GashaponMachineLogic : BaseGameLogic
 
     public bool isRegisterEvent = false;
     private bool isPreparingBatch;
+    private readonly List<GashaponEggView> eggViews = new();
+    private GTaskCancel presentation;
+    private Tween impact;
+    private bool revealing;
+    private int batchVersion;
 
     //蛋的模型子层级名字
     public string eggChildFbxName = "Egg_1";
@@ -86,23 +89,23 @@ public class GashaponMachineLogic : BaseGameLogic
         }
         InitSceneData();
         VolumeHandler.Instance.SetDepthOfFieldActive(false);
-        SpineHandler.Instance.PreLoadSkeletonDataAsset(spineResources, _ => StartGame());
-    }
-
-    public override void StartGame()
-    {
-        base.StartGame();
-        ProcessForShowEgg((listEgg) =>
+        GashaponSounds.Preload(listGashaponData.Count);
+        int version = batchVersion;
+        SpineHandler.Instance.PreLoadSkeletonDataAsset(spineResources, _ =>
         {
-            ProcessForFocusEgg(currentBreakIndex);
+            if (version == batchVersion && gameState == GameStateEnum.Pre && !presentation.IsCancel)
+                StartGame();
         });
     }
 
-    public override void UpdateGame()
+    /// <summary>预载结束后，按发放顺序吐出本批的蛋。</summary>
+    public override void StartGame()
     {
-        base.UpdateGame();
+        base.StartGame();
+        _ = ProcessForShowEgg();
     }
 
+    /// <summary>沿用原来的景深恢复和孕育商店返回流程。</summary>
     public override void EndGame()
     {
         base.EndGame();
@@ -116,15 +119,9 @@ public class GashaponMachineLogic : BaseGameLogic
     /// </summary>
     public void InitSceneData()
     {
-        listEggObj.Clear();
-        for (int i = 0; i < listEggObjPool.Count; i++)
-        {
-            var targetEgg = listEggObjPool[i];
-            var eggTF = targetEgg.transform.Find(eggChildFbxName);
-            var eggSpine = targetEgg.transform.Find(eggChildRendererName).GetComponent<SkeletonAnimation>();
-            eggTF.ShowObj(false);
-            eggSpine.ShowObj(false);
-        }
+        StopPresentation();
+        if (presentation == null) presentation = GTask.NewCancel(scenePrefab.gameObject);
+        else presentation.Reset();
         //设置摄像头
         CameraHandler.Instance.SetGashaponMachineCamera(int.MaxValue, true);
         //先暂时关闭所有UI
@@ -183,29 +180,44 @@ public class GashaponMachineLogic : BaseGameLogic
         return false;
     }
 
-    /// <summary>
-    /// 流程-展示egg
-    /// </summary>
-    public async void ProcessForShowEgg(Action<List<GameObject>> actionForComplete)
+    /// <summary>按购买时的顺序绑定原场景的池化蛋，最后一颗回弹后聚焦第一颗。</summary>
+    private async UniTaskVoid ProcessForShowEgg()
     {
-        int gashaponNum = gashaponMachineData.gashaponNum;
-        int showNum = 0;
-        listEggObj = new List<GameObject>();
-        Action<GameObject> actionForShowEnd = (targetEgg) =>
+        await GTask.Wait(0.18f, presentation);
+        int count = listGashaponData.Count;
+        var scene = WorldHandler.Instance.GetCurrentScene(GameSceneTypeEnum.BaseGaming);
+        for (int i = 0; i < count; i++)
         {
-            listEggObj.Add(targetEgg);
-            showNum++;
-            //展示完成
-            if (showNum == gashaponNum)
-            {
-                actionForComplete?.Invoke(listEggObj);
-            }
-        };
-        for (int i = 0; i < gashaponNum; i++)
-        {
-            AnimForShowEgg(i, actionForShowEnd);
-            await new WaitForSeconds(timeForAnimShowEggInterval);
+            if (i > 0)
+                await GTask.Wait(timeForAnimShowEggInterval, presentation);
+
+            if (i == listEggObjPool.Count)
+                listEggObjPool.Add(GameHandler.Instance.manager.GetGameObjectSync(pathForEggPrefab));
+            var obj = listEggObjPool[i];
+            obj.transform.SetParent(scene.transform);
+            obj.SetActive(true);
+            var view = new GashaponEggView(obj.transform, obj.transform.Find(eggChildFbxName),
+                obj.transform.Find(eggChildRendererName).GetComponent<SkeletonAnimation>(), i);
+            listEggObj.Add(obj);
+            eggViews.Add(view);
+            float offset = VectorUtil.GetCenterToTwoSide(0, 1, count, i);
+            scenePrefab.AnimForBuildingCoreSpit(timeForAnimShowEggInterval);
+            view.Spit(scenePrefab.objBuildingCore.transform.position, offset, count == 1 ? 2 : i,
+                i == count - 1 ? () => ProcessForFocusEgg(0) : null);
         }
+    }
+
+    /// <summary>换批、结束和场景卸载都取消未完成的演出，不影响本批已保存的结果。</summary>
+    private void StopPresentation()
+    {
+        batchVersion++;
+        presentation?.Cancel();
+        impact?.Kill();
+        foreach (var view in eggViews)
+            view.Dispose();
+        eggViews.Clear();
+        listEggObj.Clear();
+        revealing = false;
     }
 
     /// <summary>
@@ -214,7 +226,8 @@ public class GashaponMachineLogic : BaseGameLogic
     public void ProcessForShowAllEgg()
     {
         //设置摄像头
-        var targetCamera = CameraHandler.Instance.SetGashaponMachineCamera(int.MaxValue, true);
+        GashaponSounds.Focus();
+        CameraHandler.Instance.SetGashaponMachineCamera(int.MaxValue, true);
         //打开UI
         var targetUI = UIHandler.Instance.OpenUIAndCloseOther<UIGashaponBreak>();
         targetUI.InitForEnd(listGashaponData);
@@ -230,6 +243,7 @@ public class GashaponMachineLogic : BaseGameLogic
         var targetEggObj = listEggObj[currentBreakIndex];
         var targetEggData = listGashaponData[currentBreakIndex];
         //设置摄像头
+        GashaponSounds.Focus();
         var targetCamera = CameraHandler.Instance.SetGashaponBreakCamera(int.MaxValue, true);
         targetCamera.LookAt = targetEggObj.transform;
         targetCamera.Follow = targetEggObj.transform;
@@ -237,7 +251,7 @@ public class GashaponMachineLogic : BaseGameLogic
         var targetUI = UIHandler.Instance.OpenUIAndCloseOther<UIGashaponBreak>();
         targetUI.InitForShow(targetEggObj, targetEggData);
         //晃动蛋
-        AnimForEggPunch(targetEggObj);
+        eggViews[currentBreakIndex].Focus();
     }
 
     /// <summary>
@@ -245,6 +259,7 @@ public class GashaponMachineLogic : BaseGameLogic
     /// </summary>
     public override async Task ClearGame()
     {
+        StopPresentation();
         //ClearWorldData 先卸载场景再清逻辑，此时摄像头已随场景销毁，仅场景仍在时才需还原（否则报"没有找到对应场景"）
         if (WorldHandler.Instance.GetCurrentScene() != null)
         {
@@ -270,12 +285,18 @@ public class GashaponMachineLogic : BaseGameLogic
     /// </summary>
     public void EventForEggBreak(GameObject targetEgg, GashaponItemBean gashaponItemData)
     {
-        Action aciontForComplete = () =>
+        if (revealing || currentBreakIndex >= eggViews.Count || gashaponItemData != listGashaponData[currentBreakIndex]
+            || targetEgg != listEggObj[currentBreakIndex] || gashaponItemData.isBreak)
+            return;
+        revealing = true;
+        bool full = GashaponEggView.HasFullRoll(gashaponItemData.creatureData);
+        eggViews[currentBreakIndex].Break(gashaponItemData, full, -1, 0, () =>
         {
-            var targetUI = UIHandler.Instance.OpenUIAndCloseOther<UIGashaponBreak>();
-            targetUI.InitForBreak(targetEgg, gashaponItemData);
-        };
-        AnimForEggBreak(targetEgg, gashaponItemData, aciontForComplete);
+            ShakeOnBurst(full);
+            revealing = false;
+            var ui = UIHandler.Instance.OpenUIAndCloseOther<UIGashaponBreak>();
+            ui.InitForBreak(targetEgg, gashaponItemData, full);
+        });
     }
 
     /// <summary>
@@ -283,6 +304,8 @@ public class GashaponMachineLogic : BaseGameLogic
     /// </summary>
     public void EventForNextEgg()
     {
+        if (revealing || currentBreakIndex >= eggViews.Count || !listGashaponData[currentBreakIndex].isBreak)
+            return;
         //如果已经没有蛋了
         int nextIndex = currentBreakIndex + 1;
         if (nextIndex >= listEggObj.Count)
@@ -312,148 +335,61 @@ public class GashaponMachineLogic : BaseGameLogic
         EndGame();
     }
 
-    /// <summary>
-    /// 事件-展示所有
-    /// </summary>
-    public async void EventForShowAll()
+    /// <summary>跳过逐只展示。只打开剩余的蛋，保留满值蓄力，普通蛋间隔 0.14 秒破壳。</summary>
+    public void EventForShowAll()
     {
-        for (int i = 0; i < listGashaponData.Count; i++)
+        if (revealing || eggViews.Count != listGashaponData.Count) return;
+        revealing = true;
+        int pending = 0;
+        int index = 0;
+        float nextBurst = 0;
+        foreach (var data in listGashaponData)
         {
-            var targetEggData = listGashaponData[i];
-            if (targetEggData.isBreak)
+            var view = eggViews[index++];
+            if (data.isBreak) continue;
+            bool full = GashaponEggView.HasFullRoll(data.creatureData);
+            float windup = full ? GashaponEggView.FullWindup : GashaponEggView.QuickWindup;
+            float time = Mathf.Max(nextBurst, windup);
+            view.Break(data, full, pending++, time - windup, () =>
             {
-                continue;
-            }
-            var targetEggObj = listEggObj[i];
-            AnimForEggBreak(targetEggObj, targetEggData, null);
-            //每个蛋壳破碎依次间隔0.05秒，避免同一时间全部打开
-            await new WaitForSeconds(0.05f);
+                if (full) ShakeOnBurst(true);
+                if (--pending == 0) _ = FinishShowAll();
+            });
+            nextBurst = time + 0.14f;
         }
-        //等最后一个蛋的破壳动画播完，全部破碎后再打开展示全部UI
-        await new WaitForSeconds(0.2f);
+        if (pending == 0)
+        {
+            revealing = false;
+            ProcessForShowAllEgg();
+        }
+    }
+
+    /// <summary>让最后一只魔物先落位再切回原总览机位。</summary>
+    private async UniTaskVoid FinishShowAll()
+    {
+        await GTask.Wait(0.22f, presentation);
+        revealing = false;
         ProcessForShowAllEgg();
     }
-    #endregion
 
-    #region 动画
-    /// <summary>
-    /// 动画-蛋破壳
-    /// </summary>
-    /// <param name="targetEgg"></param>
-    public void AnimForEggBreak(GameObject targetEgg, GashaponItemBean targetGashaponData, Action actionForComplete)
+    /// <summary>短促增强当前破壳镜头的原有噪声，衰减结束或被打断时恢复预制参数。</summary>
+    private void ShakeOnBurst(bool full)
     {
-        targetGashaponData.isBreak = true;
-
-        var eggTF = targetEgg.transform.Find(eggChildFbxName);
-        var eggSpine = targetEgg.transform.Find(eggChildRendererName).GetComponent<SkeletonAnimation>();
-
-        targetEgg.transform.DOKill();
-        eggSpine.transform.DOKill();
-        targetEgg.transform.eulerAngles = Vector3.zero;
-
-        Vector3 originEggSize = eggTF.localScale;
-        eggTF.ShowObj(true);
-        //蛋壳放大
-        eggTF
-            .DOScale(originEggSize * 2f, 0.1f)
-            .SetEase(Ease.OutBack)
-            .OnComplete(() =>
-            {
-                eggTF.localScale = originEggSize;
-                eggTF.ShowObj(false);
-            });
-
-        eggSpine.ShowObj(true);
-        var creatureData = targetGashaponData.creatureData;
-        //设置大小
-        eggSpine.transform.localScale = Vector3.zero;
-        //设置spine
-        CreatureHandler.Instance.SetCreatureData(eggSpine, creatureData);
-        //播放缩放动画
-        eggSpine.transform
-            .DOScale(Vector3.one * creatureData.creatureModel.size_spine, 0.2f)
-            .OnComplete(() =>
-            {
-                actionForComplete?.Invoke();
-            });
-        //播放spine动画
-        SpineHandler.Instance.PlayAnim(eggSpine, SpineAnimationStateEnum.Idle, creatureData, true);
-
-        MeshRenderer eggRenderer = eggTF.GetComponentInChildren<MeshRenderer>();
-        Color eggColor1 = eggRenderer.material.GetColor("_Color_1");
-        Color eggColor2 = eggRenderer.material.GetColor("_Color_2");
-
-        //播放蛋壳破碎音效
-        AudioHandler.Instance.PlaySound(AudioEnum.sound_break_1);
-        //播放蛋壳破碎粒子
-        scenePrefab.effectEggBreak.SetVector3("MeshSize", eggTF.transform.localScale);
-        scenePrefab.effectEggBreak.SetVector3("StartPosition", eggTF.transform.position);
-        scenePrefab.effectEggBreak.SetVector4("Color1", eggColor1);
-        scenePrefab.effectEggBreak.SetVector4("Color2", eggColor2);
-        scenePrefab.effectEggBreak.SendEvent("OnPlay");
-    }
-
-    /// <summary>
-    /// 动画-蛋摇动
-    /// </summary>
-    public void AnimForEggPunch(GameObject targetEgg)
-    {
-        targetEgg.transform.DOKill();
-        float randomX = UnityEngine.Random.Range(-10f, 10f);
-        float randomZ = UnityEngine.Random.Range(-10f, 10f);
-        targetEgg.transform.DOPunchRotation(new Vector3(randomX, 0, randomZ), 1, 4, 1).OnComplete(() =>
+        impact?.Kill();
+        var camera = CameraHandler.Instance.GetBaseSceneCamera("CV_GashaponBreak");
+        if (camera == null || !camera.TryGetComponent<CinemachineBasicMultiChannelPerlin>(out var noise))
+            return;
+        float amplitude = noise.AmplitudeGain;
+        float frequency = noise.FrequencyGain;
+        noise.FrequencyGain = 2.2f;
+        impact = DOVirtual.Float(full ? 1.15f : 0.32f, amplitude, full ? 0.23f : 0.11f,
+            value => noise.AmplitudeGain = value).SetEase(Ease.OutQuad).SetLink(camera.gameObject).OnKill(() =>
         {
-            AnimForEggPunch(targetEgg);
+            impact = null;
+            if (!noise) return;
+            noise.AmplitudeGain = amplitude;
+            noise.FrequencyGain = frequency;
         });
-    }
-
-    /// <summary>
-    /// 吐蛋动画
-    /// </summary>
-    public void AnimForShowEgg(int index, Action<GameObject> actionForComplete)
-    {
-        GameObject objEgg;
-        if (index < listEggObjPool.Count)
-        {
-            //使用老蛋
-            objEgg = listEggObjPool[index];
-        }
-        else
-        {
-            //创建一个新蛋
-            objEgg = GameHandler.Instance.manager.GetGameObjectSync(pathForEggPrefab);
-            listEggObjPool.Add(objEgg);
-        }
-        var baseSceneObj = WorldHandler.Instance.GetCurrentScene(GameSceneTypeEnum.BaseGaming);
-        objEgg.transform.SetParent(baseSceneObj.transform);
-        objEgg.gameObject.SetActive(true);
-        objEgg.transform.position = scenePrefab.objBuildingCore.transform.position + new Vector3(0, 0.5f, -0.2f);
-        objEgg.transform.localScale = Vector3.zero;
-        objEgg.transform.eulerAngles = Vector3.zero;
-        objEgg.transform.DOKill();
-
-        var eggTF = objEgg.transform.Find(eggChildFbxName);
-        eggTF.ShowObj(true);
-        eggTF.transform.eulerAngles = new Vector3(0, UnityEngine.Random.Range(0f, 360f), 0);
-
-        MeshRenderer eggRenderer = eggTF.GetComponentInChildren<MeshRenderer>();
-        eggRenderer.material.SetColor("_Color_1", Color.white);
-        eggRenderer.material.SetColor("_Color_2", new Color(UnityEngine.Random.Range(0f, 1f), UnityEngine.Random.Range(0f, 1f), UnityEngine.Random.Range(0f, 1f), 1));
-
-        float startPos = VectorUtil.GetCenterToTwoSide(0, 1, gashaponMachineData.gashaponNum, index);
-        float animTimeForEggJump = 0.5f;
-        //播放蛋出现音效
-        AudioHandler.Instance.PlaySound(AudioEnum.sound_btn_31);
-        objEgg.transform.DOScale(Vector3.one, animTimeForEggJump / 2f);
-        objEgg.transform
-            .DOJump(scenePrefab.objBuildingCore.transform.position + new Vector3(startPos, 0, -2), 0.5f, 3, animTimeForEggJump)
-            .SetEase(Ease.Linear)
-            .OnComplete(() =>
-            {
-                actionForComplete?.Invoke(objEgg);
-            });
-        //监视之塔做一个吐出的动作
-        scenePrefab.AnimForBuildingCoreSpit(timeForAnimShowEggInterval);
     }
     #endregion
 }

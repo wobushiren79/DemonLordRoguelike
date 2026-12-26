@@ -139,7 +139,8 @@ public class ScenePrefabForBase : ScenePrefabBase
     public void AnimForBuildingCoreSpit(float timeAnim = 0.3f)
     {
         objBuildingCore.transform.localScale = Vector3.one;
-        objBuildingCore.transform.DOPunchScale(new Vector3(0.2f, -0.2f, 0.2f), timeAnim, 2, 0.5f);
+        // 塔口折射面和塔身是兄弟节点，沿 Z 挤压会让塔身穿过折射面，露出白色传送口。
+        objBuildingCore.transform.DOPunchScale(new Vector3(0.2f, -0.2f, 0f), timeAnim, 2, 0.5f);
     }
     #endregion
 

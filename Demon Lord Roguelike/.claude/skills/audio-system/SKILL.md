@@ -13,6 +13,7 @@ watched_files:
   - Assets/Scripts/Component/UI/Game/GameSetting/UIGameSettingForAudio.cs
   - Assets/FrameWork/Scripts/Enums/BaseGameEnum.cs
   - Assets/Scripts/Enums/AudioEnum.cs
+  - Assets/Scripts/Common/GashaponSounds.cs
 ---
 
 # 音频系统 (Audio System) 开发指南
@@ -57,7 +58,7 @@ AudioManager   - 音频资源管理器（持有 3 条 AudioSource、AudioListene
 ## 音频配置表
 
 - **真实源**：`Assets/Data/Excel/excel_audio_info*.xlsx`（工作表导出为 `Assets/Resources/JsonText/AudioInfo.txt`）。改配置必须改 Excel（见 CLAUDE.md「Excel 是唯一真实源」），仅改 JSON 下次导出会被覆盖。
-- **字段**（`AudioInfoBean`）：`id`、`name_res`（资源文件名，不含扩展名）、`remark`（备注）、`audio_type`（0 音效 / 1 音乐 / 2 环境音）、`volume_scale`（float，音效音量缩放；**0 或空 = 1（不缩放）**，填值后框架层 `PlaySound` 自动在基础音量上 ×该系数）。
+- **字段**（`AudioInfoBean`）包括 `id`、`name_res`（资源文件名，含扩展名）、`remark`（备注）、`audio_type`（0 音效 / 1 音乐 / 2 环境音）、`volume_scale`（float，音效音量缩放，0 或空按 1 处理）。框架层 `PlaySound` 在基础音量上乘以该系数。
 - **读取**：`AudioInfoCfg.GetItemData(id)` 拿到 Bean，`name_res` 即资源名。
 
 ## 音频资源路径
@@ -71,6 +72,21 @@ AudioManager   - 音频资源管理器（持有 3 条 AudioSource、AudioListene
 ```
 
 加载走 `LoadAddressablesUtil.LoadAssetAsync<AudioClip>`，结果存入对应 `dicMusicData/dicSoundData/dicEnvironmentData` 缓存。
+
+## 孕育音效
+
+`GashaponSounds.Preload(count)` 在提交成功后与骨架预载一起启动，使用 `AudioManager.GetSoundClip` 缓存本批会用到的音效。加载回调只准备音频数据，播放时机由演出控制。
+
+[GashaponSounds](../../../Assets/Scripts/Common/GashaponSounds.cs) 由动画在画面节点调用，使用 `AudioHandler.Instance.PlaySound(AudioEnum)`，音量跟随音效设置。37 个立体声短音位于 `Assets/LoadResources/Audio/Sound/sound_gashapon_*.wav`，在 `Audio_Sound` 组按完整文件路径登记。音效文件已混合所需的碎壳、纸牌和亮音，按钮点击继续使用通用机制。
+
+| AudioInfo ID | 触发时机 |
+|---|---|
+| 660001–660011 | `Spit(index)` 吐蛋、`Land(index)` 首次落地、`Focus()` 切换镜头 |
+| 660012–660017 | `Crack(stage, full)` 普通仅第 0 段，满值按 0、1、2 三段蓄力。三段时长各为 0.87、0.53、0.26 秒，对应约 0、0.34、0.61 秒起播，末尾留出短暂停顿。真正炸开时调用 `Burst(full)` |
+| 660018–660022 | `QuickBurst(index)` 跳过时循环三种短响。正常单张展示用 `Reveal(full)` 区分普通与满值 |
+| 660023–660037 | 总览开始翻动用 `Turn(index)`，正面落位用 `Flip(index, count)`。依次升调，满值卡同样按位置取音，不重复单张重音 |
+
+序号从 0 开始。吐蛋、落地、翻动每五张循环一组。总览落位的 `count` 传本批总张数，单抽直接播放收尾和弦，五连按 G4、C5、E5、G5、C6 升调。十连加入 `660033–660037` 五个补音，从 C4 逐张升至 C6，最后一张才奏收尾和弦。
 
 ## 初始化流程
 
@@ -143,7 +159,7 @@ AudioHandler.Instance.PlayEnvironment(fightSceneData.environment_sound); // 配�
 
 - **战斗场景配置驱动**：`FightScene` 表 `environment_sound` 列（AudioInfo id，空/0=不播）→ `WorldHandler.LoadFightScene` 进场自动播、`UnLoadScene(Fight)` 自动停（判定 `FightSceneBeanPartial.HasEnvironmentSound`）。已有配置：10002 树林夜晚 = 2000001（sound_night_1 夜晚虫鸣）；10003/10004 树林下雨（白天/夜晚）= 2000002（sound_rain_1 下雨）。单通道一路环境音，同场景只能配一个 id。
 - **资源要求**：audio_type=2 的文件必须在 `Assets/LoadResources/Audio/Environment/` 目录，且注册进 Addressables **`Audio_Environment`** 组（逐文件 entry、address=完整路径）才能被寻址。
-- 枚举段位：环境音 `2000001` 起（音效 1~650004 / 音乐 1000001~1200001 之后的新段）。
+- 环境音从 `2000001` 起，音效使用 1~660037，音乐使用 1000001~1200001。
 
 ### 4. 暂停 / 恢复 / 停止
 
@@ -176,7 +192,7 @@ AudioHandler.Instance.StopEnvironment();
 
 ### 新增一个音效/音乐/环境音
 1. 把音频文件放到对应目录 `Assets/LoadResources/Audio/{Sound|Music|Environment}/`（**类型与目录强绑定**，环境音必须放 Environment），确保被 Addressables 标记（环境音组 = `Audio_Environment`，音效 = `Audio_Sound`，音乐 = `Audio_Music`；新目录/新类型需先建组再逐文件 entry，address = 完整路径）。
-2. 在 `excel_audio_info` Excel 新增一行（按 id 升序插入，见 [feedback_excel_id_sorted_insert]）：`id` / `name_res`（= 文件名）/ `remark` / `audio_type`。id 段位：音效 1~650004、音乐 1000001~1200001、**环境音 2000001 起**。
+2. 在 `excel_audio_info` 中按 id 升序插入 `id`、`name_res`（文件名含扩展名）、`remark` 和 `audio_type`。当前音效使用 1~660037，音乐使用 1000001~1200001，环境音从 2000001 起。
 3. 在 Unity 编辑器用配置导出工具重新生成 `AudioInfo.txt`（仅改 Excel 时须提醒用户导出）。
 4. **在 [AudioEnum.cs](Assets/Scripts/Enums/AudioEnum.cs) 同步补一个枚举项**（枚举名 = `name_res` 去扩展名，值 = id），保持与配置表一一对应。
 5. 代码里用对应 `Play*` API + `AudioEnum` 枚举播放。

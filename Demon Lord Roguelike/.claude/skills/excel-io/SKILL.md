@@ -153,7 +153,7 @@ python .claude/scripts/excel_delete_row.py \
 |--------|---------------|---------|--------|
 | 深渊馈赠 | excel_abyssal_blessing_info | AbyssalBlessingInfo | 6 |
 | 攻击方式 | excel_attackmode_info | AttackModeInfo | 61 |
-| 音频信息 | excel_audio_info | AudioInfo | 39 |
+| 音频信息 | excel_audio_info | AudioInfo | 227 |
 | 基础信息 | excel_base_info | BaseInfo | 3 |
 | Buff信息 | excel_buff_info | BuffInfo | 143 |
 | Buff前置 | excel_buff_pre_info | BuffPreInfo | 6 |

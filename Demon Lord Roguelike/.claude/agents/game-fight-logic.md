@@ -97,6 +97,8 @@ PreGame → StartGame → UpdateGame → EndGame → ClearGame
 
 ## 约束
 
+- 同目录的 `GashaponMachineLogic` 为基地孕育逻辑，重置和 `ClearGame()` 使用 `StopPresentation` 取消表现并还原池中模型。碎壳、翻牌和满值判断见 [孕育系统](../skills/gashapon-system/SKILL.md#改破蛋流程动画)。
+
 - `GameHandler.StartGashaponMachine` 先准备候选孕育逻辑，`PreGame` 只在整批成功提交后将它设为活动实例并播放破壳演出。首次失败继续保留基地逻辑，重置失败保留原批结果。
 
 - 新增战斗模式需继承 GameFightLogic，实现 Pre/Start/Update/End/Clear；`GameHandler.StartGameFight` 按 `"GameFightLogic" + gameFightType.GetEnumName()` 反射创建实例，故新增模式只需「GameFightTypeEnum 末尾追加枚举（保序列化兼容）+ 新建同名 `GameFightLogic<枚举名>` 类」，工厂零改动

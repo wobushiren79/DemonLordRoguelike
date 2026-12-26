@@ -4,6 +4,13 @@ description: 扭蛋系统开发：GashaponMachineLogic 扭蛋机逻辑、扭蛋�
 tools: Read, Write, Edit, Glob, Grep, Bash
 watched_files:
   - Assets/Scripts/Game/Logic/GashaponMachineLogic.cs
+  - Assets/Scripts/Game/Logic/GashaponEggView.cs
+  - Assets/Scripts/Game/Logic/GashaponShell.cs
+  - Assets/Scripts/Game/Logic/GashaponLight.cs
+  - Assets/Resources/GashaponLight.shader
+  - Assets/Resources/GashaponShard.shader
+  - Assets/Scripts/Component/Game/Scene/ScenePrefabForBase.cs
+  - Assets/Scripts/Common/GashaponSounds.cs
   - Assets/Scripts/Bean/Game/GashaponMachineBean.cs
   - Assets/Scripts/Bean/Game/GashaponItemBean.cs
   - Assets/Scripts/Component/UI/Game/GashaponMachine/
@@ -30,6 +37,9 @@ watched_files:
 ### 扭蛋 UI
 - **UIGashaponMachine** - 扭蛋机界面
 - **UIGashaponBreak** - 扭蛋爆裂界面
+- **破壳判断** `GashaponEggView.HasFullRoll` 只遍历本颗魔物的 `dicRarityBuff.Values`，任意一条 `GetMaxRollFlags().isFullRoll` 即触发一次。固定、自带和普通属性加点不参与。稀有度、同批排名及其他蛋的数值均不影响判断。
+- **演出与回收** `ScenePrefabForBase.AnimForBuildingCoreSpit` 仅挤压塔身 X、Y，避免塔口白闪。`GashaponEggView` 控制吐蛋、聚焦和出场，`GashaponShell` 按原模型接缝分成 30 片，以最低顶点检测落地并回弹，停稳后由 `GashaponShard.shader` 逐片淡出。原蛋保留 Lit 收影，只有实体碎片开启主光投影和收影，碎片沿用原壳双色并补足背光面的亮度。按魔物骨架平面逐像素区分前后层，仅主材质投射整片阴影。近地时复用裂纹子网格补软影，和碎片一起淡出。`GashaponLight` 在落点 XZ 平面绘制光圈，独立绘制朝向镜头的聚光和爆裂。`GashaponSounds` 预热音效并在相应动作播放。跳过只揭示还未破壳的蛋。换批和清场经 `StopPresentation` 收口。
+- **卡面** `UIGashaponBreak` 使用通用 `CardFlipAnimation.Play`，单张和总览使用同一张魔眼卡背，进入其他状态或关闭时还原卡牌并释放屏幕锁。
 
 ### 关键文件
 

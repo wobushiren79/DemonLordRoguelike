@@ -38,6 +38,7 @@ watched_files:
 - **SecretCode** - 秘钥输入
 
 ### 游戏层通用组件 (Common)
+- **魔眼卡背与翻牌** 用 `CardBackGraphic.Create(parent)` 创建静态卡背，用 `CardFlipAnimation.Play(front, delay, onReveal)` 翻到现有卡面。延迟后 0.26 秒揭面、0.38 秒落位，可通过返回序列的 `Kill()` 还原。见 [通用翻牌](../skills/creature-card-system/SKILL.md#魔眼卡背和通用翻牌)。
 - **UIViewItemBackpack / UIViewItemBackpackList** - 背包相关（`FilterItems` 过滤规则：`itemData.CanEquipForCreature(creatureData)`（含魔王专属校验：选中非魔王生物时魔王专属装备直接隐藏）或（普通魔物成长消耗品：`Juice`/4 种 GM 药水 `LevelUpPotion`/`LevelDownPotion`/`RarityUpPotion`/`RarityDownPotion` 且 `!creatureData.IsDemonLord()`）或 `GetItemType()==TransformPotion`(=18) 或 `GetItemType()==RestorePotion`(=19)——选中魔王时魔汁与 GM 成长药水在管理页列表隐藏、普通魔物可见；幻化药/幻原药不带 IsDemonLord 排除（所有生物含魔王可见可用）；`creatureData==null` 如 UIDialogSelectItem 经 `AddValidItems` 显示全部配置有效道具（配置缺失的失效道具——如所属Mod未开启——所有分支统一隐藏不展示，数据保留待Mod重开恢复）。右键经 `ui_UIViewItem` 的 PopupButtonCommonView 转发（Awake 里 `AddListenerForRightClick`）触发 `UIViewItemBackpack_OnRightClickSelect`，左键仍走 `UIViewItemBackpack_OnClickSelect`）
 - **UIViewItemSelect** - 道具选项通用控件（`Common/ItemSelect/`：送礼/丢弃/装备三按钮，`SetData` 传回调即显示、为空隐藏；`ShowSelect(itemData, targetTF)` 定位到目标道具弹出；点背景/选项均关闭，点选项先关闭再 `Action<ItemBean>` 回调，业务归使用方。使用方：UIDialogSelectItem 按 Bean 回调显隐、UICreatureManager 右键弹装备+丢弃）
 - **UIViewItem** - 道具项基类（`Common/Item/`，字段 itemData + SetData/SetIcon/SetNum/SetItemBG/SetItemPopup；**SetData 同引用也必刷数量**：消耗品栈消耗后 Bean 引用不变而 itemNum 变化，旧「同引用整段 return」会让数量停在旧值；现 SetNum 每次必调，图标/背景/弹窗仅换道具时刷）

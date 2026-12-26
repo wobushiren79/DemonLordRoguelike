@@ -50,6 +50,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0c5d4a8c522a73542aa1f3849c870420
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_flip_5.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0cb510ec2f09fff4b91fed8a5a03ef63
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_quick_3.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0d16536f7c486c5439df72e4c8e530b1
     m_Address: Assets/LoadResources/Audio/Sound/sound_card_4.wav
     m_ReadOnly: 0
@@ -90,6 +100,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 168bb9328eb97f0418d715ae8fcfdd4a
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_flip_2.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1862ca7141aaa554199187b2502db9c0
     m_Address: Assets/LoadResources/Audio/Sound/sound_card_6.ogg
     m_ReadOnly: 0
@@ -127,6 +142,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 29eb5ab59ab3fde4db3c229ea83c7765
     m_Address: Assets/LoadResources/Audio/Sound/sound_knife_miss_3.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2a2e1d4cc3f4dd049968778e598a4a53
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_reveal_full.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2a49da3a68a8bea479e576de84e94505
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_flip_1.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -215,6 +240,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3e5e5a7316dc4f349ae05b5f935803ef
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_spit_5.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3e91364f44e4e1842adc3983505d9358
     m_Address: Assets/LoadResources/Audio/Sound/sound_btn_29.wav
     m_ReadOnly: 0
@@ -222,6 +252,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 42e1b3f869e4c374894f1852ddef4009
     m_Address: Assets/LoadResources/Audio/Sound/sound_reward_5.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 45a02c6eeb97d044097841a97e136f67
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_turn_3.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4796a900e6d8b3448949bc08f54041fd
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_flip_extra_2.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -250,8 +290,38 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4afc14771de0efc4c93cf486a4006c74
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_quick_1.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4c8bede4fb08c824aa48582ec0c29b56
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_turn_5.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4f86f132d3c88a54c920c9271395e6df
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_land_2.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4fa7a016c222fe842b0a964750a58675
     m_Address: Assets/LoadResources/Audio/Sound/sound_shot_1.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 52ec22d80f9d74c4386ba47c5cbfed44
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_reveal.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 534942afd3adb18429f4701bdd046b91
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_focus.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 54b9f854b0793994d95e4197ff8a6983
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_flip_4.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -277,6 +347,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5aaaf2294d146894198538df922ca00b
     m_Address: Assets/LoadResources/Audio/Sound/sound_btn_5.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5ac5ec67935ffd047bd7ec87aa82b81b
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_flip_3.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -335,6 +410,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 634958a3d6c8c504aaf44595b8182b59
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_quick_2.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 64fe333f99b09f046b11b7624cd2bd96
     m_Address: Assets/LoadResources/Audio/Sound/sound_coin_4.wav
     m_ReadOnly: 0
@@ -390,6 +470,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 72308b1f72c56c949bf33243193695c5
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_flip_extra_5.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 74e86fbc5c4e15c4b82df740bff03dab
     m_Address: Assets/LoadResources/Audio/Sound/sound_vote_nay_1.wav
     m_ReadOnly: 0
@@ -412,6 +497,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 78db7e57fe506f044a24541596fb9b77
     m_Address: Assets/LoadResources/Audio/Sound/sound_coin_8.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7998462f8550f8a48b01477d3b12dfb0
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_land_1.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -465,6 +555,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 875a43961d494934cab79a5a8a8de664
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_spit_2.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 89f2c97438489604db3e0bf1e4a1c543
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_flip_extra_3.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8b92501e1d9ab334a98e3cf3e47a1bc5
     m_Address: Assets/LoadResources/Audio/Sound/sound_btn_13.wav
     m_ReadOnly: 0
@@ -490,6 +590,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9593eda5da36f554e883bad2892cf7a6
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_flip_extra_4.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 95d01f3314031394d9e6edf74a73d6f7
     m_Address: Assets/LoadResources/Audio/Sound/sound_knock_1.wav
     m_ReadOnly: 0
@@ -500,6 +605,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 977fdcce84c9c5849b3d47212fea3087
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_land_3.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9b330dd3c0bf97a4782500be85eacbd0
     m_Address: Assets/LoadResources/Audio/Sound/sound_btn_3.wav
     m_ReadOnly: 0
@@ -507,6 +617,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9c800b6c6bd9d9c45a322089b90ea366
     m_Address: Assets/LoadResources/Audio/Sound/sound_pay_4.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9d57804bd5dd7004d9fed3e70dfd0d7c
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_crack.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -535,6 +650,21 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a56a41b078aece148a5e2bf72f3cd3ae
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_land_4.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a5bfbbf8d86a690448a5387c5d5ab6e0
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_turn_1.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a6f48d6a754afbf47821e8e93a7a86cb
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_burst_full.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a975cf56db351f04d8079d7940b6271c
     m_Address: Assets/LoadResources/Audio/Sound/sound_continuous_1.wav
     m_ReadOnly: 0
@@ -547,6 +677,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ac08fca07788f114092885658e6187ed
     m_Address: Assets/LoadResources/Audio/Sound/sound_countdown_2.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ae4e4b6df4519d844bd419f1fc4965ae
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_turn_4.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -640,6 +775,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cc2293af38176904abe25b4a9db1c0b7
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_turn_2.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cc7284003286cfe4fac471a657aebbd9
     m_Address: Assets/LoadResources/Audio/Sound/sound_coin_2.wav
     m_ReadOnly: 0
@@ -650,6 +790,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cd0cc32251c566a4d9fb062beb81deb5
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_spit_4.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ce46d18554e5ebc4fa4c8ea616ebd637
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_spit_3.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d076073e66c7e9545903d66c0de5b825
     m_Address: Assets/LoadResources/Audio/Sound/sound_hit_11.wav
     m_ReadOnly: 0
@@ -657,6 +807,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d143e7d08d742ef43bd7738e64bc40fa
     m_Address: Assets/LoadResources/Audio/Sound/sound_knife_hit_7.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d173ddb33aa83a540b16037d7ea49bd2
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_burst.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d41cfbb610a8e794c84faa0b5c684c97
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_flip_extra_1.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -697,6 +857,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e20caad4a001e834ca04857271ef3bf3
     m_Address: Assets/LoadResources/Audio/Sound/sound_btn_27.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e331f9da462b04845af006799749eaa3
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_crack_full_1.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -747,6 +912,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ec579484ec097134fa22000eebfe753f
     m_Address: Assets/LoadResources/Audio/Sound/sound_btn_31.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: edeca11c81bf4d64fbc9a973e834a498
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_spit_1.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -810,6 +980,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f871b9dde8a5f00468753951f887aaed
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_crack_full_3.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f9533ef0ec511a44aa2fc5c15c1f4f2a
     m_Address: Assets/LoadResources/Audio/Sound/sound_lose_1.wav
     m_ReadOnly: 0
@@ -817,6 +992,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fa0711977c77c254aa39cc40ac0d8bf9
     m_Address: Assets/LoadResources/Audio/Sound/sound_knife_hit_2.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fb959b4b5b2083945b843a4e7a6a1df6
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_crack_full_2.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -832,6 +1012,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fcd6678f243107041a48b6cfca240354
     m_Address: Assets/LoadResources/Audio/Sound/sound_btn_16.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fded5337b4a696a45a2d3698f3021f45
+    m_Address: Assets/LoadResources/Audio/Sound/sound_gashapon_land_5.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

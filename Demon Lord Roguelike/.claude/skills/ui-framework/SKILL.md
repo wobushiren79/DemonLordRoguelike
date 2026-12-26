@@ -724,6 +724,12 @@ EventsInfo.Language_Change                // 语言切换
 
 候选卡片由 `HorizontalLayoutGroup` 根据实际可见项单排居中。`FitCardRowToWidth` 按画布宽度缩放整行并预留卡面放大空间。卡面动画作用于 `ContentBG`，因此刷新候选数量或改变窗口尺寸时，布局组仍可调整卡槽位置。详见 `abyssal-blessing-system`。
 
+### 通用卡背与翻牌
+
+`CardBackGraphic.Create(parent)` 创建填满父矩形、忽略布局和射线的魔眼卡背。`CardFlipAnimation.Play(front, delay, onReveal)` 将已绑定数据的卡面从背面翻至正面。按需保留返回的 `Sequence`，中断时 `Kill()` 即可还原。详见 [通用翻牌](../creature-card-system/SKILL.md#魔眼卡背和通用翻牌)。
+
+`UIGashaponBreak` 的单卡与总览复用此入口，按钮和音效由业务层控制。`WaitForFlips` 等待末张落位，`StopFlips` 在切换面板或禁用时取消队列并释放屏幕锁。
+
 ### UIViewBuffShowItem（满值 BUFF 描述）
 
 双属性词条的 `{PercentageSecondary}` 使用实际第二属性倍率。`BuffInfoBean.AddEventValueTextReplacements` 填入死亡税每次掉落价值的 `{ValueRange}`。策反死者的召唤数量、震撼到场的击退距离以实例 `trigger_value` 填 `{Value}`。震撼到场的固定同路前方范围 `{ForwardRange}` 由游戏层 `BuffInfoBean.ApplyFixedEffectText` 填入。
@@ -795,6 +801,7 @@ EventsInfo.Language_Change                // 语言切换
 | 2026-10-20 | 修复 UIFightMain 战斗卡片悬停层级：① 原在 `OnPointerExit` 复原动画刚开始就 `SetSiblingIndex(originalSibling)`，此时卡片仍放大 1.6 倍（卡宽 100/间距 110，左右各溢出约 25px 压住邻居），右侧邻居绘制在其上，鼠标移回放大区域时射线命中邻居卡，本卡收不到 `OnPointerEnter` → 永不置顶；② 改成各卡等复原动画到点再还原后，多张卡同时复原时绝对序号 `SetSiblingIndex` 互相打乱，快速扫过再移出会整排层级长时间错乱。现统一 `RefreshAllCardLayerBySibling()` 整排按阵容序号升序 `SetAsLastSibling`、悬停卡最后追加（幂等）：进入即整排重排；离开时 `IsPointerOverAnyCard(eventData)`（读 `pointerCurrentRaycast` 判断是否离开整排卡片）为 false 则立即重排，否则等复原动画 OnComplete；`RefreshCardPos` 重排时悬停卡保持置顶 | - |
 | 2026-10-27 | 修复"进战斗立刻 ESC 结束战斗、回基地后仍触发战斗引导"：① `UIFightMain.CloseUI` 重写调 `PauseCardCreateAnim()`（逐卡 `UIViewCreatureCardItemForFightAnim.PauseAnimForCreate`，Pause 而非 Kill——`ClearAnim()` 的 `Complete()` 仍触发 OnComplete 照样广播），`OpenUI` 调 `ResumeCardCreateAnim()` 续播，发牌序列不再在 UI 隐藏/跨场景后跑完并广播 `UIFightMain_CardCreateAnimEnd`；② `UIManager.CanClickUIButtons`/`CanInputActionStarted` 改为**只读属性 + 多来源引用计数**（`SetUIInputLock(UIInputLockSourceEnum.Mask/ScreenLock/Story, isLock)`，枚举定义在框架层 `BaseGameEnum.cs`），遮罩/屏幕锁/故事演出各自持锁互不覆盖（修旧实现"遮罩关闭把演出锁一并放掉"）；③ `BaseUIInit` 新增 `isIgnoreClickLock` 白名单，`UIGameConversation.OpenUI` 置位——故事演出锁住全部 UI 期间对话框仍可点击推进；④ `StoryHandler` 演出开始锁 `Story` 来源、收尾/场景中断解锁 | - |
 | 2026-11-03 | 修复战斗卡片悬停散开约 1 秒又自动归位（鼠标未移开）：魔晶到账（`GameFightLogic.OnDropCrystalArrived`）/刷怪（`CreatureHandler.CreateAttackCreature`）都会调 `UIHandler.RefreshUI` → `UIFightMain.RefreshUI` → `RefreshCardListPos` → `RefreshCardPos` 无条件把 `anchoredPosition` 写回 `originalCardPos`，打断悬停避让。现 `RefreshCardListPos` 先比对缓存（卡片数量 + `ui_CardContent.rect.width`），未变化直接跳过；真正重排时若仍有悬停卡，重排后调 `UIViewCreatureCardItemForFight.TriggerEventForSelectKeep()` 按新位置重新广播避让恢复散开；`ClearCardList` 重置缓存 | - |
+| 2026-12-26 | 新增通用魔眼卡背和翻牌，孕育单卡与总览共用。 | - |
 | 2026-11-03 | 修复魔物管理/阵容管理关闭后装备与阵容不保存：① `UICreatureManager.SetCreatureEquip`/`UnloadCreatureEquip` 改完内存即时 `SaveUserData()`，`OnClickForExit` 退出时兜底保存；**`CloseUI` 不做统一落盘**（升级药水加点流程经 `OpenUIAndCloseOther<UICreatureAddAttribute>` 会触发本页 `CloseUI`，提前保存会写丢未确认加点）；② `UILineupManager` 上阵/下阵/拖拽换位/清空各自即时 `SaveUserData()`，`CloseUI` 保留兜底保存 | - |
 
 ---
