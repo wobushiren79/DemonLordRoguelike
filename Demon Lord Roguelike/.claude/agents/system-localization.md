@@ -43,7 +43,11 @@ watched_files:
 ### 语言资源
 - 存放路径：`Assets/Resources/JsonText/Language_UIText_*.txt`
 
+魅魔的头饰、上装、下装和左手镰刀共 71 件，均按道具 ID 登记 12 语种名称。第 3 帧修女帽沿用 `40100001`。详见[魅魔配置](../skills/spine-unity-import/references/configuration.md#魅魔)。
+
 牛头人道具名按道具 ID 登记在语言源表的 `ItemsInfo` 工作表，导出到 `Language_ItemsInfo_*.txt`，覆盖 12 语种。母版第 23 帧只有右臂袖片，未创建上装名称。对应号段见[牛头人配置](../skills/spine-unity-import/references/configuration.md#牛头人)。
+
+兽人 60 件穿戴与武器在 `ItemsInfo` 按道具 ID 登记 12 语种名称。第 13 帧的右手武器独立显示为「赤甲武士刀」。编号见[兽人配置](../skills/spine-unity-import/references/configuration.md#兽人)。
 
 ### 数据流
 ```

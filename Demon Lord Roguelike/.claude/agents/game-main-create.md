@@ -79,6 +79,8 @@ UIMainLoad(加载存档界面) 空槽位 item
 
 角色创建的皮肤选项取对应外观池明确列出的部件 ID。新增可随机皮肤时同步更新来源 Excel，再导出 `CreatureRandomInfo.txt`。流程见[随机池规则](../skills/spine-unity-import/references/configuration.md#同步随机池)。
 
+魅魔的创建池 `4` 和通用外观池 `4000001` 同步收录 31 种发型、18 种眼睛、10 种嘴巴、30 种角和 25 对翅膀。仅有后发的款式不作为独立选项。详见[魅魔配置](../skills/spine-unity-import/references/configuration.md#魅魔)。
+
 牛头人的创建池 `5` 和通用外观池 `5000001` 同步收录 30 种眼睛与 37 种牛角。鼻环由散件池 `50000001` 管理。创建界面的可选物种仍由 `listSelectForCreature` 决定。
 
 史莱姆（模型 `3`）的角色创建池 `3` 和通用外观池 `3000001` 均收录第 1 帧身体及第 1–24、28–31 帧眼睛。创建界面的 `listSelectForCreature` 仍只开放骷髅。

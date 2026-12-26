@@ -47,7 +47,11 @@ Assets/Resources/JsonText/
 
 > ⚠️ **真实源是 Excel，不是 `.txt`**：`Language_{CfgName}_{lang}.txt` 都是从 **`excel_language[多语言_FrameWork].xlsx` 里与 `{CfgName}` 同名的工作表**导出的产物（每个工作表列：`id / content_{lang} / content_1_{lang} / remark`，lang 含 cn/en/jp/kr/tw/de/fr/ru/es/br/pl/tr 十二种）。**`Language_UIText_*` 也不例外**——它来自 excel_language 的 `UIText` 工作表（导出器只对文件名含 `excel_language` 的工作簿生成 `Language_{sheet}_{lang}.txt`）；`excel_ui_text[UI文本_FrameWork].xlsx` 只是 UIText 的 id 登记表（导出 `UIText.txt` + UITextBean，`content[language]` 列存的值=多语言 id），**新增 UI 文本两处都要加行**（excel_language 的 UIText 表加 12 语言内容 + excel_ui_text 加登记行），二者可能不同步（历史上 excel_ui_text 漏登记过 id）。注意 excel_language 的 UIText 工作表有历史遗留的**重复列**（`content_jp`~`content_ru` 出现两次），新增行两组列要填相同值。**新增/修改文本必须改对应 Excel 工作表**，再用 ExcelEditorWindow 导出；只改 `.txt` 会在下次导出时被**覆盖丢失**。下文示例若直接写 `.txt` 仅为说明字段结构，落地务必同步 Excel 工作表。
 
+魅魔套装第 7 帧起的各件中文名使用母版套名加「头饰」「上装」或「下装」。左手镰刀名称取素材名字表，按 `41000000 + 帧号` 登记。各语种沿用同一道具 ID，见[魅魔配置](../spine-unity-import/references/configuration.md#魅魔)。
+
 牛头人道具使用 `ItemsInfo.name[language]` 对应同 ID 的语言行。套装的头饰、上装、下装各自有名称，独立鼻环和投掷物沿用母版名字表的中文名。当前 `ItemsInfo` 工作表的 `jp/kr/tw/de/fr/ru` 各有两列，同一语种两列填相同文本。
+
+兽人第 5、6、7、8、11、13 帧的套装部件按套名加「头饰」「上装」或「下装」。同帧武器按独立道具登记，左右手分别使用 `71000000 + 帧号` 和 `71010000 + 帧号`。第 13 帧的武士刀用「赤甲武士刀」区分武器与套装。详见[兽人配置](../spine-unity-import/references/configuration.md#兽人)。
 
 ### 支持的语言
 
