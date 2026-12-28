@@ -242,8 +242,10 @@ Toolbar: UI脚本创建 按钮
 - Inspector 中配置测试参数
 - 战斗测试的三组 BUFF 共用 `FightBuffPicker`（`PopupWindowContent`）。弹窗按名称、ID、效果或备注搜索，可按类别筛选并在右侧预览。确认回调立即写入原 EditorPrefs 并刷新 Inspector，逐行替换时保留全局攻击附加概率。
 - `GameTestEditorPartial.GetFightBuffTextReplacements` 使用配置上限填写策反死者的召唤数量和震撼到场的击退距离 `{Value}`，对应测试中的默认固定值。死亡税 `{ValueRange}` 由 `BuffInfoBean.AddEventValueTextReplacements` 提供。震撼到场的固定前方范围 `{ForwardRange}` 由 `BuffInfoBean.ApplyFixedEffectText` 填入预览。
-- 一键启动各种测试场景
+- 编辑模式点击对应测试按钮会进入 Play，等待所选 `LauncherTest` 执行 Start 后自动启动一次。Play 中点击仍直接执行。普通 Play 无待执行请求时只做初始化。
+- 启动按钮调用 `StartTest`，把参数放入 `TestRequest`，由 `RunTest` 分发。`SessionState` 暂存启动器标识和参数，执行前、取消或退出时清除。战斗、献祭、幻化药等入口的处理见[一键启动流程](../test-system/SKILL.md#从-inspector-一键启动)。
 - 参数持久化使用 EditorPrefs。战斗测试的场景选择保存到 `GameTestEditor_fightSceneIdV3`，V2 与初版键的转换见[战斗场景测试](../test-system/SKILL.md#战斗场景测试-fightscenetest)。
+- 「场景编辑」的「测试场景」下拉框在名称后标明是否已加入正式战斗，依据征服普通关与 BOSS 关、挑战 100 勇士和无尽的场景配置。切换到普通或单体测试时恢复原名称。场景编辑中的「🔄」同时清除场景表和三张模式表缓存。
 - 场景编辑会话状态（快照/等待标记/预制路径/检测结果/回调注册标记）使用 `static` 跨 Inspector 实例共享，避免 Hierarchy 选物导致 Inspector 重建后会话显示丢失
 - 场景编辑首次快照与保存后快照均在已禁用的隐藏临时父节点下克隆。快照根设为非激活并标记 HideAndDontSave 后脱离父节点，临时父节点由 finally 销毁。克隆全程保持 activeInHierarchy=false，避免备份触发 OnEnable/OnDisable 并覆盖当前场景的全局平面反射。
 
@@ -267,12 +269,12 @@ LauncherTest (Inspector)
 ├── EffectTest: 粒子特效测试（▶️ 开始粒子特效测试按钮，打开纯代码 IMGUI 面板 TestEffectGUI）
 ├── ConversationTest: 对话系统测试（说话NPC下拉/手动ID + 自由文本 TextArea + ▶️ 开始对话展示）
 ├── StoryTest: 故事演出测试（故事下拉/手动ID + 存档槽位 + ▶️ 播放故事演出；另有「清除存档故事演出数据」区块：选槽位1~3 → 查询已播数量 → 删整个 UserStory 拆分档；「删除指定故事」子区：查询状态后从已播记录下拉选单个故事 → 仅移除该条记录其余保留）
-└── ▶️ 开始测试 按钮（仅运行时可用）
+└── 各类型的启动按钮在编辑模式和 Play 中均可用，未配置内容的通用测试按钮禁用
 ```
 
 ### 添加新测试类型
 
-参见 [test-system skill](test-system/SKILL.md) 中的详细步骤。
+参见 [test-system skill](../test-system/SKILL.md#添加新的测试类型) 中的详细步骤。
 
 ---
 
@@ -300,7 +302,12 @@ LauncherTest (Inspector)
 - 打包选项（均经 EditorPrefs 持久化）：开发包(Development)、允许脚本调试(AllowDebugging)、自动连接 Profiler(ConnectWithProfiler)、深度分析(EnableDeepProfilingSupport)、开启 GM 模式(默认关闭)、完成后自动运行(AutoRunPlayer)、完成后打开输出目录(ShowBuiltPlayer)。调试/Profiler/深度分析三个子选项依赖开发包，取消开发包时联动关闭并置灰。
 - **GM 模式开关**：「开启 GM 模式」勾选后，正式包中按 F12 也能打开 GM 测试面板（UITestBase）。实现=打包前 `WriteGMModeConfig(选项值)` 把 0/1 写入 `Assets/Resources/GMMode.txt` 并 `AssetDatabase.ImportAsset` 强制同步导入（不走编译宏，避免触发全量重编译），`BuildPlayer` 后 `finally` 中恢复写 0 防残留；运行时 `ProjectConfigInfo.IsGMMode()` 判定（编辑器内恒 true，正式包 `Resources.Load<TextAsset>("GMMode")` 读缓存），判定入口在 `UIBaseMain.OnInputActionForStarted` 的 F12 分支。仓库内 GMMode.txt 固定为 0。
 - **Mod 资源复制**（2026-10-05 起）：「打包后复制 Mod 资源到输出目录」总开关（EditorPrefs `GameBuildEditorWindow.CopyMods`，默认关）+ 项目根 `Mods/` 子目录勾选列表（每个 Mod 单独持久化 `GameBuildEditorWindow.CopyMod.{Mod名}`，**新 Mod 默认不勾选**；全选/全不选/刷新列表按钮，滚动区展示）。打包成功后 `CopySelectedModsToBuild` 把勾选的 `Mods/<Mod名>` 从项目根复制到 `<输出目录>/Mods/<Mod名>`（先删后拷保证与项目内一致；目标=运行时 `ModManager.GetModsRootPath` 打包后的解析位置，即与 `GameName_Data` 同级的 Mods）。未勾选的已有目录不动。
-- 打包路径选择：默认为 git 仓库根的上级目录下 `DLR/`（从 `Application.dataPath` 向上找 `.git` 动态推导，找不到则退化为项目根上级目录），支持浏览修改、「打开」按钮直接 `RevealInFinder` 打开输出目录（目录不存在时置灰）与「重置为默认路径」，选择经 EditorPrefs 持久化。
+- 桌面包默认输出到 git 仓库根上级目录的 `DLR/`，Android 默认输出到同级的 `DLR-Android/`。从 `Application.dataPath` 向上找 `.git`，找不到时退回到项目根的上级目录。两个路径可分别浏览、打开和重置，打包时分别写入 EditorPrefs 的 `GameBuildEditorWindow.BuildPath` 和 `GameBuildEditorWindow.AndroidBuildPath`。
+- **Android 横屏 APK**　先点「切换到 Android（APK）」。需要当前 Unity 版本的 Android Build Support、Android SDK & NDK Tools 和 OpenJDK。缺少构建模块时窗口提示安装方法。切换使用 `SwitchActiveBuildTargetAsync`，为 Android 补齐 `URP_COMPATIBILITY_MODE`，等资源导入和脚本编译结束后再点「打包 Android APK（横屏）」。窗口记录本次编辑器会话的原平台，完成后可手动切回。没有平台记录时默认切回 Windows 64 位。
+- `BuildAndroidApk` 与桌面共用正式 GameScene、预处理、GM 和开发选项。它临时设置 Addressables 为 `BuildWithPlayer`，由构建处理器为 Android 重建资源，限制为左右横屏，关闭导出 Gradle 项目、AAB、按 CPU 拆包及 OBB，输出单个 `<产品名>.apk`。签名、版本和有效包名沿用 Android Player Settings。包名为空或格式不合规时临时使用 `com.applecoffee.demonlordroguelike`，可在输出区预览。临时设置在 `finally` 中恢复。APK 不复制桌面 Mod，SteamPipe 仍只接受 Windows 目标。
+- **Android 输入与依赖**。项目直接依赖 `com.unity.nuget.newtonsoft-json` 3.2.2，避免再次安装 `jillejr.newtonsoft.json-for-unity` 导致重复程序集。Unity 6 在构建时读取当前 Player Settings 的 `activeInputHandler`，`BuildAndroidApk` 临时改为 1（Input System），成功、失败或取消后在 `finally` 恢复原值，再用 `AssetDatabase.SaveAssets` 保存。仅改内存会把构建时写入磁盘的临时输入和横屏设置留在工程中。桌面构建、切换平台与编辑器预览不切换输入后端。升级 Unity 时复查内部 `PlayerSettings.GetSerializedObject`、Android Player 编译宏和构建后设置。
+- **恢复临时场景**。构建可能卸载启动时的无路径空场景。恢复前检查原场景仍有效且已加载，按路径重新获取正式场景，只有仍有其他已加载场景时才关闭临时加开的正式场景。
+- **Android 反射类型保护**　同文件的 `AndroidGameLinkerProcessor` 只在 Android 目标编译。它通过 `IUnityLinkerProcessor` 在 `Library/GameBuild/Android/link.xml` 生成额外的裁剪规则，使用 `TypeCache` 收集游戏运行时程序集里的 `GameFightLogic`、`BuffBaseEntity`、`BuffBasePreEntity`、`BaseAttackMode`、`DoomCouncilBaseEntity`、`AIBaseIntent` 及其可实例化的派生类，保留按名称反射创建的类型和成员。新增同类实现会自动收录。新增其他通过字符串实例化的基类时同步检查 `roots`。此流程不修改全局裁剪等级或桌面构建。
 - 「开始打包」：先 `EnsureURPCompatibilityModeDefine` 确保当前平台带 `URP_COMPATIBILITY_MODE` 编译宏（Unity 6.3 起 URP 兼容模式被打包校验拦截，缺宏直接 BuildFailedException；缺宏时自动补宏并弹窗提示——补宏触发脚本重编译会中断本次打包，重编译完成后需重新点击「开始打包」）→ 自动切换到 `Assets/Scenes/GameScene.unity`（未保存修改弹保存提示、取消则中止；打包完成后自动切回原场景）→ 执行勾选步骤 → **固定只用 GameScene 打包**（不读 Build Settings 场景列表，避免日常挂的 TestScene 混进正式包）→ 按勾选项组装 `BuildOptions` → `BuildPipeline.BuildPlayer` 打到 `activeBuildTarget`（Windows 平台自动追加 `PlayerSettings.productName + ".exe"`），成功后打开产物目录（勾选 ShowBuiltPlayer 时由 Unity 打开，否则手动 `RevealInFinder`）。
 
 ---

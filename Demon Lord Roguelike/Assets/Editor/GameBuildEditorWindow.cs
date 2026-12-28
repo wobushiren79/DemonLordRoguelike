@@ -2,10 +2,16 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+#if UNITY_ANDROID
+using System.Xml.Linq;
+using UnityEditor.UnityLinker;
+#endif
 
 /// <summary>
 /// 打包游戏工具窗口：打包前按勾选项执行资源生成（导出所有 Excel 为 Json/道具图标/皮肤图标/刷新图集，逻辑分别复用 ExcelEditorWindow 与 GameResourceEditor），随后执行 BuildPlayer 打包
@@ -16,6 +22,10 @@ public class GameBuildEditorWindow : EditorWindow
 
     /// <summary>打包路径的 EditorPrefs 键</summary>
     private const string EditorPrefsKeyBuildPath = "GameBuildEditorWindow.BuildPath";
+    /// <summary>APK 单独记录输出路径，避免混入桌面发布目录。</summary>
+    private const string EditorPrefsKeyAndroidBuildPath = "GameBuildEditorWindow.AndroidBuildPath";
+    /// <summary>记住切换到 Android 之前的平台，脚本重载后仍可切回。</summary>
+    private const string PreviousTargetKey = "GameBuildEditorWindow.PreviousTarget";
     /// <summary>开发包的 EditorPrefs 键</summary>
     private const string EditorPrefsKeyDevelopment = "GameBuildEditorWindow.Development";
     /// <summary>脚本调试的 EditorPrefs 键</summary>
@@ -57,6 +67,12 @@ public class GameBuildEditorWindow : EditorWindow
 
     /// <summary>打包输出目录</summary>
     private string buildPath;
+
+    /// <summary>Android APK 输出目录。</summary>
+    private string androidBuildPath;
+
+    /// <summary>打包选项滚动位置。</summary>
+    private Vector2 scrollPosition;
 
     /// <summary>是否开发包（Development Build）</summary>
     private bool isDevelopment;
@@ -137,12 +153,15 @@ public class GameBuildEditorWindow : EditorWindow
         GetWindow<GameBuildEditorWindow>("打包游戏", typeof(SceneView)).minSize = new Vector2(360, 480);
     }
 
+    /// <summary>恢复各平台路径与共用的构建选项。</summary>
     private void OnEnable()
     {
         if (string.IsNullOrEmpty(buildPath))
         {
             buildPath = EditorPrefs.GetString(EditorPrefsKeyBuildPath, GetDefaultBuildPath());
         }
+        if (string.IsNullOrEmpty(androidBuildPath))
+            androidBuildPath = EditorPrefs.GetString(EditorPrefsKeyAndroidBuildPath, GetDefaultBuildPath(true));
         isDevelopment = EditorPrefs.GetBool(EditorPrefsKeyDevelopment, false);
         isAllowDebugging = EditorPrefs.GetBool(EditorPrefsKeyAllowDebugging, false);
         isConnectProfiler = EditorPrefs.GetBool(EditorPrefsKeyConnectProfiler, false);
@@ -158,6 +177,7 @@ public class GameBuildEditorWindow : EditorWindow
 
     #region GUI绘制
 
+    /// <summary>显示实际激活的平台，切换和打包分开执行，避免在旧平台脚本域中构建。</summary>
     private void OnGUI()
     {
         // 标题
@@ -169,6 +189,13 @@ public class GameBuildEditorWindow : EditorWindow
             fontSize = 16
         };
         GUILayout.Label("打包游戏工具", titleStyle);
+        BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
+        bool android = target == BuildTarget.Android;
+        bool busy = EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
+                    EditorApplication.isUpdating || BuildPipeline.isBuildingPlayer;
+        bool androidSupported = BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android);
+        DrawPlatformSelector(target, busy, androidSupported);
+        scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
         GUILayout.Space(16);
 
         DrawSectionBox("打包前执行（复用 Excel处理 / 游戏资源处理 工具）", () =>
@@ -213,6 +240,50 @@ public class GameBuildEditorWindow : EditorWindow
 
         GUILayout.Space(16);
 
+        if (!android)
+            DrawModOptions();
+        DrawOutputPath(android);
+        EditorGUILayout.EndScrollView();
+
+        DrawBuildButton(android, busy || (android && (!androidSupported || EditorUtility.scriptCompilationFailed)));
+    }
+
+    /// <summary>单独切换平台，Unity 完成重新导入与脚本编译后再由用户开始构建。</summary>
+    private static void DrawPlatformSelector(BuildTarget target, bool busy, bool androidSupported)
+    {
+        bool android = target == BuildTarget.Android;
+        BuildTarget next = android
+            ? (BuildTarget)SessionState.GetInt(PreviousTargetKey, (int)BuildTarget.StandaloneWindows64)
+            : BuildTarget.Android;
+        EditorGUILayout.BeginHorizontal();
+        EditorGUILayout.LabelField($"当前平台：{target}", EditorStyles.boldLabel);
+        EditorGUI.BeginDisabledGroup(busy || (!android && !androidSupported));
+        if (GUILayout.Button(android ? $"切回 {next}" : "切换到 Android（APK）"))
+        {
+            BuildTargetGroup group = BuildPipeline.GetBuildTargetGroup(next);
+            if (!BuildPipeline.IsBuildTargetSupported(group, next) || !EditorUserBuildSettings.SwitchActiveBuildTargetAsync(group, next))
+            {
+                EditorUtility.DisplayDialog("切换构建平台失败", $"无法切换到 {next}，请确认 Unity 已安装对应的构建模块。", "确定");
+            }
+            else if (!android)
+            {
+                SessionState.SetInt(PreviousTargetKey, (int)target);
+                EnsureURPCompatibilityModeDefine(NamedBuildTarget.Android);
+            }
+        }
+        EditorGUI.EndDisabledGroup();
+        EditorGUILayout.EndHorizontal();
+        if (!androidSupported)
+            EditorGUILayout.HelpBox("当前 Unity 缺少 Android Build Support。请在 Unity Hub 为此版本添加该模块、Android SDK & NDK Tools 和 OpenJDK，重启编辑器后再打包 APK。", MessageType.Warning);
+        else if (android && EditorUtility.scriptCompilationFailed)
+            EditorGUILayout.HelpBox("Android 脚本编译失败，请先处理 Console 中的错误或切回原平台。", MessageType.Error);
+        else if (!android)
+            EditorGUILayout.HelpBox("制作手机横屏版时，先切换到 Android，等资源导入和脚本编译完成后再点击打包。", MessageType.Info);
+    }
+
+    /// <summary>桌面平台的 Mod 拷贝选项不参与 APK 打包。</summary>
+    private void DrawModOptions()
+    {
         DrawSectionBox("Mod 资源复制", () =>
         {
             DrawOptionToggle("打包后复制 Mod 资源到输出目录", "打包成功后，把勾选的 Mod 从项目 Mods 目录复制到输出目录的 Mods 下（先删后拷，与项目内保持一致）", isCopyMods, EditorPrefsKeyCopyMods, v => isCopyMods = v);
@@ -256,45 +327,55 @@ public class GameBuildEditorWindow : EditorWindow
         });
 
         GUILayout.Space(16);
+    }
 
-        DrawSectionBox("打包路径", () =>
+    /// <summary>桌面和 Android 分别选择输出目录，APK 另显示包名与文件名。</summary>
+    private void DrawOutputPath(bool android)
+    {
+        DrawSectionBox(android ? "Android APK 输出" : "打包路径", () =>
         {
+            string path = android ? androidBuildPath : buildPath;
             EditorGUILayout.BeginHorizontal();
-            buildPath = EditorGUILayout.TextField(new GUIContent("输出目录", "打包输出目录，默认为 git 仓库上级目录下的 DLR 文件夹"), buildPath);
+            path = EditorGUILayout.TextField("输出目录", path);
             if (GUILayout.Button("浏览...", GUILayout.Width(60)))
             {
-                string selectedPath = EditorUtility.OpenFolderPanel("选择打包输出目录", buildPath, "");
+                string selectedPath = EditorUtility.OpenFolderPanel("选择打包输出目录", path, "");
                 if (!string.IsNullOrEmpty(selectedPath))
-                {
-                    buildPath = selectedPath;
-                }
+                    path = selectedPath;
             }
-            EditorGUI.BeginDisabledGroup(string.IsNullOrEmpty(buildPath) || !Directory.Exists(buildPath));
+            EditorGUI.BeginDisabledGroup(string.IsNullOrEmpty(path) || !Directory.Exists(path));
             if (GUILayout.Button("打开", GUILayout.Width(50)))
-            {
-                EditorUtility.RevealInFinder(buildPath);
-            }
+                EditorUtility.RevealInFinder(path);
             EditorGUI.EndDisabledGroup();
             EditorGUILayout.EndHorizontal();
 
             GUILayout.Space(4);
-            if (GUILayout.Button("重置为默认路径（git 上级目录/DLR）"))
+            if (GUILayout.Button(android ? "重置为默认路径（git 上级目录/DLR-Android）" : "重置为默认路径（git 上级目录/DLR）"))
+                path = GetDefaultBuildPath(android);
+            if (android)
             {
-                buildPath = GetDefaultBuildPath();
+                androidBuildPath = path;
+                EditorGUILayout.LabelField($"文件名：{PlayerSettings.productName}.apk");
+                EditorGUILayout.LabelField($"包名：{GetAndroidPackageName()}");
+                EditorGUILayout.HelpBox("左右横屏，仅在构建 APK 时使用新版 Input System，完成后恢复原输入设置。随包构建 Android Addressables，不复制桌面 Mod。签名和版本使用 Android Player Settings。", MessageType.Info);
             }
+            else
+                buildPath = path;
         });
+    }
 
-        GUILayout.FlexibleSpace();
-
-        // 打包按钮
+    /// <summary>使用当前平台的输出目录，异步切换或编译未完成时禁止打包。</summary>
+    private void DrawBuildButton(bool android, bool disabled)
+    {
+        string outputDirectory = android ? androidBuildPath : buildPath;
         Color prev = GUI.backgroundColor;
         GUI.backgroundColor = new Color(0.20f, 0.75f, 0.35f);
-        EditorGUI.BeginDisabledGroup(string.IsNullOrEmpty(buildPath));
-        if (GUILayout.Button("开始打包", GUILayout.Height(40)))
+        EditorGUI.BeginDisabledGroup(disabled || string.IsNullOrWhiteSpace(outputDirectory));
+        if (GUILayout.Button(android ? "打包 Android APK（横屏）" : "开始打包", GUILayout.Height(40)))
         {
             try
             {
-                BuildGame(buildPath, false);
+                BuildGame(outputDirectory, false);
             }
             catch (System.OperationCanceledException e)
             {
@@ -362,15 +443,15 @@ public class GameBuildEditorWindow : EditorWindow
     #region 路径
 
     /// <summary>
-    /// 获取默认打包路径：从项目根向上查找 git 仓库根目录，在其上一级目录下新建/使用 DLR 目录
+    /// 从 git 仓库根的上一级分别推导桌面和 Android 输出目录。
     /// </summary>
-    private static string GetDefaultBuildPath()
+    private static string GetDefaultBuildPath(bool android = false)
     {
         string projectRoot = Directory.GetParent(Application.dataPath).FullName;
         DirectoryInfo gitRoot = FindGitRoot(new DirectoryInfo(projectRoot));
         // 找不到 .git 时退化为项目根的上级目录
         string baseDir = gitRoot != null ? gitRoot.Parent.FullName : Directory.GetParent(projectRoot).FullName;
-        return Path.Combine(baseDir, "DLR");
+        return Path.Combine(baseDir, android ? "DLR-Android" : "DLR");
     }
 
     /// <summary>
@@ -398,8 +479,14 @@ public class GameBuildEditorWindow : EditorWindow
     /// </summary>
     private void BuildGame(string outputDirectory, bool forSteamPipe)
     {
+        BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
+        if (target == BuildTarget.Android && !BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, target))
+            throw new BuildFailedException("当前 Unity 尚未安装 Android Build Support，无法生成 APK。");
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating || BuildPipeline.isBuildingPlayer)
+            throw new BuildFailedException("请等待 Unity 完成编译、资源导入和其他构建后再打包。");
+
         // URP 兼容模式缺 URP_COMPATIBILITY_MODE 宏时打包必失败，先补宏；补宏会触发脚本重编译中断后续流程，需重编译完成后重新打包
-        if (EnsureURPCompatibilityModeDefine())
+        if (EnsureURPCompatibilityModeDefine(NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(target))))
         {
             const string message = "已自动为当前平台补充 URP_COMPATIBILITY_MODE 编译宏。请等待脚本重编译完成后重新打包。";
             if (!forSteamPipe)
@@ -407,10 +494,10 @@ public class GameBuildEditorWindow : EditorWindow
             throw new System.OperationCanceledException(message);
         }
 
-        if (string.IsNullOrEmpty(outputDirectory))
+        if (string.IsNullOrWhiteSpace(outputDirectory))
             throw new BuildFailedException("打包路径不能为空！");
         if (!forSteamPipe)
-            EditorPrefs.SetString(EditorPrefsKeyBuildPath, outputDirectory);
+            EditorPrefs.SetString(target == BuildTarget.Android ? EditorPrefsKeyAndroidBuildPath : EditorPrefsKeyBuildPath, outputDirectory);
 
         // 打包前自动切到 Game 场景：正式包固定从 GameScene 出包，避免当前打开/Build Settings 里配置的是 TestScene 时打出测试包
         if (!File.Exists(GameScenePath))
@@ -448,8 +535,11 @@ public class GameBuildEditorWindow : EditorWindow
         {
             if (keepScenesLoaded)
             {
-                EditorSceneManager.SetActiveScene(previousScene);
-                if (openAdditively && gameScene.IsValid() && gameScene.isLoaded)
+                // 构建可能卸载无路径的初始空场景，尤其是批处理首次打开工程时。
+                if (previousScene.IsValid() && previousScene.isLoaded)
+                    EditorSceneManager.SetActiveScene(previousScene);
+                gameScene = EditorSceneManager.GetSceneByPath(GameScenePath);
+                if (openAdditively && gameScene.IsValid() && gameScene.isLoaded && UnityEngine.SceneManagement.SceneManager.loadedSceneCount > 1)
                     EditorSceneManager.CloseScene(gameScene, !setup.Any(scene => scene.path == GameScenePath));
             }
             else
@@ -494,6 +584,10 @@ public class GameBuildEditorWindow : EditorWindow
         {
             locationPath = Path.Combine(outputDirectory, $"{PlayerSettings.productName}.exe");
         }
+        else if (target == BuildTarget.Android)
+        {
+            locationPath = Path.Combine(outputDirectory, $"{PlayerSettings.productName}.apk");
+        }
 
         // 按勾选项组装 BuildOptions
         BuildOptions buildOptions = BuildOptions.None;
@@ -510,15 +604,22 @@ public class GameBuildEditorWindow : EditorWindow
         try
         {
             WriteGMModeConfig(isEnableGMMode);
-            BuildReport report = BuildPipeline.BuildPlayer(scenes, locationPath, target, buildOptions);
+            BuildReport report = target == BuildTarget.Android
+                ? BuildAndroidApk(scenes, locationPath, buildOptions)
+                : BuildPipeline.BuildPlayer(scenes, locationPath, target, buildOptions);
 
+            if (report == null)
+                throw new BuildFailedException($"Unity 没有返回 {target} 构建报告，请检查 Console。");
             if (report.summary.result == BuildResult.Succeeded)
             {
+                if (target == BuildTarget.Android && !File.Exists(locationPath))
+                    throw new BuildFailedException($"Unity 构建结束但未生成预期的 APK 文件：{locationPath}");
                 LogUtil.Log($"========== 打包完成：{locationPath} ==========");
                 // 普通打包保留既有的 Mod 警告行为，Steam 发布要求所选资源全部就绪。
                 try
                 {
-                    CopySelectedModsToBuild(outputDirectory, forSteamPipe);
+                    if (target != BuildTarget.Android)
+                        CopySelectedModsToBuild(outputDirectory, forSteamPipe);
                 }
                 catch (System.Exception e) when (!forSteamPipe)
                 {
@@ -552,21 +653,119 @@ public class GameBuildEditorWindow : EditorWindow
     }
 
     /// <summary>
-    /// 确保当前平台已添加 URP_COMPATIBILITY_MODE 编译宏（Unity 6.3 起 URP 兼容模式被打包校验拦截，缺失时 URPPreprocessBuild 直接抛 BuildFailedException）
+    /// 确保指定平台已添加 URP_COMPATIBILITY_MODE 编译宏（Unity 6.3 起 URP 兼容模式被打包校验拦截，缺失时 URPPreprocessBuild 直接抛 BuildFailedException）
     /// </summary>
     /// <returns>本次是否新补了宏（补宏会触发脚本重编译，调用方应中止本次打包并提示重新执行）</returns>
-    private static bool EnsureURPCompatibilityModeDefine()
+    private static bool EnsureURPCompatibilityModeDefine(NamedBuildTarget namedBuildTarget)
     {
         const string define = "URP_COMPATIBILITY_MODE";
-        NamedBuildTarget namedBuildTarget = NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget));
         string defines = PlayerSettings.GetScriptingDefineSymbols(namedBuildTarget);
         // 按分号拆分精确匹配，防止误判同名前缀宏
         if (defines.Split(';').Any(d => d.Trim() == define))
         {
             return false;
         }
-        PlayerSettings.SetScriptingDefineSymbols(namedBuildTarget, string.IsNullOrEmpty(defines) ? define : defines + ";" + define);
+        PlayerSettings.SetScriptingDefineSymbols(namedBuildTarget, string.IsNullOrEmpty(defines) ? define : $"{defines};{define}");
         return true;
+    }
+
+    #endregion
+
+    #region Android APK
+
+    /// <summary>优先沿用项目包名，默认生成的标识含连字符等非法字符时使用本项目的测试包名。</summary>
+    private static string GetAndroidPackageName()
+    {
+        string identifier = PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android);
+        return !string.IsNullOrEmpty(identifier) && System.Text.RegularExpressions.Regex.IsMatch(identifier, @"\A[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+\z")
+            ? identifier
+            : "com.applecoffee.demonlordroguelike";
+    }
+
+    /// <summary>读取 Unity 当前构建配置实际使用的 PlayerSettings，兼容 Build Profile 的覆盖设置。</summary>
+    private static SerializedProperty GetActiveInputHandler()
+    {
+        // Unity 6 未提供公开的输入后端属性，使用与 Android 构建检查相同的序列化对象。
+        var getter = typeof(PlayerSettings).GetMethod("GetSerializedObject",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+        if (getter?.Invoke(null, null) is not SerializedObject settings)
+            throw new BuildFailedException("无法读取当前 Player Settings，已中止 Android 打包。");
+        settings.Update();
+        return settings.FindProperty("activeInputHandler")
+            ?? throw new BuildFailedException("找不到 Active Input Handling 设置，已中止 Android 打包。");
+    }
+
+    /// <summary>只切换输入后端一项，重新读取确认写入生效。</summary>
+    private static void SetActiveInputHandler(int value)
+    {
+        var property = GetActiveInputHandler();
+        if (property.intValue == value)
+            return;
+        property.intValue = value;
+        property.serializedObject.ApplyModifiedPropertiesWithoutUndo();
+        if (GetActiveInputHandler().intValue != value)
+            throw new BuildFailedException($"无法将 Active Input Handling 设为 {value}，请检查 Player Settings。");
+    }
+
+    /// <summary>使用单一 Input System 构建横屏 APK 和 Android 资源，结束后还原并保存编辑器设置。</summary>
+    private static BuildReport BuildAndroidApk(string[] scenes, string locationPath, BuildOptions options)
+    {
+        var addressables = AddressableAssetSettingsDefaultObject.Settings;
+        if (addressables == null)
+            throw new BuildFailedException("找不到 Addressables 配置，已中止 Android 打包。");
+
+        var buildAddressables = addressables.BuildAddressablesWithPlayerBuild;
+        bool exportProject = EditorUserBuildSettings.exportAsGoogleAndroidProject;
+        bool appBundle = EditorUserBuildSettings.buildAppBundle;
+        bool separateApks = PlayerSettings.Android.buildApkPerCpuArchitecture;
+        bool splitBinary = PlayerSettings.Android.splitApplicationBinary;
+        var orientation = PlayerSettings.defaultInterfaceOrientation;
+        bool left = PlayerSettings.allowedAutorotateToLandscapeLeft;
+        bool right = PlayerSettings.allowedAutorotateToLandscapeRight;
+        bool portrait = PlayerSettings.allowedAutorotateToPortrait;
+        bool upsideDown = PlayerSettings.allowedAutorotateToPortraitUpsideDown;
+        string originalPackage = PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android);
+        string package = GetAndroidPackageName();
+        const int inputSystemOnly = 1;
+        int originalInput = GetActiveInputHandler().intValue;
+        try
+        {
+            SetActiveInputHandler(inputSystemOnly);
+            EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
+            EditorUserBuildSettings.buildAppBundle = false;
+            PlayerSettings.Android.buildApkPerCpuArchitecture = false;
+            PlayerSettings.Android.splitApplicationBinary = false;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            if (package != originalPackage)
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, package);
+
+            // 由 Addressables 的 Player 构建处理器使用本次 BuildPlayerOptions，避免复用其他平台的资源。
+            addressables.BuildAddressablesWithPlayerBuild = AddressableAssetSettings.PlayerBuildOption.BuildWithPlayer;
+            LogUtil.Log($"[Android] 横屏 APK，包名 {package}，版本 {PlayerSettings.bundleVersion}（{PlayerSettings.Android.bundleVersionCode}）");
+            return BuildPipeline.BuildPlayer(scenes, locationPath, BuildTarget.Android, options);
+        }
+        finally
+        {
+            addressables.BuildAddressablesWithPlayerBuild = buildAddressables;
+            EditorUserBuildSettings.exportAsGoogleAndroidProject = exportProject;
+            EditorUserBuildSettings.buildAppBundle = appBundle;
+            PlayerSettings.Android.buildApkPerCpuArchitecture = separateApks;
+            PlayerSettings.Android.splitApplicationBinary = splitBinary;
+            PlayerSettings.defaultInterfaceOrientation = orientation;
+            PlayerSettings.allowedAutorotateToPortrait = portrait;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = upsideDown;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = left;
+            PlayerSettings.allowedAutorotateToLandscapeRight = right;
+            if (package != originalPackage)
+                PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, originalPackage);
+            SetActiveInputHandler(originalInput);
+            // BuildPlayer 会把临时值写到磁盘，退出或切回桌面前需要将恢复后的配置一并落盘。
+            AssetDatabase.SaveAssets();
+        }
     }
 
     #endregion
@@ -674,3 +873,50 @@ public class GameBuildEditorWindow : EditorWindow
 
     #endregion
 }
+
+#if UNITY_ANDROID
+/// <summary>为 Android 的 UnityLinker 保留游戏按配置名或枚举名反射创建的类型。</summary>
+internal sealed class AndroidGameLinkerProcessor : IUnityLinkerProcessor
+{
+    #region Android 反射类型保护
+
+    /// <summary>与其他插件的链接描述文件独立生成。</summary>
+    public int callbackOrder => 0;
+
+    /// <summary>从游戏运行时程序集收集各类实现，按名称排序，供本次 Android 构建使用。</summary>
+    public string GenerateAdditionalLinkXmlFile(BuildReport report, UnityLinkerBuildPipelineData data)
+    {
+        if (data.target != BuildTarget.Android)
+            return null;
+
+        var roots = new[]
+        {
+            typeof(GameFightLogic), typeof(BuffBaseEntity), typeof(BuffBasePreEntity),
+            typeof(BaseAttackMode), typeof(DoomCouncilBaseEntity), typeof(AIBaseIntent)
+        };
+        string assemblyName = typeof(GameFightLogic).Assembly.GetName().Name;
+        var names = new SortedSet<string>(System.StringComparer.Ordinal);
+        foreach (var root in roots)
+        {
+            names.Add(root.FullName);
+            foreach (var type in TypeCache.GetTypesDerivedFrom(root, assemblyName))
+            {
+                if (!type.IsAbstract && !type.ContainsGenericParameters)
+                    names.Add(type.FullName.Replace('+', '/'));
+            }
+        }
+
+        var assembly = new XElement("assembly", new XAttribute("fullname", assemblyName));
+        foreach (string name in names)
+            assembly.Add(new XElement("type", new XAttribute("fullname", name), new XAttribute("preserve", "all")));
+
+        string directory = Path.GetFullPath(Path.Combine("Library", "GameBuild", "Android"));
+        Directory.CreateDirectory(directory);
+        string path = Path.Combine(directory, "link.xml");
+        new XElement("linker", assembly).Save(path);
+        return path;
+    }
+
+    #endregion
+}
+#endif

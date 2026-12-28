@@ -50,6 +50,19 @@ watched_files:
 
 **对话框布局/目标高亮（故事演出专用）**：`OpenUI` 每次打开自动 `ResetContentLayout()`（还原 ui_Content 到预制体默认锚点/pivot/坐标，首次打开捕获快照）+ `HideStoryHighlight()`——演出自定义的对齐/偏移/高亮不会残留到议会对话等其它打开方式。演出侧 API：`SetStoryContentLayout(anchor, offset)`（9 宫格锚点+偏移）；`SetStoryHighlight(RectTransform/Bounds, shapeType=0, sizeScale=1)`（UV 相机约定：UI 目标与 mask 同属 UI Canvas——**Overlay 模式 UGUI 约定相机传 null**（世界点=像素平面，用主相机投影会得到天文数字般的屏幕坐标导致洞错位，见 feedback_story_highlight_overlay）、ScreenSpaceCamera 模式传 Canvas worldCamera；场景目标投影屏幕必须经 mainCamera、屏幕点转 mask 矩形再按 Canvas 模式取相机；**范围默认=目标自身大小**（UI 矩形/世界包围盒）、倍率在其基准上缩放，shapeType 0方形/1圆形——圆形按屏幕像素取最大边为直径换算正圆；克隆 MaskTarget 材质写 `_Center/_Size/_ShapeType`——Shader_UI_GuideHighlight 压暗全屏透亮目标，遮罩兜底拉伸满屏、尺寸下限 0.03；`OnDestroy` 销毁克隆材质）、`HideStoryHighlight()`。**出场/切换动画**：亮→亮连续切换时透明度恒定（压暗不闪），`_Center/_Size` 从旧值 0.18s 插值过渡到新目标（洞移动引导视线，快速连点 Kill 重启）；仅首现/无亮→有亮时 mask alpha 从 0 淡入 0.12s 出现（unscaled，见 story-system「高亮生命周期与防闪烁」）。调用方是 `StoryHandler.PlayTalkOnce`（对齐/偏移/高亮目标/形状/倍率来自 Talk 步骤 param_2/3/4，详见 story-system）。
 
+### 故事触控提示
+
+`SetDataForStory` 先调用 `GetControlHint(talkData)`，再把结果交给旁白的 `SetContent` 或 NPC 的 `SetData`。安卓和显式开启触控预览的编辑器通过 `AndroidHud.Active` 进入下表分支。匹配键是 `StoryTalkInfoBean.content` 的文本 ID。替换文案由 `AndroidHud.T` 提供中英文，桌面默认和未匹配的台词均使用原 `content_language`。
+
+| 文本 ID | 对应触控操作 |
+|---|---|
+| 1003 | 拖动左下摇杆靠近监视之塔，点右下交互按钮。 |
+| 2003 | 点选手牌后点棋盘空白格部署。按住棋盘精确选格，松手放置。横滑手牌，长按看详情。 |
+| 2005 | 点撤下，再点防守魔物，确认后进入休整。 |
+| 3001 | 未选卡且未进入撤下模式时，点按拾取魔晶，或从一颗魔晶起划，沿途收集。 |
+
+提示只改变当前句的显示文本。继续使用原故事步骤、高亮目标、完成记录及 `ui_BG` 的点击豁免。逐字播放中点按先显示全文，再点推进。议员交谈直接调用 `SetData`，不经过这张提示表。
+
 ## 头像图片模式（无 spine NPC）
 
 对话头像为双模式，`UIGameConversation.SetCardIcon(creatureData, iconRes)` 按 `GetNpcIconRes()` 判定分支：

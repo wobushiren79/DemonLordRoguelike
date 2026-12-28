@@ -1,3 +1,5 @@
+using UnityEngine;
+
 /// <summary>
 /// 一条进阶BUFF的命中概率(供孵化缸进阶详情实时展示用)。
 /// </summary>
@@ -26,4 +28,24 @@ public struct CreatureAscendMaterialBuffStruct
     public float floorValue;
     /// <summary>各素材该 id 的最强百分比。减冷却、减耗魔取最小原值，其余取最大原值。</summary>
     public float floorValueRate;
+}
+
+/// <summary>培养舱与出舱演出共用目标卡框的主色、暗色和卡面高光。</summary>
+internal readonly struct VatAscendPalette
+{
+    public readonly Color main;
+    public readonly Color shade;
+    public readonly Color light;
+
+    #region 稀有度配色
+    /// <summary>兼容单色和双段渐变，缺少副色时从同一主色派生。</summary>
+    internal VatAscendPalette(RarityInfoBean info)
+    {
+        string[] board = info?.ui_board_color?.Split(',');
+        string highlight = info?.ui_board_other_color?.Split(',')[0];
+        main = ColorUtil.ParseHtmlString(board?[0], Color.white);
+        shade = board != null && board.Length > 1 ? ColorUtil.ParseHtmlString(board[1], main) : main;
+        light = ColorUtil.ParseHtmlString(highlight, Color.Lerp(main, Color.white, 0.65f));
+    }
+    #endregion
 }

@@ -75,7 +75,7 @@ public static class EventsInfo
     public const string Buff_AbyssalBlessingChange = "Buff_AbyssalBlessingChange";
     
     // ========== UI相关 ==========
-    public const string UIViewCreatureCardItem_SelectKeep = "UIViewCreatureCardItem_SelectKeep";
+    // 战斗与阵容共用悬停事件，参数统一为 UIViewCreatureCardItem。展开和拖动由各自的 CreatureCardHand 处理。
     public const string UIViewCreatureCardItem_OnPointerEnter = "UIViewCreatureCardItem_OnPointerEnter";
     public const string UIViewCreatureCardItem_OnPointerExit = "UIViewCreatureCardItem_OnPointerExit";
     public const string UIViewCreatureCardItem_OnClickSelect = "UIViewCreatureCardItem_OnClickSelect";

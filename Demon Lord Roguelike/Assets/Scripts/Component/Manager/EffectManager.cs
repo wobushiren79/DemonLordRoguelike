@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using DG.Tweening;
 using UnityEngine;
 
 public partial class EffectManager
@@ -53,12 +52,5 @@ public partial class EffectManager
     public Color colorHPAdd = new Color(0.196f, 0.804f, 0.196f);
     //DR颜色(偏灰,呼应加甲粒子 Effect_Buff_Def_1 的灰色调)
     public Color colorDRAdd = new Color(0.75f, 0.75f, 0.75f);
-    #endregion
-
-    #region 献祭动画句柄
-    //献祭祭品飞向中心的动画句柄
-    public Tween animForShowSacrficeEffect;
-    //献祭完成回调的延时句柄
-    public Tween animForShowSacrficeEffectComplete;
     #endregion
 }

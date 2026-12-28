@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 
 public partial class UIBaseMain : BaseUIComponent
 {
+    #region 场景操作
+    /// <summary>开启基地角色与镜头控制，触控平台挂接安全区操作层。</summary>
     public override void OpenUI()
     {
         base.OpenUI();
@@ -12,6 +14,8 @@ public partial class UIBaseMain : BaseUIComponent
         GameControlHandler.Instance.SetBaseControl();
         //开启摄像头
         CameraHandler.Instance.SetCameraForControl(CinemachineCameraEnum.Base);
+        if (AndroidHud.Active)
+            AndroidBaseControls.Bind(this, ui_ViewBaseInfoContent, ui_UIViewPressControlForGameBase, OpenMenu);
     }
 
     /// <summary>
@@ -38,10 +42,16 @@ public partial class UIBaseMain : BaseUIComponent
         }
         else if (inputType == InputActionUIEnum.ESC)
         {
-            UIHandler.Instance.OpenUIAndCloseOther<UIGameSystem>((ui) => ui.enterType = UIGameSystem.EnterTypeBase);
+            OpenMenu();
         }
     }
 
+    /// <summary>触屏菜单与 ESC 共用基地系统页入口和返回路径。</summary>
+    private void OpenMenu()
+    {
+        UIHandler.Instance.OpenUIAndCloseOther<UIGameSystem>((ui) => ui.enterType = UIGameSystem.EnterTypeBase);
+    }
+    #endregion
 
     public override void RefreshUI(bool isOpenInit = false)
     {

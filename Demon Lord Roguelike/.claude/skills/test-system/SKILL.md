@@ -62,6 +62,15 @@ public enum TestSceneTypeEnum
 
 ---
 
+## 从 Inspector 一键启动
+
+在 `TestScene` 选中启用的 `LauncherTest`，配置测试后直接点击对应按钮。编辑模式会自动进入 Play 并执行一次，已经在 Play 中则立即执行。单独点击 Unity 的 Play 仍只做初始化。底部「执行通用测试」没有实现，保持禁用。查看配置表、读档、清除故事数据、保存或还原场景等操作不会触发 Play。
+
+- `GameTestEditor.StartTest` 记录点击时的测试类型、战斗子模式及按钮参数。需要下拉选择的配置记录实际行 ID、世界和难度等，献祭记录生物 UUID，切换存档槽位后须重新加载生物。卡片编辑器和幻化药、普通议会和全固定议员分别使用独立参数区分。
+- 编辑模式把启动器 `GlobalObjectId` 和 `TestRequest` 写入 `SessionState`。域重载后由 `RestorePendingTest` 恢复，关闭域重载时沿用原请求。`TryRunPendingTest` 只在有请求时等待目标启动器 `didStart`，先清除请求再调用 `RunTest`。取消进入、退出 Play 或目标丢失时清理请求。执行不依赖 Inspector 保持选中。
+- `CaptureFightSettings` 只捕获自定义战斗参数。运行后 `RunFightTest` 才通过 `GetTestData` 构建战斗数据。场景编辑的等待、拍照和退出清理由静态回调处理。Mod 幻化药沿用上次选择的索引（首次为无幻化），启动器加载 Mod 后按完整 ID 排序解析，Play 中可下拉更换。
+- `EditorPrefs` 继续保存面板偏好。一次性启动请求不能写入长期偏好、场景或存档。
+
 ## 添加新的测试类型
 
 ### 1. 在枚举中添加类型
@@ -71,7 +80,7 @@ public enum TestSceneTypeEnum
 public enum TestSceneTypeEnum
 {
     // ... 现有类型
-    MyNewTest = 8,          // 新测试类型
+    MyNewTest = 16,         // 示例，实际添加时取未占用值
 }
 ```
 
@@ -103,9 +112,9 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(5);
 
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始新测试", GUILayout.Height(30)) && Application.isPlaying)
+        if (GUILayout.Button("▶️ 开始新测试", GUILayout.Height(30)))
         {
-            launcher.StartForMyNewTest(myTestParam);
+            StartTest(new TestRequest { myParam = myTestParam });
         }
         GUI.backgroundColor = Color.white;
 
@@ -118,6 +127,14 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(10);
     }
 }
+```
+
+在 `TestRequest` 添加 `public int myParam;`，并在 `RunTest` 的 switch 中加入以下分支。无参数的按钮直接调用 `StartTest()`。按钮内先校验输入，依赖游戏环境的逻辑统一放入运行时分支。
+
+```csharp
+case TestSceneTypeEnum.MyNewTest:
+    launcher.StartForMyNewTest(request.myParam);
+    break;
 ```
 
 ### 3. 在 Partial 中添加参数和持久化
@@ -365,6 +382,7 @@ userUnlockData.AddUnlock((long)UnlockEnum.ChallengeHundredBossRate, 4);
 `TestSceneTypeEnum.FightSceneTest` —— 自定义场景/敌人/BUFF/深渊馈赠的战斗测试（含普通模式、单体测试模式、征服模式BOSS关、挑战100勇士、无尽模式、场景编辑六个子模式，挑战100勇士见[挑战100勇士测试](#挑战100勇士测试-fightscenetest-子模式-challengehundred)章节，无尽模式见[无尽模式测试](#无尽模式测试-fightscenetest-子模式-infinite)章节，场景编辑见[场景编辑测试](#场景编辑测试-fightscenetest-子模式-sceneedit)章节）。
 
 - **测试场景**：基础设置区的「测试场景」**下拉选择**（原手填「测试场景 ID」IntField 已改下拉），选项 `[id] 备注名`（FightScene.remark，空备注回退场景预制名 name_res），数据源 `FightSceneCfg.GetAllArrayData()`（`EnsureFightSceneOptions` 懒加载，按 id 排序）。首项固定「(手动输入)」占位——当前 `fightSceneId` 不在配置中时显示占位且**不覆盖原值**，选中有效项才覆盖；旁侧「🔄」清缓存 + `ClearCfgBaseStaticCache(typeof(FightSceneCfg))` 重建、「📂 场景表」打开 Excel；配置读取失败时回退手动 IntField + 警告。`fightSceneId` 默认 `10001`。`LoadFightSceneId` 优先读取 `GameTestEditor_fightSceneIdV3`。只有 V2 键时，将原测试场景 `99999` 转为 `1`，其余 ID 照原值读取。只有初版键时，先用 `FightSceneCfg.MigrateLegacySceneId` 转换三个独立号段，再转换测试场景编号。保存时写入 V3。`GetTestData()` 将选定 ID 存入 `fightData.fightSceneId`。
+- **场景编辑的正式战斗标记**。仅在「场景编辑」下，场景名称末尾显示 `【已加入】` 或 `【未加入】`，手动输入占位保持原样。`GetOfficialFightSceneIds` 按场景 ID 汇总所有世界、难度的征服普通关和 BOSS 关（`fight_scene_ids`、`fight_scene_boss_ids` 用 `&` 分隔）、挑战 100 勇士（`fight_scene_ids` 用逗号分隔）和无尽（`fight_scene_id > 0`）。任一模式表读取不到时显示 `【状态未知】`。重导配置后在场景编辑中点「🔄」，同时刷新场景表和三张模式表。
 - 编辑器中从普通模式的「测试场景」选择 `[170001] 圣战余烬`。`name_res` 中的 `EditorTests/` 子目录也用于重开和场景编辑写回。`WorldHandler.LoadFightScene` 在编辑器内的 Test 战斗中用 AssetDatabase 读取这个目录的预制体并实例化，未命中时走原有 Addressables 加载。幻化药面板只列常规场地。征服、挑战与无尽沿用各自的场地配置。
 - **魔王(防守核心)生物**：由基础设置区的「魔王生物 ID」(`fightDefenseCoreId`，EditorPrefs 持久化，默认 `2001` 骷髅战士)决定，`GetTestData()` 用它构建 `fightData.fightDefenseCoreData`（原硬编码 2001 已改为该字段）。
 - **魔王蓝量**：基础设置区的「魔王蓝量」(`fightDemonLordMP`，EditorPrefs 持久化 float，默认 `9999`)，`GetTestData()` 存入 `FightBeanForTest.testDemonLordMP`，由 `GameFightLogicTest.PreGameForAfterCreateDefenseCore()` 在防守核心创建后统一应用：设 `MPCurrent = testDemonLordMP`，并在配置 MP 上限不足时同步把 `dicAttribute[MP]` 提升到该值（否则 `ChangeMP` 消耗时会把超上限蓝量一次夹回配置上限）。应用在馈赠添加**之后**（AddAbyssalBlessing 触发的 RefreshBaseAttribute 会重算 dicAttribute，顺序颠倒会把上限提升冲掉；重开战斗走同一钩子故每场一致）。**MP 被「防守方固定属性」固定时蓝量设置让位**（固定值即上限，当前蓝量=固定值）。
@@ -798,7 +816,7 @@ GameTestEditor.DrawStoryTest()                           // Inspector 配置
     │  故事下拉(EnsureStoryTestOptions 懒加载，选项 `[id] 名字 [触发类型/场景/条件]`，名字直读 Language_StoryInfo_cn.txt)
     │  + 手动故事ID(long，非0优先于下拉)
     │  + 存档槽位 IntPopup(0=当前测试数据 InitTestData 伪造数据,1~3=读取 UserData_1/2/3 作为运行时数据,测试模拟不写回)
-    │  ▶️ 播放故事演出(Application.isPlaying) → launcher.StartForStoryTest(targetStoryId, storyTestSaveSlot)
+    │  ▶️ 播放故事演出 → StartTest → RunTest → launcher.StartForStoryTest(request.storyId, request.saveSlot)
     ▼
 LauncherTest.StartForStoryTest(storyId, saveSlot = 0)     // Assets/Scripts/Game/Launcher/LauncherTest.cs
     │  ⓪ saveSlot>0 时先读档:UserDataService.ChangeSlot(saveSlot).Load(false) → SetUserData(献祭测试同范式,全程内存模拟)
@@ -951,7 +969,7 @@ ExcelUtil.SetExcelData("Assets/Data/Excel/excel_xxx[xxx].xlsx", "SheetName", lis
 ## 注意事项
 
 1. **Editor 依赖**: `GameTestEditor` 和 Excel 保存功能仅在 `UNITY_EDITOR` 下可用，打包后不会生效。
-2. **运行时检查**: 编辑器中的"开始"按钮都检查了 `Application.isPlaying`，必须在运行模式下才能执行。
+2. **运行时检查**　测试按钮统一经 `StartTest` 处理编辑模式和 Play 模式，避免在按钮上加 `&& Application.isPlaying` 导致编辑模式点击无响应。
 3. **参数持久化**: 测试参数通过 `EditorPrefs` 保存，跨项目不会共享，重装 Unity 会丢失。
 4. **战斗循环**: `GameFightLogicTest` 在结算后会自动重置进攻数据并重新开始，注意避免无限循环导致内存泄漏。
 5. **日志性能**: 大量日志会影响性能，生产环境应禁用 `UITestConsole` 或设置 `restrictLogCount = true`。

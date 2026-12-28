@@ -13,6 +13,9 @@ watched_files:
   - Assets/Scripts/Component/Manager/FightManager.cs
   - Assets/Scripts/Component/Game/Control/ControlForGameFight.cs
   - Assets/Scripts/Component/UI/Game/FightMain/UIFightMain.cs
+  - Assets/Scripts/Component/UI/Game/FightMain/AndroidFightHand.cs
+  - Assets/Scripts/Component/UI/Game/FightMain/AndroidFightControls.cs
+  - Assets/Scripts/Component/UI/Game/FightMain/AndroidFightAim.cs
   - Assets/Scripts/Component/UI/Game/FightSettlement/UIFightSettlement.cs
   - Assets/Scripts/Component/Handler/CreatureHandler.cs
   - Assets/Scripts/Component/Manager/CreatureManager.cs
@@ -349,6 +352,10 @@ public class ControlForGameFight : BaseControl
 
 ### 卡片操作流程
 
+手机复用 `CreatureCardHand`、`GameFightLogic.SelectCard` 与 `PutCard`。选卡不暂停、不跟随鼠标。轻点棋盘抬手时重新检测道路，长按 0.2 秒进入九格放大预览，拖镜头和双指缩放禁止提交。魔晶必须空手从已落地魔晶起划，沿途槽号在同一帧交给 `PickupCrystalByRenderer`。撤下走占格目标二次确认，执行后清空选择。详见[安卓横屏战斗](../control-system/SKILL.md#安卓横屏战斗)。
+
+触控操作层使用原 UI 图集的黑白按钮与面板。九格预览用灰阶区分占格和空格，中心白底黑勾代表可部署，黑底白叉配文字说明占格或缺少魔力。阵容及选卡费用提示见[战斗手牌触控](../creature-card-system/SKILL.md#战斗手牌触控)。
+
 ```csharp
 // 1. 点击卡片 -> GameFightLogic.SelectCard(cardView)
 //    -> 创建预览生物跟随鼠标
@@ -375,7 +382,7 @@ public class ControlForGameFight : BaseControl
 >
 > **ESC 演出期拦截（2026-10-27）**：故事演出期间 `StoryHandler` 持 `UIManager` 的 `UIInputLockSourceEnum.Story` 输入锁（`CanInputActionStarted=false`），`OnInputActionForStarted` 整条派发链被 `BaseUIInit.CallBackForInputActionStarted` 门禁挡掉——UI 类无需各自判断。原因：演出只锁玩家控制、UI 输入仍通，ESC 会 `OpenUIAndCloseOther` 关掉演出对话 UI，使 `PlayTalkOnce` 永远等不到点击（演出卡死、isStoryPlaying 恒 true、后续引导全被丢弃）。锁为多来源引用计数，与遮罩/屏幕锁互不覆盖（见 ui-framework「全局 UI 输入锁」）。
 >
-> **CloseUI 挂起发牌动画（2026-10-27）**：`UIFightMain.CloseUI` 重写调 `PauseCardCreateAnim()`（逐卡 `UIViewCreatureCardItemForFightAnim.PauseAnimForCreate`，Pause 而非 Kill——`ClearAnim()` 的 `Complete()` 仍会触发 OnComplete 照样广播），`OpenUI` 调 `ResumeCardCreateAnim()` 续播。否则进战斗立刻 ESC 结束战斗时，被 `UIGameSystem` 时停冻结的发牌序列会在 `ClearWorldData` 恢复 timeScale 后继续跑完，在"正在切回基地"时广播 `UIFightMain_CardCreateAnimEnd`，误触发故事演出的"首次进战斗"引导（详见 story-system）。
+> **发牌生命周期** `UIFightMain.CloseUI` 通过 `PauseCardCreateAnim` 暂停发牌，`OpenUI` 通过 `ResumeCardCreateAnim` 续播。换战斗销毁旧牌时取消未完成的序列，避免回到基地后误发 `UIFightMain_CardCreateAnimEnd`，触发首次战斗引导。
 
 ## 战斗UI
 
@@ -407,7 +414,13 @@ public partial class UIFightMain : BaseUIComponent
 }
 ```
 
-> **底部卡片排布的窗口自适应（2026-10 调整）**：卡片位置由 `GetCardItemPos` 计算，可用宽基准直接取 **prefab 里 `ui_CardContent` 容器的运行时实际宽度**（`ui_CardContent.rect.width`——CardContent 是卡片实例化的父容器，横向拉伸锚点、宽度随画布变化；prefab 默认 `sizeDelta.x=-400` 即两侧各留 200 像素避开右下角删除按钮 `ui_BtnRemoveCreature` 遮挡）。**排布范围直接在 prefab 上调节 CardContent 的锚点/sizeDelta 即可，代码中无任何宽度比例常量**；仍禁止改用 `Screen.width` 物理像素（ScaleWithScreenSize 按宽匹配下单位不一致，分辨率/uiSize 变化会算错间距）。卡片本体不缩放，超宽时只压缩间距（间距<卡宽后左右叠压，右卡压左卡），整排总宽恒收敛在可用宽内。重排触发点：① 建卡/加卡（`SetCreatureCardList`/`AddCreatureCard`→`RefreshCardListPos`）；② `OnRectTransformDimensionsChange`（窗口拉伸/分辨率修改时 Unity 自动回调，编辑器与打包版均生效）；③ `RefreshUI` 兜底（覆盖 UI 关闭期间窗口变化，回调对隐藏物体不触发）。**重排前先比布局输入（2026-11-03 修复）**：`RefreshCardListPos` 缓存上次的卡片数量与 `ui_CardContent.rect.width`，两者都未变化直接跳过——魔晶到账（`GameFightLogic.OnDropCrystalArrived`）/刷怪（`CreatureHandler.CreateAttackCreature`）都会经 `UIHandler.RefreshUI` 周期性刷新 UIFightMain，无条件重排会把坐标写回原位、打断鼠标悬停时其它卡片的避让散开（症状：悬停选中卡约 1 秒后散开又被还原）。真正重排（数量/宽度变化）时若仍有卡片悬停，重排后调 `UIViewCreatureCardItemForFight.TriggerEventForSelectKeep()` 重新广播避让，按新位置恢复散开；`ClearCardList` 重置布局缓存。
+#### 战斗底部手牌
+
+`UIFightMain` 以 `ui_CardContent.rect.width` 和模板尺寸测量可用空间，沿用预制体留给删除按钮等控件的边距。不要将 `Screen.width` 的物理像素混入画布坐标。与阵容共用 [单排折叠手牌](../creature-card-system/SKILL.md#单排折叠手牌)。
+
+- `SetCreatureCardList` 重置展开范围，`AddCreatureCard` 增量追加。`CreateHandCard` 先设折叠状态再绑定数据，折叠牌延迟加载 Spine。`RefreshCardListPos` 在窗口变化或界面刷新时经 `Measure` 比较数量、容器宽度与模板尺寸。输入不变时跳过排布，魔晶到账和刷怪刷新不会打断悬停。
+- 折叠仅影响显示。卡片继续接收上场、休息和可用状态，复活计时由战斗逻辑推进。展开时按 `RCDTimeUpdate` 恢复倒计时与遮罩。发牌过程中只更新目标位置，完成时吸附到最新 `originalCardPos`。
+- 数字键 1–9 始终对应原阵容的前九张，与展开数量和渲染层级无关。选择成功时 `EventForGameFightLogicSelectCard` 展开目标卡所在范围，再按同键取消。鼠标悬停时沿用场上魔物描边和原卡片详情。
 
 ### 进攻进度条 Quick(加快进攻节奏) 按钮
 

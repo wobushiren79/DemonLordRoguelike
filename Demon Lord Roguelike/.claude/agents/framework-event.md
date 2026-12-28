@@ -20,6 +20,8 @@ watched_files:
 - **EventEntity\<T\> / EventSignal** - 事件实体与信号
 - **EventsInfo** (游戏层) - 全局事件常量定义 [Scripts/Common/EventsInfo.cs](Assets/Scripts/Common/EventsInfo.cs)；「战斗中」region 含 `GameFightLogic_StartGame`（战斗开始：所有模式 PreGame 完成进入 Gaming 时由 `GameFightLogic.PreGame` 末尾 `StartGame()` 后触发，无参数，通用挂钩）与 `UIFightMain_CardCreateAnimEnd`（战斗主UI下方卡片出现动画播完：`UIFightMain.ShowCardCreateAnim` 末卡落位广播，空卡列表立即广播，无参数；故事演出"首次进战斗"触发条件挂此事件）
 
+战斗和阵容手牌沿用 `UIViewCreatureCardItem_OnPointerEnter`、`OnPointerExit` 和 `OnClickSelect`（参数均为 `UIViewCreatureCardItem`）。阵容换位只在开始和结束时广播拖拽事件。连续扫牌和拖动过程直接由当前界面的 `CreatureCardHand` 处理，无需逐张广播避让。
+
 ## 关键 API
 
 ```csharp

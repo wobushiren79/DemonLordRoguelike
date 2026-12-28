@@ -57,6 +57,12 @@ public class ControlForGameBase : BaseControl
     protected float timeUpdateForInteraction;
     protected float timeMaxForInteraction = 0.2f;
 
+    /// <summary>摇杆已应用死区与长度限制的输入，在原有物理移动循环消费。</summary>
+    internal Vector2 TouchMove { get; set; }
+
+    /// <summary>当前提示对应的交互体，区分同类型的不同容器或议员。</summary>
+    internal Collider TouchTarget { get; private set; }
+
     #region 空格突进(强化研究解锁)
     //空格突进输入(复用 Player 映射的 Jump 动作,已绑定键盘 Space)
     public InputAction inputActionDash;
@@ -106,8 +112,12 @@ public class ControlForGameBase : BaseControl
     }
     #endregion
 
+    #region 控制生命周期
+    /// <summary>仅键鼠路径监听 Player 动作，防止额外键盘事件绕过触控目标校验。</summary>
     public void Awake()
     {
+        if (AndroidHud.Active)
+            return;
         inputActionMove = InputHandler.Instance.manager.GetInputPlayerData(InputActionPlayerEnum.Move);
 
         inputActionUseE = InputHandler.Instance.manager.GetInputPlayerData(InputActionPlayerEnum.E);
@@ -119,14 +129,17 @@ public class ControlForGameBase : BaseControl
         inputActionDash.started += HandleForDashDown;
     }
 
+    /// <summary>释放键鼠路径订阅。</summary>
     public void OnDestroy()
     {
-        //反订阅输入回调,避免控制物体销毁后回调悬挂
+        if (AndroidHud.Active)
+            return;
         inputActionUseE.started -= HandleForUseEDown;
         inputActionUseE.canceled -= HandleForUseEUp;
         inputActionDash.started -= HandleForDashDown;
     }
 
+    /// <summary>更新交互探测、镜头和突进冷却。</summary>
     public void Update()
     {
         HandleForInteraction();
@@ -134,8 +147,15 @@ public class ControlForGameBase : BaseControl
         HandleForDashCdUpdate();
     }
 
+    /// <summary>按物理帧消费移动，在界面接管的第一帧直接停止位移。</summary>
     public void FixedUpdate()
     {
+        if (AndroidHud.Active && enabledControl && !AndroidHud.CanInteract)
+        {
+            if (isDashing || TouchMove != Vector2.zero)
+                CancelTouchControl();
+            return;
+        }
         //突进期间接管移动:忽略常规 WASD 输入,直到突进结束
         if (isDashing)
         {
@@ -145,11 +165,18 @@ public class ControlForGameBase : BaseControl
         HandleForMoveUpdate();
     }
 
+    /// <summary>重置控制状态，按当前界面需求显示或隐藏角色。</summary>
     public void EnabledControl(bool enabled, bool isHideControlTarget)
     {
         base.EnabledControl(enabled);
         //切换控制状态时打断进行中的突进,并把朝向重置为默认朝上(进入/恢复基地控制)
         CancelDash();
+        if (AndroidHud.Active)
+        {
+            TouchMove = Vector2.zero;
+            TouchTarget = null;
+            timeUpdateForInteraction = timeMaxForInteraction;
+        }
         dashFacing = new Vector3(0, 0, 1);
         if (!enabled)
         {
@@ -174,11 +201,13 @@ public class ControlForGameBase : BaseControl
         PlayAnimForControlTarget(SpineAnimationStateEnum.Idle);
     }
 
+    /// <summary>禁用基础控制时默认隐藏角色。</summary>
     public override void EnabledControl(bool enabled)
     {
         base.EnabledControl(enabled);
         EnabledControl(enabled, true);
     }
+    #endregion
 
     /// <summary>
     /// 设置生物数据
@@ -214,7 +243,7 @@ public class ControlForGameBase : BaseControl
     {
         if (!enabledControl)
             return;
-        Vector2 moveData = inputActionMove.ReadValue<Vector2>();
+        Vector2 moveData = AndroidHud.Active ? TouchMove : inputActionMove.ReadValue<Vector2>();
         if (moveData.x == 0 && moveData.y == 0)
         {
             //播放动画
@@ -328,10 +357,16 @@ public class ControlForGameBase : BaseControl
 
     /// <summary>
     /// 空格(Jump)按下:满足「已解锁 + 非冷却 + 非突进中」时,沿当前朝向发起一次突进。
-    /// 突进距离 = 空格突进研究等级 * dashDistancePerLevel(1/2/3级=1/2/3单位),在 dashDuration 内完成,非瞬移。
+    /// 突进距离 = 空格突进研究等级 * dashDistancePerLevel，在 dashDuration 内完成。
     /// </summary>
     /// <param name="callback">输入回调上下文</param>
     public void HandleForDashDown(CallbackContext callback)
+    {
+        TryDash();
+    }
+
+    /// <summary>触控和空格共用一次突进判定与启动逻辑。</summary>
+    internal void TryDash()
     {
         if (!enabledControl)
             return;
@@ -346,6 +381,16 @@ public class ControlForGameBase : BaseControl
         //冷却中:不响应
         if (_dashCdRemain > 0)
             return;
+        if (AndroidHud.Active)
+        {
+            if (!AndroidHud.CanInteract)
+                return;
+            // 同帧拖动与按下突进时，朝向可能尚未在 FixedUpdate 刷新。
+            if (TouchMove != Vector2.zero)
+                dashFacing = new Vector3(TouchMove.x, 0, TouchMove.y).normalized;
+            TouchTarget = null;
+            ShowInteractionUI(false);
+        }
         float dashDistance = dashLevel * dashDistancePerLevel;
         dashSpeed = dashDistance / dashDuration;
         dashTimer = 0;
@@ -416,6 +461,8 @@ public class ControlForGameBase : BaseControl
     {
         isDashing = false;
         dashTimer = 0;
+        if (AndroidHud.Active)
+            timeUpdateForInteraction = timeMaxForInteraction;
         //停止新增残影(已生成的各自淡出);用 backing field 避免仅为停止而创建生成器
         if (_dashGhost != null) _dashGhost.StopSpawn();
         PlayAnimForControlTarget(SpineAnimationStateEnum.Idle);
@@ -447,13 +494,60 @@ public class ControlForGameBase : BaseControl
 
     #endregion
 
-    /// <summary>
-    /// 处理交互
-    /// </summary>
+    #region 触控与场景交互
+
+    /// <summary>切后台或界面接管输入时清掉长按和位移，保留已经开始的冷却。</summary>
+    internal void CancelTouchControl()
+    {
+        TouchMove = Vector2.zero;
+        TouchTarget = null;
+        timeUpdateForInteraction = timeMaxForInteraction;
+        if (!enabledControl)
+            return;
+        CancelDash();
+        ShowInteractionUI(false);
+        PlayAnimForControlTarget(SpineAnimationStateEnum.Idle);
+        AudioHandler.Instance.StopLoopSound(AudioEnum.sound_walk_1);
+    }
+
+    /// <summary>重叠时优先保留上次显示的有效目标，离开后再找最近的有效交互体。</summary>
+    private Collider FindTouchTarget(Vector3 position)
+    {
+        var hits = RayUtil.OverlapToSphere(position, 0.1f, 1 << LayerInfo.Interaction);
+        Collider nearest = null;
+        float bestDistance = float.MaxValue;
+        foreach (var hit in hits)
+        {
+            if (hit == null || GetInteractionEnum(hit.gameObject) == ControlInteractionEnum.None)
+                continue;
+            if (hit == TouchTarget)
+                return hit;
+            float distance = (hit.bounds.center - position).sqrMagnitude;
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                nearest = hit;
+            }
+        }
+        return nearest;
+    }
+
+    /// <summary>松开时重新检测，目标变化或走出交互范围则撤销本次操作。</summary>
+    internal void ConfirmTouchTarget(Collider pressed)
+    {
+        if (!enabledControl || !AndroidHud.CanInteract || isDashing || pressed == null || pressed != TouchTarget)
+            return;
+        var creature = GameControlHandler.Instance.manager.controlTargetForCreature;
+        if (FindTouchTarget(creature.transform.position) == pressed)
+            Interact(pressed);
+    }
+
+    /// <summary>处理交互。</summary>
     public void HandleForInteraction()
     {
-        if (!enabledControl)
+        if (!enabledControl || (AndroidHud.Active && (isDashing || !AndroidHud.CanInteract)))
         {
+            TouchTarget = null;
             ShowInteractionUI(false);
             return;
         }
@@ -462,6 +556,12 @@ public class ControlForGameBase : BaseControl
         {
             timeUpdateForInteraction = 0;
             var controlTarget = GameControlHandler.Instance.manager.controlTargetForCreature;
+            if (AndroidHud.Active)
+            {
+                TouchTarget = FindTouchTarget(controlTarget.transform.position);
+                ShowInteractionUI(TouchTarget != null, TouchTarget != null ? TouchTarget.gameObject : null);
+                return;
+            }
             var allHit = RayUtil.OverlapToSphere(controlTarget.transform.position, 0.1f, 1 << LayerInfo.Interaction);
             if (allHit.Length > 0)
             {
@@ -483,12 +583,14 @@ public class ControlForGameBase : BaseControl
     }
 
 
+    /// <summary>按下 E 时保持原输入流程，抬起时触发交互。</summary>
     public void HandleForUseEDown(CallbackContext callback)
     {
         if (!enabledControl)
             return;
     }
 
+    /// <summary>键鼠保留 E 抬起时取首个命中物体的规则。</summary>
     public void HandleForUseEUp(CallbackContext callback)
     {
         if (!enabledControl)
@@ -497,7 +599,12 @@ public class ControlForGameBase : BaseControl
         var allHit = RayUtil.OverlapToSphere(controlTarget.transform.position, 0.1f, 1 << LayerInfo.Interaction);
         if (allHit.Length <= 0)
             return;
-        var firstHit = allHit[0];
+        Interact(allHit[0]);
+    }
+
+    /// <summary>键盘和触控使用同一交互分发，保留命中实例、初始化参数和退出路径。</summary>
+    private void Interact(Collider firstHit)
+    {
         var interactionEnum = GetInteractionEnum(firstHit.gameObject);
         //按E命中有效互动物体时播放互动音效
         if (interactionEnum != ControlInteractionEnum.None)
@@ -560,6 +667,13 @@ public class ControlForGameBase : BaseControl
             var controlTarget = GameControlHandler.Instance.manager.controlTargetForCreature;
             controlTargetForInteraction = controlTarget.transform.Find("Interaction").gameObject;
             interactionText = controlTarget.transform.Find("Interaction/InteractionText").GetComponent<TextMeshPro>();
+            // 触屏保留头顶提示框和设施名称，移除框内的键盘 E 提示。
+            if (AndroidHud.Active)
+            {
+                var key = controlTargetForInteraction.transform.Find("InteractionBtnText");
+                if (key != null && key.TryGetComponent<TextMeshPro>(out var caption))
+                    caption.text = "!";
+            }
         }
         if (controlTargetForInteraction == null)
         {
@@ -647,4 +761,5 @@ public class ControlForGameBase : BaseControl
         }
         return TextHandler.Instance.GetTextById(textId);
     }
+    #endregion
 }

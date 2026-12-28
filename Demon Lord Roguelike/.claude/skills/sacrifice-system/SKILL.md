@@ -61,7 +61,7 @@ CreatureSacrificeLogic (BaseGameLogic)   献祭玩法逻辑
     │  EventForSelectCreature(选祭品) → GetFodderPositions 整圈平均分布(360°/count)并以祭坛正前方(-90°)居中摆放祭品模型(数量变化时整圈重新居中旋转)
     │  StartSacrifice(): ① CreatureUtil.GetSacrificeSuccessRate 算成功率 → ② 掷骰 isSuccess
     │                    → ③ 失败立即 SettleSacrificeData(false) 结算并落盘(防玩家中途退出规避祭品消耗/保底重刷)
-    │                    → ④ 播放生物/粒子/摄像机动画 → ⑤ 动画结束回调 OnSacrificeAnimEnd(isSuccess)
+    │                    → ④ PlaySacrificeAnimation 同步播放生物、粒子和镜头，点击可加速 → ⑤ 正常播完调用 OnSacrificeAnimEnd(isSuccess)
     │  SettleSacrificeData(isSuccess): 仅数据结算(不做界面跳转/提示),返回加点数(失败=0)
     │      - 祭品: RemoveAllEquipToBackpack() 退装备 → RemoveBackpackCreature() 移除
     │      - 成功: attributePoint = targetCreature.UpLevelForSacrifice()(返回加点数,不再自动加属性) + 清空 sacrificePityRate
@@ -255,7 +255,11 @@ UICreatureAddAttribute (BaseUIComponent)   升级加点(成功后弹出)
 不同 id 祭品成功率由研究 `UnlockEnum.SacrificeDifferentIdRate` 驱动：改 `UserUnlockBean.GetUnlockSacrificeDifferentIdRate()`(每级系数)；公式如何应用(per-fodder/等级差修正叠加)改 `CreatureUtil.GetSacrificeFoddersRate`。
 
 ### 调祭坛动画 / 摄像机
-改 `CreatureSacrificeLogic` 的 `AnimForCreatureObjSacrfice` / `AnimForSacrficeEffect` / `AnimForSacrficeCamera` / `SetAltarEffect`。祭坛对象 `scenePrefab.objBuildingAltar`，粒子 `VFX_LightFire*` / `MagicArray`。
+`CreatureSacrificeLogic.PlaySacrificeAnimation` 用一条 DOTween 序列驱动祭品淡出、目标升降、镜头和粒子回调。原速下中心粒子延迟 2 秒，持续 3 秒。第 3.5 秒停发光流，第 5 秒隐藏光流并恢复法阵转速，再用 0.5 秒复位镜头和目标。
+
+确认后选择界面已关闭，逻辑层临时订阅 `InputActionUIEnum.Click` 的 `started`。全局输入锁或弹窗有效时忽略点击。首次有效点击后取消监听，将当前序列及法阵、光流和中心粒子的速度调至原速的 `SacrificeFastForwardSpeed` 倍（默认 6），不改全局时间。镜头和目标复位后在 LateUpdate 进入结果页，避免同帧点击落到加点按钮。
+
+仅主序列正常完成时调用 `OnSacrificeAnimEnd`。清场时先终止序列再销毁模型，完成与中断都要解除监听、复位镜头和粒子倍率，隐藏复用的中心粒子。调试时可在献祭测试中分别设置成功率为 100% 和 0%，核对正常播放、连点和再次献祭。
 
 ### 调祭品站位
 改 `CreatureSacrificeLogic.GetFodderPositions(count, centerPosition)`：沿整圈平均分布(相邻间隔 `360°/count`)，再以祭坛正前方 `centerAngle = -90°` 对整圈做居中偏移(`startAngle = centerAngle - step*(count-1)/2`，使角度中心落在 -90°)。`EventForSelectCreature` 每次选择变化都重算全部位置并经 `AnimForCreatureShow` 平滑移动，**数量变化时整圈重新居中旋转**(不会把第一个祭品固定钉在最下方)。`-90°` 经 `VectorUtil.GetCirclePosition` 映射为祭坛 -Z(屏幕最下方/朝镜头)。

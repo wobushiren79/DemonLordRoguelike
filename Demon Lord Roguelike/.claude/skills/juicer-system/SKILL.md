@@ -18,7 +18,7 @@ watched_files:
 
 ## 核心概念
 
-**魔汁机 (Juicer)** 是基地里的「魔物回收」设施：玩家研究解锁后，基地场景出现魔汁机建筑，走近按 **E 键**打开 `UICreatureJuicer`，从背包里**多选投入魔物**，点 **Start** 开始榨汁（把魔物"榨"成 1 个**魔汁**道具——携带汇总经验的消耗品，在魔物管理页喂给其他魔物加经验）。
+**魔汁机 (Juicer)** 是基地里的魔物回收设施。研究解锁后，玩家走近建筑，在 PC 按 **E 键**或在 Android 点按 **魔汁机** 打开 `UICreatureJuicer`。从背包多选魔物后点 **Start**，可得到一个携带汇总经验的魔汁道具，在魔物管理页给其他魔物增加经验。
 
 > **术语**：面向玩家统一叫「魔汁机」，代码用 `Juicer`/`CreatureJuicer`。项目里 ScenePrefab 旧注释「榨汁机」已统一为「魔汁机」，二者同义。
 
@@ -36,7 +36,7 @@ watched_files:
 ```
 基地场景魔汁机建筑 objBuildingJuicer
   (子物体交互碰撞体命名 JuicerInteraction, 层 LayerInfo.Interaction)
-  └─ 玩家靠近按 E → ControlForGameBase.HandleForUseEUp
+  └─ 靠近后松开 E 或点按 Android 的「魔汁机」按钮 → ControlForGameBase.Interact
        case ControlInteractionEnum.JuicerInteraction (=9)
        → UIHandler.OpenUIAndCloseOther<UICreatureJuicer>(ui =>
              ui.actionForExit = () => OpenUIAndCloseOther<UIBaseMain>())
@@ -78,7 +78,7 @@ watched_files:
 
 ### 2.5 魔物投入/跳出动画（ScenePrefabForBase，`#region 魔汁机`）
 
-选择/取消选择魔物时的场景表现，与升阶 `BuildingVatAnimForStart` 素材跳 vat 同套路（复用 `objVatMaterialCreature` Spine 模板，临时实例播完即毁）：
+选择或取消选择魔物时，魔汁机用 `objVatMaterialCreature` 模板创建临时 Spine 实例，动画结束后销毁。进阶素材动画由 `VatAscendAnimation` 单独管理。
 
 - **投料点**：场景 prefab 中 `Juicer/DropPoint` 空节点（本地 (0,1,0)，编辑器可微调）；`GetBuildingJuicerDropPosition()` 查找并缓存（字段 `tfJuicerDropPoint`），节点缺失时兜底为建筑上方 1 米
 - `BuildingJuicerAnimForCreatureJumpIn(creatureData, actionForComplete=null)`：**投入**——投料点旁随机一侧、上方0.3~0.5米生成(缩放0.8、随机Z角) → `DOJump` 跳入投料点(0.75s,跳高0.8) + `DOScale` 缩到0.2 + `DORotate` 转360° + 后半程 `skeleton.SetColor` 淡出；入机瞬间 `PlaySoundRandom(sound_knock_3, sound_knock_5)` 随机敲击音效 + `BuildingJuicerPunch()` 机器抖动(吞入反馈) → 销毁
@@ -91,7 +91,8 @@ watched_files:
 - `ControlInteractionEnum.JuicerInteraction = 9`（`GameStateEnum.cs`）
 - 提示文本 textId = `2000 + (int)枚举值` = **2009** = "魔汁机"（`GetInteractionEnumName`）
 - 交互物体 GameObject **必须命名 `JuicerInteraction`**：`GetInteractionEnum` 用 `Enum.TryParse` 取下划线前段与枚举名匹配
-- `HandleForUseEUp` 的 `case JuicerInteraction`：直接 `OpenUIAndCloseOther<UICreatureJuicer>`，注入 `actionForExit = () => OpenUIAndCloseOther<UIBaseMain>()`（场景交互开的界面退出回场景，不回 UIBaseCore；与成就/容器同口径）
+- PC 的 `HandleForUseEUp` 保留 E 键松开时取首个命中物体的规则。Android 横屏由 `AndroidBaseControls` 提供左下浮动摇杆和右侧交互按钮。按钮显示当前设施名，按下时记录目标，松开时 `ConfirmTouchTarget` 再检查距离和目标，换目标或走远即取消。
+- 两端共用 `ControlForGameBase.Interact`。命中 `JuicerInteraction` 时直接打开 `UICreatureJuicer`，由 `actionForExit` 返回基地 `UIBaseMain`。触控突进与空格共用 `TryDash` 的研究、冷却、障碍检测和起步冲击、残影效果。突进期间隐藏交互按钮，结束后重新检测附近设施。
 
 ### 4. 榨汁 UI（UICreatureJuicer : BaseUIComponent）
 
@@ -186,7 +187,7 @@ watched_files:
 | 逻辑入口 | Assets/Scripts/Component/Handler/GameHandler.cs (`StartCreatureJuicer(List, long addCrystalNum = 0)`) |
 | 建筑出现+投入/跳出动画+榨汁流程演出 | Assets/Scripts/Component/Game/Scene/ScenePrefabForBase.cs (`#region 魔汁机`，含 BuildingJuicerAnimForCreatureJumpIn/JumpOut/BuildingJuicerPunch 及 BuildingJuicerProcessBegin/AnimForHammer/AnimForEssenceDrop/ProcessEnd) |
 | 投料点/流程节点 | BaseScene.prefab 中 `Juicer/DropPoint`(本地(0,1,0))、`Juicer/JuicerHammer`、`Juicer/JuicerHammer/JuicerBlood`、`Juicer/JuicerBloodPS`(血液喷溅,锤击播放)、`Juicer/JuicerBottle(/Juicer)`、`Juicer/JuicerHole`(本地(0,0.314,0))、`Juicer/JuicerEssenceDrop`(精华水滴,大小/贴图编辑器调) |
-| E键交互 | Assets/Scripts/Component/Game/Control/ControlForGameBase.cs (`HandleForUseEUp`) |
+| 魔汁机场景交互 | Assets/Scripts/Component/Game/Control/ControlForGameBase.cs（`Interact`）和同目录 AndroidBaseControls.cs |
 | 枚举 | Assets/Scripts/Enums/GameStateEnum.cs (`UnlockEnum.Juicer/JuicerNum/JuicerCrystalExp` / `ControlInteractionEnum.JuicerInteraction`) |
 | 镜头 | Assets/Scripts/Component/Handler/CameraHandler.cs (`SetJuicerCamera`→CV_Juicer；`GetBaseSceneCamera`/`FocusJuicerCameraOnHole`/`RestoreJuicerCameraFocus`/`ShakeJuicerCamera`) |
 | 投入上限 | Assets/Scripts/Bean/Game/UserUnlockBean.cs (`GetUnlockJuicerCreatureMax`) · UserLimmitBean.cs (`juicerCreatureMax`) |

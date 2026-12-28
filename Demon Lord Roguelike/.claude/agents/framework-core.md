@@ -22,6 +22,7 @@ watched_files:
 - **BaseHandler\<T, M\>** - Handler-Manager 配对模式基类
 - **BaseComponent / BaseUIComponent** - 组件基类
 - **BaseUIInit / BaseUIView** - UI 初始化与视图基类
+- **UIHandler / PopupShowView** - 安卓 Player 由 UI 容器传入新输入系统的触点，框架复用点击反馈并提供气泡坐标。框架层不引用游戏层触控组件，桌面沿用鼠标路径。
 - **BaseControl / EffectBase** - 控制与特效基类
 - **BaseObservable / IBaseObserver** - 观察者模式
 - **AfterimageGhostBase + Mesh/SkinnedMesh/Sprite 变体** - 通用残影(afterimage/虚影拖尾)效果（Component/Other/）：基类封装对象池 + 生成节奏(StartSpawn(count,duration)) + 淡出 + 清理(ClearAll)，子类按渲染类型实现快照差异（网格快照 Spine/静态/程序化 · SkinnedMeshRenderer 用 BakeMesh · SpriteRenderer 复制精灵）。框架层纯 UnityEngine 依赖，不耦合游戏/ Spine

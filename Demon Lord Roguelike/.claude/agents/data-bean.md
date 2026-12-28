@@ -30,6 +30,8 @@ Bean/
 └── 特殊: TileBean
 ```
 
+框架手写扩展 `LanguageBeanPartial.cs` 中的 `LanguageCfg.GetInitialLanguage()` 在安卓 Player 读取设备语言，桌面与编辑器沿用 Steam 语言检测。没有匹配时回退英语。`GameConfigBean.GetLanguage()` 仍优先使用已保存的语言，无需改动存档或自动生成的 Bean。
+
 ### 游戏层 Bean
 ```
 Bean/

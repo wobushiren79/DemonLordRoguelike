@@ -72,11 +72,13 @@ SpriteAtlas:
     - 87415412f04cc0b409960d31c14c40e7: 21300000
     - 7b246b2253157b24196d034701eaa9eb: 21300000
     - 22533e22a699ef546bac027b28baf41c: 21300000
+    - f1fc10320bb3d90449bc95698e33cd28: 21300000
     - ece8fb3254e0a8e49b140dbbee7f2aa1: 21300000
     - 92290342b31f8784480a2fb503b28eed: 21300000
     - e09b9542cfbf4da4cab41172e829aaa4: 21300000
     - c49e6d6296fccac478e57902fb2da82a: 21300000
     - 20f005926219e79409119120fe21ab93: 21300000
+    - 165dc7038bf34ad49b9f72c09219db45: 21300000
     - c91695138b58dd849a9b6ff16ec9f61c: 21300000
     - 96e06283ca4f1354193c92dacb729b39: 21300000
     - 867330b3ae368374b8fda793c63287f9: 21300000
@@ -86,6 +88,7 @@ SpriteAtlas:
     - 3282ea04ec9f41646a899d941a871c14: 21300000
     - 2dddcb14140f4fd4b879b0117f760d84: 21300000
     - 5f5345242d5f37d43976440d55326793: 21300000
+    - 74a14824e40c9874ea7b96ab99b03de4: 21300000
     - 4441f544f661d0a419f76c4225c16c7b: 21300000
     - 535a6ba4a5712cd4cb552a136b74b3d9: 21300000
     - b2277d150eb2a944e8ccdf7e9f6667a9: 21300000
@@ -155,6 +158,7 @@ SpriteAtlas:
     - 8bf22fbb241cc0449a5ac4c5033dabdf: 21300000
     - e721f9cb18e697b438ff0cb311513634: 21300000
     - 6a52c6db5bfb7b44f9e123ec6fe43447: 21300000
+    - 495fe60c0c5c0cb4cbb7bd09ba53eb0d: 21300000
     - ad1143ac3ef533a47bdbecc123f56f00: 21300000
     - ce55b5acc71a55642b1aded44a10cb48: 21300000
     - 003526dc8e477e042b74e6f63c3fba4b: 21300000
@@ -210,11 +214,13 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 87415412f04cc0b409960d31c14c40e7, type: 3}
   - {fileID: 21300000, guid: 7b246b2253157b24196d034701eaa9eb, type: 3}
   - {fileID: 21300000, guid: 22533e22a699ef546bac027b28baf41c, type: 3}
+  - {fileID: 21300000, guid: f1fc10320bb3d90449bc95698e33cd28, type: 3}
   - {fileID: 21300000, guid: ece8fb3254e0a8e49b140dbbee7f2aa1, type: 3}
   - {fileID: 21300000, guid: 92290342b31f8784480a2fb503b28eed, type: 3}
   - {fileID: 21300000, guid: e09b9542cfbf4da4cab41172e829aaa4, type: 3}
   - {fileID: 21300000, guid: c49e6d6296fccac478e57902fb2da82a, type: 3}
   - {fileID: 21300000, guid: 20f005926219e79409119120fe21ab93, type: 3}
+  - {fileID: 21300000, guid: 165dc7038bf34ad49b9f72c09219db45, type: 3}
   - {fileID: 21300000, guid: c91695138b58dd849a9b6ff16ec9f61c, type: 3}
   - {fileID: 21300000, guid: 96e06283ca4f1354193c92dacb729b39, type: 3}
   - {fileID: 21300000, guid: 867330b3ae368374b8fda793c63287f9, type: 3}
@@ -224,6 +230,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 3282ea04ec9f41646a899d941a871c14, type: 3}
   - {fileID: 21300000, guid: 2dddcb14140f4fd4b879b0117f760d84, type: 3}
   - {fileID: 21300000, guid: 5f5345242d5f37d43976440d55326793, type: 3}
+  - {fileID: 21300000, guid: 74a14824e40c9874ea7b96ab99b03de4, type: 3}
   - {fileID: 21300000, guid: 4441f544f661d0a419f76c4225c16c7b, type: 3}
   - {fileID: 21300000, guid: 535a6ba4a5712cd4cb552a136b74b3d9, type: 3}
   - {fileID: 21300000, guid: b2277d150eb2a944e8ccdf7e9f6667a9, type: 3}
@@ -293,6 +300,7 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 8bf22fbb241cc0449a5ac4c5033dabdf, type: 3}
   - {fileID: 21300000, guid: e721f9cb18e697b438ff0cb311513634, type: 3}
   - {fileID: 21300000, guid: 6a52c6db5bfb7b44f9e123ec6fe43447, type: 3}
+  - {fileID: 21300000, guid: 495fe60c0c5c0cb4cbb7bd09ba53eb0d, type: 3}
   - {fileID: 21300000, guid: ad1143ac3ef533a47bdbecc123f56f00, type: 3}
   - {fileID: 21300000, guid: ce55b5acc71a55642b1aded44a10cb48, type: 3}
   - {fileID: 21300000, guid: 003526dc8e477e042b74e6f63c3fba4b, type: 3}
@@ -347,11 +355,13 @@ SpriteAtlas:
   - ui_border_11
   - ui_slider_12
   - ui_slider_8
+  - ui_vat_victory_star
   - ui_fastforward_02
   - ui_creature_attribute_1
   - ui_creature_attribute_6
   - ui_class_1
   - ui_class_2
+  - ui_vat_victory_ring
   - ui_line_1
   - ui_card_bg_2
   - ui_border_8
@@ -361,6 +371,7 @@ SpriteAtlas:
   - ui_core_4
   - ui_border_9
   - ui_creature_star_2
+  - ui_vat_victory_wing
   - ui_class_9
   - ui_border_19
   - ui_border_22
@@ -430,6 +441,7 @@ SpriteAtlas:
   - ui_relationship_1
   - ui_relationship_2
   - ui_creature_attribute_7
+  - ui_vat_victory_rays
   - ui_class_12
   - ui_equip_3
   - ui_border_17

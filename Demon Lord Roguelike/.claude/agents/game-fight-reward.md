@@ -61,6 +61,7 @@ watched_files:
 - **UIViewFightSettlementItem** - 单生物统计 cell（6 条进度条 + 内嵌 `UIViewCreatureCardItem`：`SetCardData` 走卡片自身 `SetData(creatureData, CardUseStateEnum.Show)`，与其他场景卡片表现一致含悬浮详情；名字用行内 `ui_Name_TextMeshProUGUI`，字段名勿改成 `ui_Name` 会与卡片内部 Name 节点撞名）
 - **UIViewFightSettlementItemProgress** - 单条进度条组件
 - **UIRewardSelect** - BOSS 通关领奖界面（默认 4 箱：落地动画播完**首箱保底自动开**并直接入账(不占选择次数)，**开箱播完才显示 UI**，玩家从剩余宝箱选择 + 跳过预览），唯一发奖 UI；`rewardSelectData.isAutoOpenFirstBox=false`（挑战100勇士全手动开箱）时跳过首箱保底自动开，落地动画播完直接显示 UI 全手动开箱
+  - 安卓与编辑器触控预览由底层 `RewardTouch` 在单指抬起时投射宝箱射线。跳过按钮、弹窗和遮罩优先。桌面默认仍由 `InputActionUIEnum.Click` 走鼠标射线。两条路径共用 `OnClickForSelectBox` 的宝箱状态检查、次数和奖励入账逻辑，避免一次触摸同时触发鼠标选择。
 
 ### 流程逻辑（各模式结算差异）
 - **GameFightLogicConquer** - 征服模式，多关卡 run 的领奖流程（BOSS 关通关领奖，4箱首箱保底）

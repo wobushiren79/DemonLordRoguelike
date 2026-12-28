@@ -153,9 +153,9 @@ public partial class GameTestEditor
 
     #region 场景编辑-快照
     /// <summary>
-    /// 点击开始场景编辑测试时调用：清旧快照与泄漏备份，标记等待战斗场景加载完成后拍摄初始快照
+    /// 手动或自动启动场景编辑后清理旧备份，等待新战斗场景加载完成再拍摄快照。
     /// </summary>
-    private void BeginSceneEditSession()
+    private static void BeginSceneEditSession()
     {
         RegisterSceneEditCallback();
         DestroySceneEditBackup();
@@ -168,9 +168,9 @@ public partial class GameTestEditor
     }
 
     /// <summary>
-    /// 注册编辑器轮询与 Play 状态回调(幂等)
+    /// 注册与 Inspector 实例生命周期无关的轮询和 Play 状态回调。
     /// </summary>
-    private void RegisterSceneEditCallback()
+    private static void RegisterSceneEditCallback()
     {
         if (sceneEditCallbackRegistered) return;
         sceneEditCallbackRegistered = true;
@@ -179,9 +179,9 @@ public partial class GameTestEditor
     }
 
     /// <summary>
-    /// 编辑器轮询：等待战斗场景与防守核心就绪后拍摄初始快照(此时场景位置/道路/Details 均已处理完, 才是最终初始状态)
+    /// 等待战斗场景与防守核心就绪后拍摄初始快照，刷新当前打开的测试面板。
     /// </summary>
-    private void OnSceneEditUpdate()
+    private static void OnSceneEditUpdate()
     {
         if (!sceneEditPendingSnapshot) return;
         if (!Application.isPlaying)
@@ -193,13 +193,14 @@ public partial class GameTestEditor
         //旧场景尚未被替换时继续等待(重进战斗时先卸载旧场景再加载新场景)
         if (sceneObj == null || sceneObj == sceneEditPrevSceneObj) return;
         CaptureSceneEditSnapshot(sceneObj);
-        Repaint();
+        foreach (var editor in Resources.FindObjectsOfTypeAll<GameTestEditor>())
+            editor.Repaint();
     }
 
     /// <summary>
     /// Play 状态变化：退出 Play 时销毁备份快照(HideAndDontSave 物体需手动清理)
     /// </summary>
-    private void OnSceneEditPlayModeChanged(PlayModeStateChange state)
+    private static void OnSceneEditPlayModeChanged(PlayModeStateChange state)
     {
         if (state == PlayModeStateChange.ExitingPlayMode)
         {
@@ -215,7 +216,7 @@ public partial class GameTestEditor
     /// </summary>
     /// <param name="fightSceneId">输出当前战斗的场景 ID(读不到为 0)</param>
     /// <param name="requireFightReady">是否要求防守核心已创建</param>
-    private GameObject GetSceneEditFightScene(out long fightSceneId, bool requireFightReady)
+    private static GameObject GetSceneEditFightScene(out long fightSceneId, bool requireFightReady)
     {
         fightSceneId = 0;
         if (!Application.isPlaying || WorldHandler.Instance == null) return null;
@@ -230,7 +231,7 @@ public partial class GameTestEditor
     /// <summary>
     /// 拍摄场景快照：在未激活的层级中克隆整个场景，避免备份组件执行启停逻辑，并记录场景预制资产路径
     /// </summary>
-    private void CaptureSceneEditSnapshot(GameObject sceneObj)
+    private static void CaptureSceneEditSnapshot(GameObject sceneObj)
     {
         DestroySceneEditBackup();
         // 克隆时就保持层级未激活，防止备份水洼的反射组件抢占并清除运行中场景的全局反射。
@@ -267,7 +268,7 @@ public partial class GameTestEditor
     /// <summary>
     /// 销毁备份快照
     /// </summary>
-    private void DestroySceneEditBackup()
+    private static void DestroySceneEditBackup()
     {
         if (sceneEditBackup != null)
         {
@@ -279,7 +280,7 @@ public partial class GameTestEditor
     /// <summary>
     /// 清扫泄漏的备份快照(域重载后字段引用丢失但 HideAndDontSave 物体可能残留, 按名字后缀+hideFlags 识别)
     /// </summary>
-    private void SweepLeakedSceneEditBackups()
+    private static void SweepLeakedSceneEditBackups()
     {
         var allObjects = Resources.FindObjectsOfTypeAll<GameObject>();
         for (int i = 0; i < allObjects.Length; i++)

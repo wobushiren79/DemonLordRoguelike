@@ -212,6 +212,14 @@ public partial class CameraHandler
         return SetCameraForBaseScene(priority, isEnable, "CV_CreatureVat");
     }
 
+    /// <summary>复用当前容器的虚拟镜头，仅在出舱演出期间设置特写权重。</summary>
+    public CameraVatCloseUp GetVatCloseUp(CinemachineCamera camera)
+    {
+        if (camera == null) return null;
+        return camera.TryGetComponent<CameraVatCloseUp>(out var closeUp)
+            ? closeUp : camera.gameObject.AddComponent<CameraVatCloseUp>();
+    }
+
     /// <summary>
     /// 设置扭蛋机摄像头
     /// </summary>

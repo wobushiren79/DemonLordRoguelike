@@ -308,7 +308,7 @@ public class GameFightLogic : BaseGameLogic
         selectCreatureCard = null;
 
         //退出删除模式时还原光标
-        if (wasInDestroyMode)
+        if (wasInDestroyMode && !AndroidHud.Active)
         {
             UIHandler.Instance.SetCursorDef();
         }
@@ -323,6 +323,9 @@ public class GameFightLogic : BaseGameLogic
     /// </summary>
     public void UpdateGameForSelectCreature(float updateTime)
     {
+        // 手机仅在棋盘触点有效时预览，禁止读取上一次鼠标位置。
+        if (AndroidHud.Active)
+            return;
         //如果有选中的物体
         if (HasSelectData())
         {
@@ -578,7 +581,9 @@ public class GameFightLogic : BaseGameLogic
         ClearSelectData();
         //设置选择的预制
         selectCreatureDestory = CreatureHandler.Instance.manager.GetCreatureSelectDestroy();
-        selectCreatureDestory.gameObject.SetActive(true);
+        selectCreatureDestory.gameObject.SetActive(!AndroidHud.Active);
+        if (AndroidHud.Active)
+            return;
         //切换鼠标光标为删除图标
         UIHandler.Instance.SetCursorByIconName(SpriteAtlasTypeEnum.UI, "ui_dead_2", pixelScale: 5);
     }
@@ -610,6 +615,8 @@ public class GameFightLogic : BaseGameLogic
         ClearSelectData();
         selectCreatureCard = targetView;
         selectCreature = CreatureHandler.Instance.CreateDefenseCreature(targetView.cardData.creatureData);
+        if (AndroidHud.Active)
+            selectCreature.SetActive(false);
         //选择魔物卡牌时播放卡片音效(音量放大 1.5 倍由配置表 volume_scale 控制)
         AudioHandler.Instance.PlaySound(AudioEnum.sound_card_1);
         EventHandler.Instance.TriggerEvent(EventsInfo.GameFightLogic_SelectCard, selectCreatureCard);
@@ -664,6 +671,8 @@ public class GameFightLogic : BaseGameLogic
         //设置生物进入战斗状态
         selectCreatureCard.cardData.creatureData.creatureState = CreatureStateEnum.Fight;
         //创建战斗生物数据
+        if (AndroidHud.Active)
+            selectCreature.SetActive(true);
         CreatureHandler.Instance.CreateDefenseCreatureEntity(selectCreature, selectCreatureCard.cardData.creatureData, selectTargetPos);
         //放置魔物特效：魔王(防守核心)处播放消耗魔力粒子
         if (coreCreature != null && coreCreature.creatureObj != null)

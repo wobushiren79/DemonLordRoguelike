@@ -8,6 +8,7 @@ watched_files:
   - Assets/Scripts/Component/Manager/CameraManager.cs
   - Assets/Scripts/Component/Handler/CameraHandler.cs
   - Assets/Scripts/Component/Game/Camera/CameraDoomCouncilLimits.cs
+  - Assets/Scripts/Component/Game/Camera/CameraVatCloseUp.cs
 ---
 
 # 摄像机系统 (Camera System) 开发代理
@@ -21,6 +22,7 @@ watched_files:
 - **CameraManager** - 摄像机资源管理 [FrameWork/Scripts/Component/Manager/CameraManager.cs](Assets/FrameWork/Scripts/Component/Manager/CameraManager.cs)
 
 ### 游戏摄像机
+- 进阶落地特写由 `CameraHandler.GetVatCloseUp` 为当前 `CV_CreatureVat` 取得 `CameraVatCloseUp` 扩展。`FrameSubject` 以落地轮廓确定焦点、取景高度和混合权重，在 `Finalize` 阶段只改本帧的视场角与位置修正。保留 Follow、LookAt 和原始镜头设置，演出结束或中断时权重归零。
 - [Scripts/Component/Manager/CameraManager.cs](Assets/Scripts/Component/Manager/CameraManager.cs)
 - [Scripts/Component/Handler/CameraHandler.cs](Assets/Scripts/Component/Handler/CameraHandler.cs)
 - 战斗开场 `InitFightSceneCamera(fightData)` 按场地配置选择横向锚点，平原 `FightScene_Plain_1.prefab` 取 X=5，默认 X=3。原始开场目标为 `(openingX,0,3)`，经 `ControlForGameFight.ClampCameraTargetPosition` 按 `FightScene.camera_move_limit` 钳制；默认实际相机世界 X=[3,8]、Z=[-4.5,-1]，竞技场 50001 的 Z=[-4,-1]，与输入限位一致。

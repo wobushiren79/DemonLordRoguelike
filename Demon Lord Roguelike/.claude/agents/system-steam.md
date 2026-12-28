@@ -3,6 +3,7 @@ name: system-steam
 description: Steam平台集成开发：Steamworks.NET、Steam排行榜、Steam创意工坊、Steam用户统计。
 tools: Read, Write, Edit, Glob, Grep, Bash
 watched_files:
+  - Assets/FrameWork/Scripts/Bean/MVC/LanguageBeanPartial.cs
   - Assets/FrameWork/Scripts/Component/Handler/SteamHandler.cs
   - Assets/FrameWork/Scripts/BaseSystem/Steam/
   - Assets/FrameWork/Plugins/Steamworks.NET/
@@ -57,9 +58,9 @@ ISteam/
 
 | 消费方 | 调用 | 用途 |
 |--------|------|------|
-| 多语言初始化（[LanguageBeanPartial.cs](Assets/FrameWork/Scripts/Bean/MVC/LanguageBeanPartial.cs) `LanguageCfg.GetInitialLanguage()`） | `SteamManager.Initialized` + `SteamApps.GetCurrentGameLanguage()` | 新用户首次启动按 Steam 客户端语言推断默认语言（含 `chinese` → `cn`，否则 `en`），Steam 未连上回退 `cn` |
+| 多语言初始化（[LanguageBeanPartial.cs](Assets/FrameWork/Scripts/Bean/MVC/LanguageBeanPartial.cs) `LanguageCfg.GetInitialLanguage()`） | PC 和编辑器调用 `SteamManager.Initialized` 与 `SteamApps.GetCurrentGameLanguage()` | 按 Steam 客户端语言推断默认语言，未连上或未匹配时回退 `en` |
 
-> 在 Steam 类调用点务必做 `SteamManager.Initialized` 判断 + `try/catch`，保证非 Steam 环境（编辑器、Steam 未启动）也能优雅降级。
+> 安卓独立安装包（`UNITY_ANDROID && !UNITY_EDITOR`）在编译时排除上述 Steam 查询，改用 `Application.systemLanguage`，映射见[多语言指南](../skills/localization-system/SKILL.md#初始化策略)。运行中读取 `SteamManager.Initialized` 会按需创建管理器，可能经 `RestartAppIfNecessary` 触发 `Application.Quit()`。只在使用 Steam 的平台判断初始化状态并捕获异常。
 
 ### SDK 文件
 

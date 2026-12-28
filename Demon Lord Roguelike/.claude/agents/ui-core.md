@@ -20,6 +20,10 @@ watched_files:
 - **UIHandler** - UI 逻辑处理单例，统一 UI 入口
 - **UIManager** - UI 生命周期与资源管理
 
+### 安卓点击反馈与气泡定位
+- 安卓 Player 的 `UIHandler` 跳过桌面光标与旧输入轮询。UI 容器的 `AndroidInputSetup` 将按下的 `TouchControl` 传给 `HandleForTouchPress`，复用 `HandleForClick` 射线检测与通用按钮音效。实际按钮点击仍由 EventSystem 派发。
+- `PopupShowView.InitPosition` 在安卓使用 `UIHandler.TouchPosition` 统一计算局部坐标与轴心，跟随最近按下的手指。桌面及编辑器仍按原鼠标路径处理。
+
 ### UI 层级 (UITypeEnum)
 ```
 UIBase  (0) - 普通 UI    | 游戏主界面、功能界面

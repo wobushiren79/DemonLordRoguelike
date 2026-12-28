@@ -406,7 +406,9 @@ public class DoomCouncilBean : BaseBean
 
 - `ui_SuccessText`：显示「当前议案通过率」，文案取 UIText id `53014`（`当前议案通过率:{0}%`），通过 `string.Format(GetTextById(53014), MathUtil.GetPercentage(doomCouncilData.doomCouncilInfo.success_rate, 2))` 填充。
 - 通过率数据来源：`GameHandler.Instance.manager.GetGameLogic<DoomCouncilLogic>().doomCouncilData.doomCouncilInfo.success_rate`。
-- `ui_UIViewPressControlForGameBase`：与 UIBaseMain 同款基础操作按键提示组（W/A/S/D 移动、E 互动、Space 突进+CD 遮罩；议会场景同样走 `ControlForGameBase`，故 E/Space 显隐逻辑自动生效，详见 ui-components 的 UIViewPressControlForGameBase）。
+- PC 保留 `ui_UIViewPressControlForGameBase` 的 W/A/S/D 移动、E 交互和空格突进提示。
+- Android 横屏下，`OpenUI` 调用 `AndroidBaseControls.Bind`，隐藏键盘提示，将资源栏和 `ui_SuccessText` 移入安全区。左下浮动摇杆控制移动，右手可以同时点击交互或突进。普通议会沿用自己的退出流程，绑定时不传基地菜单回调。
+- 触控按下时记住当前交互体，松开时 `ControlForGameBase.ConfirmTouchTarget` 复查目标及距离，通过后与 E 键共用 `Interact`。讲台调用 `InteractPodium()`，议员调用 `InteractCouncilor(firstHit.gameObject)`。突进按钮与空格共用 `TryDash`、研究等级、冷却、场景边界和障碍检测，沿用 `Effect_BodySlam_1` 与残影。切换界面或失焦会停止移动和突进，保留已开始的冷却。
 
 ### UIDoomCouncilBill - 议会议案选择界面
 

@@ -21,6 +21,7 @@ watched_files:
 ## 职责范围
 
 ### 特效管理
+- **献祭升级**。游戏层 `EffectHandler.ShowSacrficeEffect` 启动祭品光流和 `Effect_Sacrfice_1`，将中心粒子实例回传给 `CreatureSacrificeLogic`。停发、隐藏和播放倍率跟随同一条献祭时间线。中心粒子按次启用，结束或中断后隐藏并恢复原速。详见 [献祭动画](../skills/sacrifice-system/SKILL.md#调祭坛动画--摄像机)。
 - **EffectHandler** - 特效逻辑处理 [FrameWork/Scripts/Component/Handler/EffectHandler.cs](Assets/FrameWork/Scripts/Component/Handler/EffectHandler.cs)
 - **EffectManager** - 特效资源管理 [FrameWork/Scripts/Component/Manager/EffectManager.cs](Assets/FrameWork/Scripts/Component/Manager/EffectManager.cs)
   - **加载/播放**：`GetEffect`(一次性)、`GetEffectForEnduring`(持久,按 res_name 取单例实例)——均实例化+入池+需预制挂 `EffectBase`。

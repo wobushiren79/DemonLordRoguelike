@@ -4,6 +4,7 @@ using Spine.Unity;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.VFX;
 using System.Threading.Tasks;
 
@@ -28,6 +29,12 @@ public class CreatureSacrificeLogic : BaseGameLogic
 
     //献祭摄像头
     public CinemachineCamera sacrificeCamera;
+
+    private const float SacrificeFastForwardSpeed = 6f;
+    private Sequence sacrificeAnimation;
+
+    #region 献祭流程
+    /// <summary>注册献祭事件并初始化祭坛和选择界面。</summary>
     public override void PreGame()
     {
         base.PreGame();
@@ -79,6 +86,7 @@ public class CreatureSacrificeLogic : BaseGameLogic
         UIHandler.Instance.OpenUIAndCloseOther<UICreatureSacrifice>();
     }
 
+    /// <summary>清理祭坛并返回生物管理界面。</summary>
     public override void EndGame()
     {
         base.EndGame();
@@ -87,13 +95,12 @@ public class CreatureSacrificeLogic : BaseGameLogic
     }
 
     /// <summary>
-    /// 开始献祭: 动画播放前先按成功率掷骰确定结果,动画结束后再做数据结算。
+    /// 献祭前掷骰一次，失败立即结算并保存，成功在动画播完后结算。点击只改变播放速度。
     /// </summary>
     public void StartSacrifice()
     {
-        float timeCenterDelay = 2;
-        float timeCenterLifetime = 3;
-        float timeReset = 0.5f;
+        if (sacrificeAnimation != null)
+            return;
 
         //计算本次献祭最终成功率(保底+祭品)并掷骰判定
         //测试模拟模式且开启手动成功率时, 直接使用手动指定的成功率, 否则按真实公式计算
@@ -120,31 +127,14 @@ public class CreatureSacrificeLogic : BaseGameLogic
         //关闭所有UI
         UIHandler.Instance.CloseAllUI();
 
-        //失败: 在播放动画前立即结算(消耗祭品+累积保底)并立即落盘,
-        //防止玩家在献祭动画期间强退,规避祭品消耗与保底累积后重新献祭
-        //(成功的结算延后到动画结束,以便在加点界面一并保存玩家手动分配的属性)
+        //失败在动画前落盘，避免中途退出规避祭品消耗。
         if (!isSuccess)
         {
             SettleSacrificeData(false);
         }
 
-        //开始播放献祭动画,同步播放魔法音效
         AudioHandler.Instance.PlaySound(AudioEnum.sound_magic_1);
-        //播放生物动画
-        AnimForCreatureObjSacrfice(listFodderCreatureObj, objTargetCreature, timeCenterDelay + timeCenterLifetime, timeReset, () =>
-        {
-
-        });
-        //播放粒子动画
-        AnimForSacrficeEffect(listFodderCreatureObj, timeCenterDelay, timeCenterLifetime, () =>
-        {
-
-        });
-        //播放摄像头动画,动画结束后做表现与收尾
-        AnimForSacrficeCamera(timeCenterDelay + timeCenterLifetime, timeReset, () =>
-        {
-            OnSacrificeAnimEnd(isSuccess);
-        });
+        PlaySacrificeAnimation(listFodderCreatureObj, isSuccess);
     }
 
     /// <summary>
@@ -217,7 +207,7 @@ public class CreatureSacrificeLogic : BaseGameLogic
     {
         if (isSuccess)
         {
-            //成功结算: 升级并立即落盘,返回本次可分配加点数
+            //成功先在内存升级，分配完属性点后再保存。
             int attributePoint = SettleSacrificeData(true);
             TriggerEvent(EventsInfo.CreatureSacrifice_SacrificeSuccess);
             //有可分配点数: 弹出属性加点界面手动加点,加点确认后再存档并返回
@@ -261,10 +251,11 @@ public class CreatureSacrificeLogic : BaseGameLogic
 
 
     /// <summary>
-    /// 清理数据
+    /// 中断未播完的献祭并清理生物模型，避免销毁后继续响应点击或触发结算。
     /// </summary>
     public override async Task ClearGame()
     {
+        sacrificeAnimation?.Kill();
         if (!listObjFodderCreatures.IsNull())
         {
             listObjFodderCreatures.ForEach((int index, GameObject itemData) =>
@@ -283,6 +274,7 @@ public class CreatureSacrificeLogic : BaseGameLogic
         }
         await base.ClearGame();
     }
+    #endregion
 
     #region  设置数据
 
@@ -487,101 +479,157 @@ public class CreatureSacrificeLogic : BaseGameLogic
         }
     }
 
-    /// <summary>
-    /// 动画-生物
-    /// </summary>
-    public void AnimForCreatureObjSacrfice(List<GameObject> listFodderCreatureObj, GameObject targetCreature, float timeAnim, float timeReset, Action actionForComplete)
+    /// <summary>共用一条献祭时间线，等当帧 UI 输入处理完再打开结果页。</summary>
+    private void PlaySacrificeAnimation(List<GameObject> fodders, bool isSuccess)
     {
-        listFodderCreatureObj.ForEach((int index, GameObject objItemCreature) =>
-        {
-            SkeletonAnimation creatureSpine = objItemCreature.transform.Find(spineChildTFName).GetComponent<SkeletonAnimation>();
-            creatureSpine.skeleton.SetColor(Color.white);
-            DOTween.
-            To(() => creatureSpine.skeleton.GetColor(),
-                x => creatureSpine.skeleton.SetColor(x),
-                new Color(1, 1, 1, 0),
-                timeAnim * 0.7f);
-        });
+        const float centerDelay = 2f;
+        const float centerLifetime = 3f;
+        const float duration = centerDelay + centerLifetime;
+        const float resetTime = 0.5f;
 
-        //被献祭生物漂浮再落下
-        Vector3 originPosition = targetCreature.transform.position;
-        DG.Tweening.Sequence animForSacrificeCreature = DOTween.Sequence();
-        animForSacrificeCreature.Append(targetCreature.transform
-            .DOMoveY(0.2f, timeAnim));
-        animForSacrificeCreature.Append(targetCreature.transform
-            .DOMove(originPosition, timeReset));
-        animForSacrificeCreature.OnComplete(() =>
+        var animation = DOTween.Sequence().SetUpdate(UpdateType.Late).SetAutoKill(true).SetLink(objTargetCreature);
+        sacrificeAnimation = animation;
+        AnimForCreatureObjSacrfice(animation, fodders, duration, resetTime);
+        AnimForSacrficeCamera(animation, duration, resetTime);
+        var effects = AnimForSacrficeEffect(animation, fodders, centerDelay, centerLifetime);
+
+        //确认弹窗在抬手时启动献祭，只接收之后新按下的鼠标或触屏输入。
+        var click = InputHandler.Instance.manager.GetInputUIData(InputActionUIEnum.Click);
+        void FastForward(InputAction.CallbackContext context)
         {
-            listFodderCreatureObj.ForEach((int index, GameObject objItemCreature) =>
+            var ui = UIHandler.Instance.manager;
+            if (!ui.CanInputActionStarted || ui.dialogList.Count > 0)
+                return;
+
+            click.started -= FastForward;
+            animation.timeScale = SacrificeFastForwardSpeed;
+            foreach (var (effect, rate) in effects)
             {
-                SkeletonAnimation creatureSpine = objItemCreature.transform.Find(spineChildTFName).GetComponent<SkeletonAnimation>();
-                creatureSpine.skeleton.SetColor(Color.white);
-                objItemCreature.SetActive(false);
-            });
-            actionForComplete?.Invoke();
+                if (effect != null)
+                    effect.playRate = rate * SacrificeFastForwardSpeed;
+            }
+        }
+
+        if (click != null)
+            click.started += FastForward;
+
+        animation.onKill += () =>
+        {
+            if (click != null)
+                click.started -= FastForward;
+            if (sacrificeAnimation == animation)
+                sacrificeAnimation = null;
+        };
+        animation.OnComplete(() =>
+        {
+            //失败时 EndGame 会立即清理模型，避免在完成回调里再次 Kill 本序列。
+            sacrificeAnimation = null;
+            OnSacrificeAnimEnd(isSuccess);
         });
     }
 
-    /// <summary>
-    /// 动画-粒子
-    /// </summary>
-    public void AnimForSacrficeEffect(List<GameObject> listFodderCreatureObj, float timeCenterDelay, float timeCenterLifetime, Action actionForComplete)
+    /// <summary>祭品淡出，目标生物升起并落回原位。</summary>
+    private void AnimForCreatureObjSacrfice(Sequence animation, List<GameObject> fodders, float duration, float resetTime)
     {
-        string CenterAngleSpeedName = "CenterAngleSpeed";
-        Vector3 originCenterAngleSpeed = VFXAltar.GetVector3(CenterAngleSpeedName);
-        VFXAltar.SetVector3(CenterAngleSpeedName, originCenterAngleSpeed * 10);
-        EffectHandler.Instance.ShowSacrficeEffect(listFodderCreatureObj, objTargetCreature.transform.position, timeCenterDelay, timeCenterLifetime, () =>
+        foreach (var fodder in fodders)
         {
-            VFXAltar.SetVector3(CenterAngleSpeedName, originCenterAngleSpeed);
-            listObjFodderCreatures.ForEach((int index, GameObject itemObj) =>
+            var spine = fodder.transform.Find(spineChildTFName).GetComponent<SkeletonAnimation>();
+            spine.skeleton.SetColor(Color.white);
+            animation.Insert(0f, DOTween.To(() => spine.skeleton.GetColor(),
+                color => spine.skeleton.SetColor(color), new Color(1, 1, 1, 0), duration * 0.7f));
+        }
+
+        var target = objTargetCreature.transform;
+        Vector3 origin = target.position;
+        animation.Insert(0f, target.DOMoveY(0.2f, duration));
+        animation.Insert(duration, target.DOMove(origin, resetTime));
+        animation.InsertCallback(duration + resetTime, () =>
+        {
+            foreach (var fodder in fodders)
             {
-                VisualEffect visualEffect = itemObj.GetComponentInChildren<VisualEffect>(true);
-                visualEffect.gameObject.SetActive(false);
-            });
-            actionForComplete?.Invoke();
+                var spine = fodder.transform.Find(spineChildTFName).GetComponent<SkeletonAnimation>();
+                spine.skeleton.SetColor(Color.white);
+                fodder.SetActive(false);
+            }
         });
     }
 
-    /// <summary>
-    /// 动画-献祭摄像头
-    /// </summary>
-    public void AnimForSacrficeCamera(float timeAnim, float timeReset, Action actionForComplete)
+    /// <summary>按献祭进度停止光流并还原法阵，记录各粒子的原速供加速和复位使用。</summary>
+    private List<(VisualEffect effect, float rate)> AnimForSacrficeEffect(Sequence animation, List<GameObject> fodders, float centerDelay, float centerLifetime)
     {
-        //播放摄像头动画
-        // 获取噪声组件
-        var cameraNoise = sacrificeCamera.GetComponent<CinemachineBasicMultiChannelPerlin>();
-        // 创建动画序列
-        float originalFOV = sacrificeCamera.Lens.FieldOfView;
-        float originalFrequencyGain = cameraNoise.FrequencyGain;
-        DG.Tweening.Sequence animForSacrificeCamera = DOTween.Sequence();
-        //开始抖动
-        animForSacrificeCamera.AppendCallback(() =>
-        {
-            cameraNoise.FrequencyGain = 1;
-        });
-        //拉近镜头 (改变FOV)
-        animForSacrificeCamera.Append(DOTween.To(
-            () => sacrificeCamera.Lens.FieldOfView,
-            x => sacrificeCamera.Lens.FieldOfView = x,
-            originalFOV - 20,
-            timeAnim
-            ).SetEase(Ease.InOutQuad));
-        //延迟后恢复原始FOV
-        animForSacrificeCamera.Append(DOTween.To(
-            () => sacrificeCamera.Lens.FieldOfView,
-            x => sacrificeCamera.Lens.FieldOfView = x,
-            originalFOV,
-            timeReset
-        ).SetEase(Ease.OutQuad));
-        //延迟后恢复原始抖动
-        animForSacrificeCamera.AppendCallback(() =>
-        {
-            cameraNoise.FrequencyGain = originalFrequencyGain;
-        });
+        const string angleSpeed = "CenterAngleSpeed";
+        var altar = VFXAltar;
+        var originalSpeed = altar.GetVector3(angleSpeed);
+        altar.SetVector3(angleSpeed, originalSpeed * 10);
 
-        animForSacrificeCamera.onComplete = () =>
+        var effects = new List<(VisualEffect effect, float rate)>(fodders.Count + 2) { (altar, altar.playRate) };
+        var streams = new List<VisualEffect>(fodders.Count);
+        foreach (var fodder in fodders)
         {
-            actionForComplete?.Invoke();
+            var stream = fodder.GetComponentInChildren<VisualEffect>(true);
+            if (stream == null)
+                continue;
+            streams.Add(stream);
+            effects.Add((stream, stream.playRate));
+        }
+
+        VisualEffect center = null;
+        EffectHandler.Instance.ShowSacrficeEffect(streams, objTargetCreature.transform.position, centerDelay, centerLifetime, effect =>
+        {
+            center = effect;
+            effects.Add((center, center.playRate));
+        });
+        animation.InsertCallback(centerDelay + centerLifetime * 0.5f, () =>
+        {
+            foreach (var stream in streams)
+                stream.Stop();
+        });
+        void RestoreAltar()
+        {
+            if (altar != null)
+                altar.SetVector3(angleSpeed, originalSpeed);
+            foreach (var stream in streams)
+            {
+                if (stream != null)
+                    stream.gameObject.SetActive(false);
+            }
+        }
+        animation.InsertCallback(centerDelay + centerLifetime, RestoreAltar);
+        animation.onKill += () =>
+        {
+            //中心粒子是跨次复用的单例，结束时隐藏，避免低帧率或中断时残留。
+            if (center != null)
+                center.gameObject.SetActive(false);
+            foreach (var (effect, rate) in effects)
+            {
+                if (effect != null)
+                    effect.playRate = rate;
+            }
+            //正常结束时失败流程可能已经关闭祭坛，只在中断时补做复位。
+            if (sacrificeAnimation == animation)
+                RestoreAltar();
+        };
+        return effects;
+    }
+
+    /// <summary>镜头与生物同步拉近和复位，中断时也恢复视野与抖动。</summary>
+    private void AnimForSacrficeCamera(Sequence animation, float duration, float resetTime)
+    {
+        var camera = sacrificeCamera;
+        var noise = camera.GetComponent<CinemachineBasicMultiChannelPerlin>();
+        float originalFOV = camera.Lens.FieldOfView;
+        float originalFrequency = noise.FrequencyGain;
+        noise.FrequencyGain = 1;
+        animation.Insert(0f, DOTween.To(() => camera.Lens.FieldOfView,
+            value => camera.Lens.FieldOfView = value, originalFOV - 20, duration).SetEase(Ease.InOutQuad));
+        animation.Insert(duration, DOTween.To(() => camera.Lens.FieldOfView,
+            value => camera.Lens.FieldOfView = value, originalFOV, resetTime).SetEase(Ease.OutQuad));
+        animation.onKill += () =>
+        {
+            if (camera != null)
+                camera.Lens.FieldOfView = originalFOV;
+            if (noise != null)
+                noise.FrequencyGain = originalFrequency;
         };
     }
     #endregion

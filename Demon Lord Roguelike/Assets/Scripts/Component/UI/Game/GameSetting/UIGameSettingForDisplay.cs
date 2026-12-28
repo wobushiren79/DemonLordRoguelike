@@ -20,10 +20,9 @@ public class UIGameSettingForDisplay : UIGameSettingBase
     }
 
 
-    public override void Open()
+    /// <summary>桌面分辨率控件赋初值就可能调用设置窗口大小，触控版不实例化该组控件。</summary>
+    private void CreateDesktopOptions()
     {
-        base.Open();
-
         //屏幕分辨率（拖动窗口产生的自定义分辨率不在预设列表时，插入首位展示）
         string textScreenTitle = TextHandler.Instance.GetTextById(42001);
         listResolutionData = new List<string>(GameSystemInfo.ListScreenResolutionData);
@@ -40,6 +39,14 @@ public class UIGameSettingForDisplay : UIGameSettingBase
         string textVSyncTitle = TextHandler.Instance.GetTextById(42004);
         checkboxForVSync = CreatureItemForCheckBox(textVSyncTitle);
         checkboxForVSync.SetSelect(gameConfig.vsync);
+    }
+
+    /// <summary>手机沿用帧率与画质设置。</summary>
+    public override void Open()
+    {
+        base.Open();
+        if (!AndroidHud.Active)
+            CreateDesktopOptions();
 
         //帧数锁定
         string textFrameLockTitle = TextHandler.Instance.GetTextById(42002);
@@ -102,7 +109,8 @@ public class UIGameSettingForDisplay : UIGameSettingBase
                 //帧数锁定与垂直同步互斥：vSyncCount 非 0 时 targetFrameRate 会被忽略，锁帧需先联动关掉垂直同步
                 gameConfig.vsync = false;
                 FPSHandler.Instance.SetSyncCount(0);
-                checkboxForVSync.SetSelectNoCallback(false);
+                if (checkboxForVSync != null)
+                    checkboxForVSync.SetSelectNoCallback(false);
             }
             FPSHandler.Instance.SetData(gameConfig.stateForFrames, gameConfig.frames);
         }

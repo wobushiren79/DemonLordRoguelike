@@ -31,6 +31,8 @@ public class ControlForGameFight : BaseControl
 
     public void Awake()
     {
+        if (AndroidHud.Active)
+            return;
         inputActionMove = InputHandler.Instance.manager.GetInputPlayerData(InputActionPlayerEnum.Move);
         //inputActionMoveMouse = InputHandler.Instance.manager.GetInputPlayerData(InputActionPlayerEnum.MoveMouse);
 
@@ -48,6 +50,8 @@ public class ControlForGameFight : BaseControl
     }
     public void OnDestroy()
     {
+        if (AndroidHud.Active)
+            return;
         inputActionUseL.started -= HandleForUseLDown;
         inputActionUseL.canceled -= HandleForUseLUp;
         inputActionUseR.started -= HandleForUseRDown;
@@ -57,11 +61,15 @@ public class ControlForGameFight : BaseControl
 
     public void Update()
     {
+        if (AndroidHud.Active)
+            return;
         HandleForMoveMouseUpdate();
     }
 
     public void FixedUpdate()
     {
+        if (AndroidHud.Active)
+            return;
         HandleForMoveUpdate();
         HandleForClickDropUpdate();
     }

@@ -12,6 +12,26 @@ public partial class UIRewardSelect : BaseUIComponent
     public RewardSelectBean rewardSelectData;
     public ScenePrefabForRewardSelect scenePrefab;
 
+    /// <summary>场景宝箱在原 UI 后接收单指点按。跳过、对话框及遮罩优先于场景射线。</summary>
+    public override void Awake()
+    {
+        base.Awake();
+        if (!AndroidHud.Active)
+            return;
+        var surface = AndroidHud.Button(transform, "RewardTouch", "");
+        surface.transform.SetAsFirstSibling();
+        surface.Background.color = Color.clear;
+        bool moved = false;
+        surface.Down = _ => moved = false;
+        surface.Drag = data => moved |= Vector2.Distance(data.pressPosition, data.position) > Screen.height / 36f;
+        surface.Up = data =>
+        {
+            if (!moved && data.pointerCurrentRaycast.gameObject == surface.gameObject
+                && Vector2.Distance(data.pressPosition, data.position) <= Screen.height / 36f)
+                OnClickForSelectBox(data.position);
+        };
+    }
+
     public override void RefreshUI(bool isOpenInit = false)
     {
         base.RefreshUI(isOpenInit);
@@ -127,7 +147,8 @@ public partial class UIRewardSelect : BaseUIComponent
         switch (inputType)
         {
             case InputActionUIEnum.Click:
-                OnClickForSelectBox();
+                if (!AndroidHud.Active)
+                    OnClickForSelectBox();
                 break;
         }
     }
@@ -137,11 +158,22 @@ public partial class UIRewardSelect : BaseUIComponent
     /// </summary>
     public void OnClickForSelectBox()
     {
+        OnClickForSelectBox(null);
+    }
+
+    /// <summary>触屏以抬手位置投射，桌面保留原鼠标射线和奖励结算。</summary>
+    private void OnClickForSelectBox(Vector2? touch)
+    {
         if (gameObject.activeSelf == false) return;
         
         ShowItemDetails(false, null);
         LogUtil.Log("OnClickForSelectBox");
-        RayUtil.RayToScreenPointForMousePosition(100, 1 << LayerInfo.Other, out bool isCollider, out RaycastHit hit);
+        bool isCollider;
+        RaycastHit hit;
+        if (touch.HasValue)
+            RayUtil.RayToScreenPoint(touch.Value, 100, 1 << LayerInfo.Other, out isCollider, out hit);
+        else
+            RayUtil.RayToScreenPointForMousePosition(100, 1 << LayerInfo.Other, out isCollider, out hit);
         if (isCollider)
         {
             Collider targetCollider = hit.collider;

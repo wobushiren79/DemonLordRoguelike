@@ -140,7 +140,7 @@ python .claude/scripts/excel_delete_row.py --path "Assets/Data/Excel/excel_buff_
 
 ### 城镇中心广场 BOSS 场地（100001）
 
-- `FightScene` 的 `100001` 使用 `FightScene_TownCenterSquare_1.prefab`、`Skybox_2`、天空盒旋转 `-15,0,0`、环境光 `#9AA7BA`、道路透明度 `0.26`、线性雾 `#ACBBCB`（26–95）。镜头使用默认移动范围，`depth_of_field` 为 `mode:Bokeh&length:240&aperture:12`。
+- `FightScene` 的 `100001` 使用 `FightScene_TownCenterSquare_1.prefab`、`Assets/FrameWork/Materials/Skybox/TFF_Skybox_Sunset_01A.mat`、天空盒旋转 `0,0,0`、环境光 `#64749D`、道路透明度 `0.26`、线性雾 `#D79B91`（15.8–51）。镜头使用默认移动范围，`depth_of_field` 为 `mode:Bokeh&length:240&aperture:12`。
 - `FightTypeConquerInfo` 世界 1 难度 1 固定使用城镇中心广场，难度 2–10 的 BOSS 池也包含该场地。新传送门等概率抽取，已有传送门沿用已冻结的有效场地 ID。
 
 ### 翡翠宫殿 BOSS 场地（30004）

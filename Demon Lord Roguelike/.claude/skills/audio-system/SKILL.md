@@ -247,7 +247,14 @@ AudioHandler.Instance.PlaySoundTimedFade(AudioEnum.sound_xxx, 6f, 5f, 0.8f);  //
 - **参数**：`playDuration` 总时长到点停止（应 ≤ clip 长度）；`fadeStartTime` 淡出起点（应 ≤ playDuration），此前保持基础音量；`volumeScale<0` 取 `soundVolume`，最终基础音量 = `volumeScale × 配置 volume_scale`。**淡出固定线性 `1-progress`，无曲线参数**。入参已纠偏（`fadeStartTime` 夹在 `[0, playDuration]`）。**框架层 `playDuration`/`fadeStartTime` 强制传，仅 `volumeScale` 默认 `-1f`（取配置音效音量 soundVolume）；游戏层枚举重载四参全无默认值，须全传**。
 - **与 LoopSound 的区别**：`loop=false` 一次性播放；**不登记到 `dicLoopActive`**，故**不参与全局 `PauseAllLoopSound`/`StopAllLoopSound`/`InitAudio` 音量刷新，也不支持中途打断**（需任意时刻截断改用单次音效 `PlaySoundOnce`/`StopSoundOnce`，见下节）。切场景时若仍在播，会借 `DontDestroyOnLoad` 的音源播完剩余时长后自行回收（一次性短音效可接受）。
 - **协程 `CoroutineForPlayTimedFade`**：`WaitForSeconds(fadeStartTime)` → 逐帧 `source.volume = baseVolume × (1-progress)` → 到点 `RecycleLoopSource`（内部 `Stop()` + 复位 volume/pitch）。
-- **消费方（魔物进阶）**：`ScenePrefabForBase.BuildingVatAnimForStart` 水位上升 3s 播 `sound_water_1`（`playDuration=animTimeWater, fadeStartTime=animTimeWater-0.5f`），把较长的水声截断成水位动画时长并末段淡出；同流程素材落水逐只播 `sound_water_3`（投掷按 0.13s 级联错开以避开 0.1s 同 id 防抖）、盖盖播 `sound_door_2`。
+
+### 魔物进阶音效
+
+`UICreatureVat.OpenUI` 调用 [VatAscendSound.Preload()](../../../Assets/Scripts/Component/UI/Game/CreatureVat/VatAscendSound.cs) 预热音效。[VatAscendAnimation](../../../Assets/Scripts/Component/UI/Game/CreatureVat/VatAscendAnimation.cs) 按画面节点触发播放，素材序号从 0 开始。按钮点击音沿用通用 UI 机制。
+
+- 选择素材时，`Select` 播放纸牌和掠过声，`Arrive` 在抵达悬浮位时依次播放三个音高的短音，循环取用。取消选择调用 `Deselect`。
+- 开始进阶时，`BeginFill` 将启动演出总时长传给 `VatAscendSound.Fill(duration)`，用 `PlaySoundTimedFade` 播放 `sound_water_1`，基础音量为 `soundVolume × 0.25`，最后 0.5 秒淡出。首只在 0.72 秒触水，后续间隔按数量在 0.13 至 0.28 秒间调整。`Splash` 将 `sound_water_3` 与短音叠加，沿用同一音效 0.1 秒防抖。末只触水 0.36 秒后，`Seal` 播放 `sound_door_2` 和落锁低音，再过 0.36 秒结束启动演出。
+- 完成进阶时，`Charge` 播放聚拢声和 `sound_magic_1`。0.56 秒后 `Release` 播放破水和开盖声，腾空 0.72 秒后 `Land` 播放落地冲击。落地 0.16 秒后 `Win` 随成功提示播放 `sound_win_1` 和收尾和弦。
 
 ## 单次音效 (PlaySoundOnce / StopSoundOnce) — 播一次、任意时刻可截断
 

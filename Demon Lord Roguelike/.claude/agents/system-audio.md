@@ -48,7 +48,7 @@ watched_files:
 - **API**：框架层 `PlaySoundTimedFade(long soundId, playDuration, fadeStartTime, volumeScale=-1f)`（`playDuration`/`fadeStartTime` **强制传**，仅 `volumeScale` 有默认 `-1f`=取配置音效音量 soundVolume）；游戏层 `AudioEnum` 重载 `PlaySoundTimedFade(AudioEnum, playDuration, fadeStartTime, volumeScale)`——**游戏层四参全无默认值，须全传**。前 `fadeStartTime` 秒保持基础音量，`fadeStartTime→playDuration` **线性**淡到 0；`volumeScale<0` 取 `soundVolume`，最终基础音量 = `volumeScale × 配置 volume_scale`。**淡出固定线性，无曲线参数**。
 - **与 LoopSound/PlaySound 的区别**：不是循环（`loop=false`），也不用 `PlayOneShot`（那样拿不到句柄无法淡出）；**不登记到 `dicLoopActive`**，故为一次性播放、**不参与全局 Pause/Stop/音量刷新，也不支持中途打断**（需任意时刻截断改用单次音效 `PlaySoundOnce`/`StopSoundOnce`，见下节）。
 - **协程 `CoroutineForPlayTimedFade`**：`WaitForSeconds(fadeStartTime)` → 逐帧 `source.volume = baseVolume × (1-progress)`（线性）→ 到点回收音源。
-- **消费方**：魔物进阶开始动画 `ScenePrefabForBase.BuildingVatAnimForStart`——水位上升 3s 播 `sound_water_1`（`playDuration=animTimeWater, fadeStartTime=animTimeWater-0.5f`，把长音效截断成水位动画时长并末段淡出）。
+- **魔物进阶**由 `UICreatureVat.OpenUI` 调用 `VatAscendSound.Preload()` 预热音效，`VatAscendAnimation` 在素材选择、投入和进阶完成的各个动画节点触发播放。`BeginFill` 按素材数量计算启动演出时长，传给 `VatAscendSound.Fill(duration)`。注水声 `sound_water_1` 使用 `soundVolume × 0.25`，最后 0.5 秒淡出，给触水和落锁声留出空间。详见[魔物进阶音效](../skills/audio-system/SKILL.md#魔物进阶音效)。
 
 ### 单次音效 (PlaySoundOnce / StopSoundOnce) — 播一次、任意时刻可截断
 - **用途**：音效只播一次（不循环），但**停止时机播放时无法预知**（如对话说话声随文本动画结束而截断）。同借连续音效池独立音源（`loop=false`），播完整段 clip 自动回收；期间任何时刻可 `StopSoundOnce` 立即截断。登记 `dicOnceActive`（`OnceSoundEntry` + token 竞态防护，与 LoopSound 同构），故支持中途打断。

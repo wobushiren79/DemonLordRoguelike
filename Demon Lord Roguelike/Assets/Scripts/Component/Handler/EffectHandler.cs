@@ -1,4 +1,3 @@
-using DG.Tweening;
 using System;
 using System.Collections.Generic;
 using TMPro;
@@ -683,60 +682,32 @@ public partial class EffectHandler
     #endregion
 
     #region 献祭粒子
-    /// <summary>
-    /// 展示献祭粒子：各祭品发射光流飞向中心点，中心汇聚粒子按延时/存活时长播放，半程停祭品光流，结束触发完成回调
-    /// </summary>
-    /// <param name="listSacrficeTarget">祭品对象列表(各自带 VisualEffect 光流)</param>
-    /// <param name="endPostion">汇聚中心世界坐标</param>
-    /// <param name="timeCenterDelay">中心粒子起始延时</param>
-    /// <param name="timeCenterLifetime">中心粒子存活时长</param>
-    /// <param name="actionForComplete">全部播放结束的回调</param>
-    public void ShowSacrficeEffect(List<GameObject> listSacrficeTarget, Vector3 endPostion, float timeCenterDelay, float timeCenterLifetime, Action actionForComplete)
+    /// <summary>播放祭品光流与中心汇聚粒子，将中心实例交给献祭时间线同步控制播放速度。</summary>
+    public void ShowSacrficeEffect(List<VisualEffect> streams, Vector3 endPosition, float centerDelay, float centerLifetime, Action<VisualEffect> onCenterReady)
     {
-        if (manager.animForShowSacrficeEffect != null)
-            manager.animForShowSacrficeEffect.Kill();
-        if (manager.animForShowSacrficeEffectComplete != null)
-            manager.animForShowSacrficeEffectComplete.Kill();
-        //播放粒子
-        Action<EffectBase> playEffect = (targetEffect) =>
+        manager.GetEffectForEnduring("Effect_Sacrfice_1", targetEffect =>
         {
             if (targetEffect == null)
                 return;
-            listSacrficeTarget.ForEach((int index, GameObject itemObj) =>
+
+            Vector3 centerPosition = endPosition + new Vector3(0, 0.5f, 0);
+            foreach (var stream in streams)
             {
-                VisualEffect visualEffect = itemObj.GetComponentInChildren<VisualEffect>(true);
-                visualEffect.gameObject.SetActive(true);
+                stream.gameObject.SetActive(true);
+                stream.SetVector3("StartPosition", stream.transform.position);
+                stream.SetVector3("EndPosition", centerPosition);
+                stream.Play();
+            }
 
-                visualEffect.SetVector3("StartPosition", visualEffect.transform.position);
-                visualEffect.SetVector3("EndPosition", endPostion + new Vector3(0, 0.5f, 0));
-                visualEffect.Play();
-            });
-
-            var targetVisualEffect = targetEffect.GetVisualEffect();
-            targetVisualEffect.SetFloat("StartDelay", timeCenterDelay);
-            targetVisualEffect.SetFloat("LifeTime", timeCenterLifetime);
-            targetVisualEffect.SetVector3("EndPosition", endPostion + new Vector3(0, 0.5f, 0));
+            var center = targetEffect.GetVisualEffect();
+            if (center == null)
+                return;
+            center.SetFloat("StartDelay", centerDelay);
+            center.SetFloat("LifeTime", centerLifetime);
+            center.SetVector3("EndPosition", centerPosition);
+            center.gameObject.SetActive(true);
             targetEffect.PlayEffect();
-        };
-
-        //获取粒子实例
-        manager.GetEffectForEnduring("Effect_Sacrfice_1", (targetEffect) =>
-        {
-            playEffect?.Invoke(targetEffect);
-        });
-
-        manager.animForShowSacrficeEffect = DOVirtual.DelayedCall(timeCenterDelay + (timeCenterLifetime / 2f), () =>
-        {
-            listSacrficeTarget.ForEach((int index, GameObject itemObj) =>
-            {
-                VisualEffect visualEffect = itemObj.GetComponentInChildren<VisualEffect>(true);
-                visualEffect.Stop();
-            });
-        });
-
-        manager.animForShowSacrficeEffectComplete = DOVirtual.DelayedCall(timeCenterDelay + timeCenterLifetime, () =>
-        {
-            actionForComplete?.Invoke();
+            onCenterReady?.Invoke(center);
         });
     }
     #endregion

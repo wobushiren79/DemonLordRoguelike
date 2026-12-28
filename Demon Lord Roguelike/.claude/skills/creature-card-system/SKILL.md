@@ -15,6 +15,7 @@ watched_files:
   - Assets/Scripts/Component/UI/Game/CreatureManager/UICreatureManager.cs
   - Assets/Scripts/Component/UI/Game/CreatureSacrifice/UICreatureSacrifice.cs
   - Assets/Scripts/Component/UI/Game/FightMain/UIFightMain.cs
+  - Assets/Scripts/Component/UI/Game/FightMain/AndroidFightHand.cs
 ---
 
 # 生物卡片系统开发指南
@@ -81,7 +82,7 @@ CreatureBean             - 生物数据（包含属性、等级、稀有度、�
 
 ```
 UIViewCreatureCardItem (基类)
-├── UIViewCreatureCardItemForFight          // 战斗卡片（支持拖拽、CD、选中动画）
+├── UIViewCreatureCardItemForFight          // 战斗卡片（点选、快捷键、CD、场上描边）
 ├── UIViewCreatureCardItemForLineup         // 阵容行卡片（支持拖拽换位：IBeginDrag/IDrag/IEndDrag，仅用于阵容行，勿作列表cell）
 ├── UIViewCreatureCardItemForLineupList     // 阵容管理列表卡片（无拖拽接口，接管 LineupSelect/LineupNoSelect 遮罩；阵容管理生物列表的 tempCell）
 ├── UIViewCreatureCardItemForCreatureManager // 魔物管理卡片（含阵容标记）
@@ -95,17 +96,38 @@ UIPopupCreatureCardDetails   // 卡片详情弹窗
 ```
 
 > **卡片出现动画两种形态（`UIViewCreatureCardItemAnim.cs` partial，序列均 `SetTarget(rectTransform)` 可被整体 DOKill）**：
-> - **`AnimForCardShow`（战斗发牌专用，行为不可变）**：从目标位下方 -200px 弹入（位移 OutBack + 缩放 1→1.15→1 过冲回弹，逐卡 `index*delayTime` 错开），启动时（错开延迟结束）每卡各自播放 `AudioEnum.sound_card_7`、落位时各播放 `AudioEnum.sound_card_1`。使用方 `UIViewCreatureCardItemForFightAnim.AnimForCreateShow`：`ClearAnim` → 先 `anchoredPosition = originalCardPos` 归位（`SetData` 只记坐标不动位置）→ 以当前 `localPosition` 为落位目标，透传 `animCardCreateDelayTime`/`animCardCreateTimeType2`/`animCardCreateEase`；带可选完成回调——`UIFightMain.ShowCardCreateAnim` 只给最后一张卡传，落位广播 `EventsInfo.UIFightMain_CardCreateAnimEnd`（空卡列表立即广播），故事演出"首次进战斗"触发条件挂此事件。**⚠️ 创建动画播放期间禁止外部直接写卡片坐标（2026-10-20 修复）**：`DOLocalMove` 的起点在 tween **真正启动时**（错开延迟结束后）才捕获，若延迟期间 `UIFightMain.RefreshCardListPos` → `RefreshCardPos` 把 `anchoredPosition` 写成目标位，位移会退化成"原地→原地"，只剩缩放动画。现有两道防线：① `RefreshCardPos` 在 `IsPlayingCreateAnim()`（`animForCreate.IsActive()`，含延迟阶段）为 true 时只更新数据/层级/快捷键、**不写坐标**（动画结束后由下次重排归位）；② `AnimForCardShow` 在延迟结束的 `AppendCallback` 里重新吸附起点兜底。**③ 挂起/续播（2026-10-27）**：`PauseAnimForCreate()`/`ResumeAnimForCreate()` 由 `UIFightMain.CloseUI`/`OpenUI` 调用——战斗主 UI 关闭（ESC 系统界面/结束战斗/重新挑战/切场景）时挂起未播完的发牌序列，使其不会在 UI 隐藏后继续跑完并广播 `UIFightMain_CardCreateAnimEnd`（故事演出"首次进战斗"引导挂此事件，迟到广播会在回基地后误触发引导）；同一次战斗内重新打开 UI 续播，换战斗由 `SetCreatureCardList → ClearCardList(DestroyImmediate)` 销毁卡片、序列随 target 销毁自动 Kill。
+> - **`AnimForCardShow`（战斗发牌）** 从目标下方 200 个 UI 单位错开弹入，缩放 1→1.15→1，起落各播 `sound_card_7` 和 `sound_card_1`。`AnimForCreateShow` 的序列由 `IsPlayingCreateAnim` 跟踪，包括错开延迟与暂停阶段。发牌中布局可以更新 `cardData.originalCardPos`，但不能覆盖位移起点或杀掉序列。完成时吸附到最新目标，`UIFightMain.ShowCardCreateAnim` 只在末张完成时广播 `UIFightMain_CardCreateAnimEnd`（空列表立即广播），供首次战斗引导使用。`CloseUI` 暂停、`OpenUI` 续播。销毁旧卡时 `OnDestroy` 取消未完成的发牌，避免跨场景触发引导。
 > - **`AnimForCardShowByFadeScale`（阵容管理初始化/切换阵容专用，2026-10-20 新增）**：**原地**吸附目标位后 `startScale(0.85)` → `overshootScale(1.08)` → `1`（60%/40% 时长），同时经懒加 CanvasGroup 透明度 0→1 淡入；**完全没有位移**（旧走 `AnimForCardShow` 的 -200px 下方起点会正好压在阵容管理下方的背包列表上，且延迟期间停在那里等待，观感差）。音效时机与 `AnimForCardShow` 完全一致；`maxDelay` 参数给错开延迟封顶（传 `timeForLineupCardStaggerMax`，卡多时不会拖到最后）。
 > - **共享设施**：`GetOrAddCanvasGroupForAnim()` 运行时懒加 CanvasGroup（保持默认 `blocksRaycasts=true`，不影响卡片点击）；`ResetCardAnimStateForReuse()` 杀 transform 与 CanvasGroup 上的残留 tween 并把 alpha/scale 回满（**不改坐标**，可在设置起始位置前调用）——入池、池复用、重新播动画、拖拽开始（`UIViewCreatureCardItemForLineup.OnBeginDrag`）前都必须调用，防止半透明/半缩放残留。**该机制已 `SetTarget`，快速切换阵容页签不会遗留旧动画/音效（2026-08 修复：无 SetTarget 的 Sequence 杀不掉导致切页签动画错乱、音效残留）。**
 
 > **阵容行卡片 vs 阵容管理列表卡片（务必区分）**：阵容管理界面有两处卡片——上方**阵容行**用 `UIViewCreatureCardItemForLineup`（实现 `IBeginDrag/IDrag/IEndDrag`，横向拖拽换位，`UILineupManager.modelLineupItem`）；下方**生物列表**用 `UIViewCreatureCardItemForLineupList`（无拖拽接口，负责 `LineupSelect` 遮罩，`UILineupManager` 内列表的 `tempCell`）。**ScrollGrid 列表的 cell 绝不能带拖拽接口**：uGUI 拖拽事件只派发给射线命中链上第一个 `IDragHandler` 且不再向上冒泡，cell 若实现拖拽接口会截获事件，父级 ScrollRect 收不到 → 列表无法拖拽滚动（阵容管理列表曾因此坏过，2026-08 拆分修复）。
 
-> **阵容行卡片层级规则（2026-10 修复）**：渲染层级 = `UILineupManager.listShowCardLineup` 列表顺序（`AnimForAllLineupCardPosReset` 入口先 `SortShowCardLineupByPos()`、再按槽位逐个 `SetAsLastSibling`，**最右槽位层级最高**；层级刷新与是否播动画解耦，位置没变的卡也照样刷新层级），该列表必须始终按槽位排序（`SortShowCardLineupByPos` 按 `GetLineupCreaturePosIndex` 升序）。① **拖拽换位结束**（`EventForCardEndDrag`）：`MoveLineupCreature` 后先 `SortShowCardLineupByPos()` 重排列表再走吸附动画，否则拖拽卡残留旧层级（曾出现最右卡拖到最左后仍压所有卡）；② **悬停置顶**：阵容行卡片 `OnPointerEnter/OnPointerExit` 只派发事件、自身不动层级，由 `UILineupManager.EventForCardPointerEnter` 对 `CardUseStateEnum.Lineup` 卡 `SetAsLastSibling`、`EventForCardPointerExit` 调 `RefreshLineupCardLayer()` 按槽位还原；③ **拖拽中层级锁定**：`currentDragCard` 非空时悬停进/出事件全部忽略（拖拽划过其他卡会触发它们的 PointerEnter，不屏蔽会盖住拖拽卡），`OpenUI` 防御性清空该标记（拖拽中关 UI 防残留）。背包列表卡片（`LineupBackpack`）不参与层级操作，避免打乱 ScrollGrid cell 顺序。
+### 单排折叠手牌
 
-> **阵容行布局规则（2026-10-20 修复卡片过多溢出）**：`UILineupManager.AnimForAllLineupCardPosReset` 按当前卡片数 `totalCard` 排布，**卡片尺寸恒定不变（不做缩放），只压缩间距把整行限制在 LineupContent 内**。间距由 `GetLineupItemWidth(totalNum)` 收口：`totalNum<=1` 时按单卡宽；否则 `clamp((LineupContent宽 - 单卡宽) / (totalNum-1), 0, 单卡宽)`——卡片中心可用的横向范围是「内容区宽 - 单卡宽」，首卡左沿贴住内容区左边界、末卡右沿贴住右边界，因此卡片再多也不会超出（间距 < 卡宽时卡片按间距互相叠压，属预期表现）；卡片少时间距封顶单卡宽，与旧逻辑完全一致。位置公式 `GetLineupPostion` 以 **单卡宽/2** 为对齐偏移（`-wView/2 + cardW/2 + itemW*index`，间距未压缩时与旧公式等价），拖拽反解 `GetLineupDropPosIndex` 必须用同一偏移与同一 `GetLineupItemWidth`，否则正向排布与拖拽换算不一致。
+战斗底栏 `UIFightMain` 和阵容上排 `UILineupManager` 各自持有一个 `CreatureCardHand`。两排独立保存展开范围，背包网格与其他卡片不绑定手牌。
 
-> **阵容行重排动画策略（2026-10-20 提速）**：`AnimForAllLineupCardPosReset(animType==0)` **不再给每张卡都建 tween**——入口先 `SortShowCardLineupByPos()`，第一遍把 `localPosition` 已在目标位（阈值 `epsForLineupCardPos=0.1`）的卡**瞬间吸附**、不建 tween 不发声；第二遍只为真正位移的卡建 `DOTween.Sequence`：`AppendInterval(delay)` → `DOLocalMove(timeForLineupCardMove=0.2, OutBack)` + `Join(DOScale(1.06, 0.1))` + `Insert(delay+0.1, DOScale(1, 0.1))`（脉冲用 Join/Insert 铺满移动时长，总时长严格 `delay+0.2`；**不能写成第二个 Append，否则会多出半段时长**）。延迟 `delay = min(|posIndex - focusPosIndex| × timeForLineupCardStagger(0.04), timeForLineupCardStaggerMax(0.5))`，离操作点越远越晚动（上阵时操作点=新卡槽位，新卡延迟 0；该卡的移动时长单独取 `timeForLineupCardAddFly(0.3)`，其余卡用 `timeForLineupCardMove(0.2)`）；`focusPosIndex` 由调用方传：上阵=新卡槽位（数据先 `AddLineupCreature`）、下阵=被移除卡原槽位（**必须在 `RemoveLineupCreature` 之前取**，删后数据里已查不到）、拖拽结束=`GetLineupDropPosIndex` 落点槽位；小于 0 时回退最右槽位。完成回调按**参与动画的卡数 `animNum`** 计数，`animNum==0`（如删最右卡且间距未压缩）立即回调。`InitLineupData` 改为整组取卡落位后**只调一次** `AnimForAllLineupCardPosReset(1)`（旧实现逐卡 `AddLineupCard` 会触发 N 次全量动画，O(N²) 重复建 tween）。
+- **展开张数**由 `Measure` 根据容器实际宽度、模板尺寸和总张数确定。先预留两端边距及每张折叠牌的窄边，再计算可完整展示的张数。初始化从首张展开，离开牌列保留当前范围。
+- `Reveal` 让折叠牌**从命中侧向内展开**。命中右侧窄边时，目标成为展开区末张（`first = slot - visible + 1`）。命中左侧窄边时，目标成为首张（`first = slot`）。浏览已展开的牌时范围不动。战斗快捷键和阵容拖拽沿用同一规则。
+- `Arrange` 负责**弧线布局和层级**。它沿浅抛物线定位，按切线倾斜，并补偿战斗牌底部轴心的偏移。`cardData.originalSibling` 记录从零开始的逻辑序号，`originalCardPos` 记录目标锚点坐标。展开牌在窄边上方，悬停牌或拖拽牌置顶。层级变化不影响快捷键、命中或存档顺序。卡面悬停交给内层 `UIHoverCardView`。存在折叠牌时，`BindHand` 将 `hoverScale` 设为 1，保留上抬，避免盖住相邻窄边。全部展开后恢复原缩放。
+- **贴边过渡**使用 `SlideDuration`（0.15 秒）。`AnimateWidth` 与位移、旋转共用 `OutCubic` 缓动。展开时卡面从当前宽度横向恢复，折叠时先停绘 Spine，再收窄底板。未换槽的牌继续已有补间。
+- **折叠牌停用 Spine**。对初始位于折叠区的牌，先调用 `SetHandFolded(true)` 再绑定数据。阵容复用已经折叠的牌时先覆盖旧数据，之后由 `Arrange` 决定是否展开。`SetCardIcon` 在折叠期间只记录最新生物，首次展开时补绘。`SetHandFolded(true)` 停用 `ui_IconContent` 整层，包括 Spine 和子网格，同时隐藏文字和职业图标。`Arrange` 只缩窄九宫格底板 `ui_CardBgBorad`，保留根节点与 `BtnSelect`。再次展开未换数据的牌可复用已有形象。战斗卡仍接收状态变化，折叠期间跳过倒计时绘制，展开按当前进度恢复遮罩、按键提示和馈赠。
+- **射线按逻辑槽位命中**。`BindHand` 只让 `BtnSelect` 的目标图形接收射线，避免费用、按键和馈赠图标拦截点击。扩展原按钮的射线初筛范围后，`UIViewCreatureCardItem.IsRaycastLocationValid` 通过 `CreatureCardHand.IsHit` 按手牌坐标筛选唯一目标。`Aim` 沿弧线法线投影两次修正横坐标，再用 `GetSlotAt` 分别解析左右窄边和展开区。快捷键跨区选牌时 `RevealSelection` 清除旧悬停，待指针移动后再恢复命中。点击与详情气泡仍走原按钮。
+- **扫牌与拖拽共用横向移动容错**。`WithinTolerance` 以最近一次实际换牌时的 `aimX` 为基准，用 `abs(content.lossyScale.x)` 将局部横向位移换算成屏幕像素。`MoveTolerancePixels` 默认为 3，存在窄边时取 `clamp(floor(牌边像素宽 × 0.9), 1, 3)`。即使超过阈值，指针投影仍需越过当前牌槽边界的小段缓冲才换牌。缓冲取容错距离的 42% 和窄边宽度的 20% 中较小者，全部展开时以整牌宽度代替窄边宽度。整个判定只看位移，无时间限制。
+
+#### 战斗手牌触控
+
+- 仅 `AndroidHud.Active`（安卓或手动开启的编辑器触控预览）让战斗底栏启用 `CreatureCardHand` 的 `touchLayout`。安全区两侧各留 85dp，整牌宽 52dp。触控布局限制大量折叠边的总宽，仍由同一个 `Measure`、`Arrange` 和 `SetHandFolded` 处理增殖、弧线、懒加载与发牌。阵容管理和普通桌面版继续使用原布局与按钮射线。
+- `AndroidFightHand` 在原手牌容器上禁用鼠标射线，按下和抬手时用 `TouchSlot` 投影到逻辑槽位。轻点窄边翻一页，横滑按整牌宽度移动展开窗口。点按待命牌走原选择事件，再点同牌取消，点在场牌按 UUID 定位，点休整牌提示实际剩余秒数。发牌中的卡不能选。长按 0.36 秒显示原 `UIViewCreatureCardDetails`，松手或触控中断就收起，长按和横滑均不补发点击。
+- 左侧阵容按钮在折叠时显示展开范围和总张数。总览按原卡顺序分页，可筛选全部、待命（含待放置）、战斗中、休整。打开期间不切换游戏速度，按住格位时暂缓筛选重排，抬手复核卡片与状态。总览只复用文字格与职业图标，读取原卡的 `CreateMP` 和 `RemainingRestTime`。增殖仍走 `UIFightMain.AddCreatureCard` 与 `SyncCreatureCardList`。
+- 魔力不足时费用变灰，总览费用前加 `!`，选中后手牌上方保留名称和费用，并按魔力变化更新 50006 提示。总览的当前筛选和选中格以灰底白字突出。无限魔力模式的触控卡面和总览显示零消耗，实际放置校验与扣费继续由 `GameFightLogic` 负责。
+
+#### 阵容拖拽与重排
+
+`listShowCardLineup` 按数据槽位排序。`OnBeginDrag` 仅响应左键，取消本次点击、收起气泡并复位残余动画。用 `originalCardPos.x` 与按下位置计算抓取偏移，限制在左右各半张牌宽内，保证贴边动画中也可立即起拖。`BeginDrag` 记住源槽，`Drag` 按指针落点预览插入位置，经过窄边时展开目标区域。`GetPreviewSlot` 只预览源槽和目标槽之间的卡片移位，拖拽中不写入阵容。`OnEndDrag` 补取松手帧位置，管理器读取 `EndDrag` 返回的预览槽位。只有槽位改变时才调用 `MoveLineupCreature` 并保存，随后按槽位重排。不能从动画中的卡片坐标或渲染层级推算落点。
+
+`AnimForAllLineupCardPosReset` 在 `SortShowCardLineupByPos` 后调用 `Arrange(positionCards: false)`，由既有动画控制位移。初始化和切换页签整组只播一次 `AnimForCardShowByFadeScale`。增删和换位只为实际位移的牌创建补间（阈值 0.1）。移动 0.2 秒，缩放脉冲 1→1.06→1 与移动同时完成。按离操作点的槽位距离每格延迟 0.04 秒，最多 0.5 秒。上阵先展开新卡所在范围，新卡零延迟飞入 0.3 秒。下阵在移除数据前记住原槽，拖拽以预览落点为操作点。没有位移时立即回调。
+
+### 其他卡面显示规则
 
 > **献祭卡片(`CreatureSacrifice*` 状态 / `UIViewCreatureCardItemForCreatureSacrifice`)的业务流程见 [`sacrifice-system`](../sacrifice-system/SKILL.md) Skill**：祭品选择、成功率公式、献祭升级、保底等机制都在那里；本 Skill 只负责献祭卡片的 UI 表现与状态。
 
@@ -145,10 +167,10 @@ cardItem.SetData(creatureData, CardUseStateEnum.Show);
 撤下魔物后，`GameFightLogic.SelectCreatureDestoryHandle` 会按需刷新仍在场魔物的独行者属性。重生完成时原卡保持 Fighting。
 
 ```csharp
-// 战斗卡片需要额外设置原始位置
+// 单卡绑定示例，index 为从零开始的阵容序号。整排由 UIFightMain 创建并调用 Arrange。
 UIViewCreatureCardItemForFight fightCard = GetComponent<UIViewCreatureCardItemForFight>();
-Vector2 originalPos = fightCard.rectTransform.anchoredPosition;
-fightCard.SetData(creatureData, CardUseStateEnum.Fight, originalPos);
+fightCard.SetHandFolded(cardHand.IsFolded(index));
+fightCard.SetData(creatureData, CardUseStateEnum.Fight, index);
 
 // 设置卡片状态
 fightCard.SetCardState(CardStateEnum.FightSelect);   // 选中
@@ -240,11 +262,7 @@ public partial class UIViewCreatureCardItemForXXX : UIViewCreatureCardItem
 ### 卡片相关事件
 
 ```csharp
-// 卡片避让（鼠标悬停时相邻卡片移动）
-EventsInfo.UIViewCreatureCardItem_SelectKeep
-    // 参数: int targetIndex, Vector2 targetPos, bool isKeep
-
-// 鼠标进入卡片(悬停音效由基类 UIViewCreatureCardItem.OnPointerEnter 统一播放 sound_card_7；本事件仍仅由战斗卡片 ForFight 触发，基类不触发)
+// 战斗卡与阵容行卡均派发进入、离开事件。基类 OnPointerEnter 统一播放 sound_card_7。
 EventsInfo.UIViewCreatureCardItem_OnPointerEnter
     // 参数: UIViewCreatureCardItem targetView
 
@@ -257,11 +275,11 @@ EventsInfo.UIViewCreatureCardItem_OnClickSelect
     // 参数: UIViewCreatureCardItem targetView
 ```
 
-> **战斗卡片悬停置顶与层级还原（2026-10-20 修复，两轮）**：① **不能一 exit 就还原层级**——`OnPointerExit` 时复原动画（0.5s 缩回 1）刚开始，卡片仍是 1.6 倍放大（卡宽 100、间距 110，放大后左右各溢出约 25px 压住邻居），若此时已降层，右侧邻居绘制在本卡之上，鼠标移回放大区域时 uGUI 射线命中的是**邻居卡**，本卡收不到 `OnPointerEnter` → 永远不置顶（症状：鼠标明明在卡上，层级却不在最上）。② **也不能各卡各用绝对序号还原**——多张卡同时处于复原动画时，各自到点 `SetSiblingIndex(originalSibling)` 会互相打乱顺序，快速左右扫过再移出后整排层级长时间错乱。现统一为 **`RefreshAllCardLayerBySibling()` 整排按 `cardData.originalSibling` 升序 `SetAsLastSibling` 重排、悬停卡最后追加**（等价于阵容管理 `RefreshLineupCardLayer` 的确定性做法）：`OnPointerEnter` 直接整排重排并置顶本卡（顺带清掉其它卡复原期间的临时置顶，任何时候最多一张卡浮在布局序之上）；`OnPointerExit` 先播复原动画，同时用 `IsPointerOverAnyCard(eventData)`（从 `pointerCurrentRaycast.gameObject` 向上找卡片组件，容器 `ui_CardContent` 自身不参与）判断指针是否已离开整排卡片——离开则**立即**整排重排；仍停在相邻卡上则等复原动画 OnComplete 再重排（中途重新悬停会 `KillAnimForSelect()` 杀掉 tween，DOTween `Kill()` 默认不触发 OnComplete → 取消还原并重新置顶，`isPointerHovered` 再兜底）。所有重排都是幂等的，多个定时回调/进出事件叠加不会反向打乱。另：`RefreshCardPos` 重排时若卡片正被悬停，更新 `originalSibling`/坐标后重新 `SetAsLastSibling()`，防止增量加卡等触发的重排把用户正指着的卡降回原位。**悬停卡信息对外暴露（2026-11-03）**：`IsPointerHovered` 只读属性供 `UIFightMain.RefreshCardListPos` 识别悬停卡；`TriggerEventForSelectKeep()` 把「广播本卡避让」公开化（`OnPointerEnter` 与重排后共用），真正重排（卡片数量/容器宽度变化）后由 UIFightMain 调用它以最新位置重新广播 `UIViewCreatureCardItem_SelectKeep`，让其它卡片重算散开偏移；`UIFightMain.RefreshCardListPos` 同时缓存布局输入，未变化时跳过重排——否则魔晶到账/刷怪等周期性 `UIHandler.RefreshUI` 会把悬停散开的卡片强行归位（详见 game-fight-system / ui-framework 更新记录）。**注意卡片实例是经 `BaseMonoBehaviour.Instantiate(objContent, objModel)`（实为 `Instantiate(objModel, objContent.transform)`）挂到 `ui_CardContent` 下的，容器里只有卡片子节点。**
+> **战斗与阵容悬停** 由各界面的进入和离开事件转交 [单排折叠手牌](#单排折叠手牌)。按槽位切换展开范围，取消旧的逐卡避让广播。
 
 > **场上魔物描边高亮**：`UIViewCreatureCardItemForFight.OnPointerEnter`(override 基类，首行调 base 播悬停音效 `sound_card_7`) 末尾调 `ShowFieldCreatureOutline()` —— 若本卡对应魔物已上场(`fightData.GetCreatureById(uuid, FightDefense) != null`)，调 `CreatureHandler.ShowCreatureOutlinePreview(entity)` 给场上魔物套一圈亮蓝描边；`OnPointerExit` 调 `CreatureHandler.HideCreatureOutlinePreview()` 收起。描边实现见 creature-system / game-creature(共享单例预览预制 `FightCreature_OutlinePreview` + OutlineOnly 材质；平面 Spine 精灵固定法线导致 Rim 边缘光不可见，故改用描边)。
 
-> **战斗卡片深渊馈赠展示**：`UIViewCreatureCardItemForFight` 上的 `ui_AbyssalBlessingContent`(GridLayout 容器) + `ui_AbyssalBlessingItem`(Image 模板，prefab 中默认隐藏) 用来展示「**实际作用在本魔物身上**」的深渊馈赠图标。`RefreshAbyssalBlessing()`(在 `SetData` 末尾及监听 `EventsInfo.Buff_AbyssalBlessingChange` 时调用) → 调 **`AbyssalBlessingUtil.CollectAbyssalBlessingEntityBean(creatureData, FightDefense, listAbyssalBlessingForCreature)`**(在 `Assets/Scripts/Utils/AbyssalBlessingUtil.cs`，收集逻辑已从 UI 层下沉至此)：遍历 `dicAbyssalBlessingBuffsActivie`，内部用 `IsAbyssalBlessingTargetCreature` 判定每个馈赠的任一 BUFF 是否真作用于本魔物——口径与属性管线(`FightCreatureBean.CollectFromBuffList`)/攻速管线一致：含**全体防守加成**（每张防守卡都显示一份）与**定向到本魔物**的馈赠（单体定向类，按锁定 UUID 精确匹配）；排除作用敌方/防守核心/掉落(钱多多)/奖励(奖励多多·再来一瓶)/复制(增殖)等不改本魔物数值的馈赠（⚠️ 现役 4 族馈赠均不改生物数值，当前卡面不会出现馈赠图标；历史会显示的例：强身健体/大力出奇迹等，2026-07 已删）。按收集个数用 `GetOrCreateAbyssalBlessingItem` 缓存池(`listAbyssalBlessingItem`)复用/克隆模板，`IconHandler.SetAbyssalBlessingIcon` 设图标，无馈赠时隐藏整个容器。卡片上魔物固定为 `FightDefense`。⚠️ **复制魔物(增殖)产生的克隆体是新 UUID，只会显示「全体防守馈赠」(靠 trigger_creature_type 自动生效)，不显示/不继承针对原魔物的单体定向馈赠**。深渊馈赠机制见 abyssal-blessing-system / game-abyssal-blessing。
+> **战斗卡片深渊馈赠展示** 折叠时隐藏容器并跳过图标刷新，展开时重新收集。`UIViewCreatureCardItemForFight` 上的 `ui_AbyssalBlessingContent`(GridLayout 容器) + `ui_AbyssalBlessingItem`(Image 模板，prefab 中默认隐藏) 用来展示「**实际作用在本魔物身上**」的深渊馈赠图标。`RefreshAbyssalBlessing()`(在 `SetData` 末尾及监听 `EventsInfo.Buff_AbyssalBlessingChange` 时调用) → 调 **`AbyssalBlessingUtil.CollectAbyssalBlessingEntityBean(creatureData, FightDefense, listAbyssalBlessingForCreature)`**(在 `Assets/Scripts/Utils/AbyssalBlessingUtil.cs`，收集逻辑已从 UI 层下沉至此)：遍历 `dicAbyssalBlessingBuffsActivie`，内部用 `IsAbyssalBlessingTargetCreature` 判定每个馈赠的任一 BUFF 是否真作用于本魔物——口径与属性管线(`FightCreatureBean.CollectFromBuffList`)/攻速管线一致：含**全体防守加成**（每张防守卡都显示一份）与**定向到本魔物**的馈赠（单体定向类，按锁定 UUID 精确匹配）；排除作用敌方/防守核心/掉落(钱多多)/奖励(奖励多多·再来一瓶)/复制(增殖)等不改本魔物数值的馈赠（⚠️ 现役 4 族馈赠均不改生物数值，当前卡面不会出现馈赠图标；历史会显示的例：强身健体/大力出奇迹等，2026-07 已删）。按收集个数用 `GetOrCreateAbyssalBlessingItem` 缓存池(`listAbyssalBlessingItem`)复用/克隆模板，`IconHandler.SetAbyssalBlessingIcon` 设图标，无馈赠时隐藏整个容器。卡片上魔物固定为 `FightDefense`。⚠️ **复制魔物(增殖)产生的克隆体是新 UUID，只会显示「全体防守馈赠」(靠 trigger_creature_type 自动生效)，不显示/不继承针对原魔物的单体定向馈赠**。深渊馈赠机制见 abyssal-blessing-system / game-abyssal-blessing。
 
 > **动态属性馈赠天然被展示判定通过**：动态率馈赠 BUFF 继承 `BuffEntityAttribute`（即 `IAttributeModifierSource`），故 `IsAbyssalBlessingTargetCreature` 三连（属性BUFF + 生物类型 + 单体定向 UUID）自然放行，**无需改判定逻辑**。展示范围随作用范围：随魔物数缩放类（`trigger_creature_type=1` 作用全体防守，曾用于都是兄弟）与其它全体防守馈赠一样每张防守卡显示一份；随击杀数缩放类（兼实现 `IBuffSingleTarget`，曾用于杀红了眼）仅在选取时随机锁定的那只防守魔物卡上显示一份图标（按锁定 UUID 精确匹配）。卡片详情面板 `GetAttribute(true)` 同理天然叠加其动态率。（⚠️ 现役无动态率馈赠配置，机制留存。）
 
@@ -417,7 +435,8 @@ protected void OnConfirmOrderFilter(OrderFilterResultBean result) {
 | 卡片基类 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItem.cs`(实现 `IPointerEnterHandler`：`OnPointerEnter`(virtual) 鼠标悬停统一播放 `sound_card_7`，子类 override 须调 base) + `UIViewCreatureCardItemAnim.cs`(partial：出现动画两种——战斗发牌 `AnimForCardShow`(下方弹入回弹)/阵容管理 `AnimForCardShowByFadeScale`(原地淡入+0.85→1.08→1 放大，懒加 CanvasGroup)；`ResetCardAnimStateForReuse` 入池/复用前杀序列并把 alpha/scale 回满；序列 `SetTarget(rectTransform)` 可被 `transform.DOKill()` 整体杀掉) |
 | 卡片组件声明 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItemComponent.cs` |
 | 魔眼卡背与翻牌 | `Assets/Scripts/Component/UI/Common/CreatureCard/CardBackGraphic.cs`、`CardFlipAnimation.cs` |
-| 战斗卡片 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItemForFight.cs`(主体：生命周期/快捷按键/状态/触摸事件/深渊馈赠展示) + `UIViewCreatureCardItemForFightAnim.cs`(partial：动画参数/Tween 句柄/创建·选择·避让动画 `AnimForCreateShow`(委托基类 `AnimForCardShow`,可选完成回调 actionForComplete)/`PlaySelectEnterAnim`/`PlaySelectExitAnim`(可选完成回调:层级在复原动画播完后才还原)/`PlaySelectKeepAnim`/`PlaySelectKeepReturnAnim`/`ClearAnim`/`KillAnim*`/`IsPlayingCreateAnim`(创建动画是否播放中,含延迟阶段;重排布局时据此跳过坐标写入)/`PauseAnimForCreate`·`ResumeAnimForCreate`(战斗主UI关闭挂起、重开续播发牌序列,UIFightMain.CloseUI/OpenUI 调用)) |
+| 单排折叠手牌 | `Assets/Scripts/Component/UI/Common/CreatureCard/CreatureCardHand.cs`（容量、弧线、命中、层级、拖拽预览），`UIViewCreatureCardItem.cs`（`BindHand`、`SetHandFolded`、射线过滤） |
+| 战斗卡片 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItemForFight.cs`（快捷键、状态、悬停、描边、深渊馈赠）和 `UIViewCreatureCardItemForFightAnim.cs`（发牌及暂停、续播、销毁清理） |
 | 阵容行卡片 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItemForLineup.cs` |
 | 阵容管理列表卡片 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItemForLineupList.cs` |
 | 管理卡片 | `Assets/Scripts/Component/UI/Common/CreatureCard/UIViewCreatureCardItemForCreatureManager.cs` + `UIViewCreatureCardItemForCreatureManagerComponent.cs`（声明 `ui_UIViewCreatureCardItemLineUpMark`） |

@@ -43,12 +43,25 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
     protected float epsForLineupCardPos = 0.1f;
     //当前阵容的序号
     protected int currentLineupIndex = 1;
-    //当前正在拖拽的阵容卡片(非空时屏蔽悬停层级变化,保证拖拽卡始终最上)
-    protected UIViewCreatureCardItem currentDragCard;
+    private CreatureCardHand lineupHand;
+
+    /// <summary>
+    /// 只为阵容行创建手牌布局，背包列表继续由原有滚动组件处理。
+    /// </summary>
     public override void Awake()
     {
         base.Awake();
         ui_LineupIndexTitle.SetCallBack(this);
+        lineupHand = new CreatureCardHand(ui_LineupContent, modelLineupItem.rectTransform, listShowCardLineup, 0f);
+    }
+
+    /// <summary>
+    /// 窗口宽度变化后重新计算阵容容量和弧线。
+    /// </summary>
+    private void OnRectTransformDimensionsChange()
+    {
+        if (lineupHand != null && lineupHand.Measure(listShowCardLineup.Count))
+            lineupHand.Arrange();
     }
 
     public override void OpenUI()
@@ -70,8 +83,6 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
 
         //默认打开第一套阵容
         currentLineupIndex = 1;
-        //防御性清理拖拽标记(拖拽中意外关闭UI时 currentDragCard 可能残留,导致悬停置顶失效)
-        currentDragCard = null;
         this.RegisterEvent<UIViewCreatureCardItem>(EventsInfo.UIViewCreatureCardItem_OnPointerEnter, EventForCardPointerEnter);
         this.RegisterEvent<UIViewCreatureCardItem>(EventsInfo.UIViewCreatureCardItem_OnPointerExit, EventForCardPointerExit);
         this.RegisterEvent<UIViewCreatureCardItem>(EventsInfo.UIViewCreatureCardItem_OnClickSelect, EventForOnClickSelect);
@@ -86,20 +97,18 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
         RefreshUIData();
     }
 
+    /// <summary>
+    /// 关闭阵容界面，先清理手牌动画和缓存，再释放卡片。
+    /// </summary>
     public override void CloseUI()
     {
         ui_UIViewCreatureCardList.CloseUI();
+        RemoveLineupCardShow();
         while (queuePoolCardLineup.Count > 0)
         {
             var targetView = queuePoolCardLineup.Dequeue();
             DestroyImmediate(targetView.gameObject);
         }
-        for (int i = 0; i < listShowCardLineup.Count; i++)
-        {
-            var targetView = listShowCardLineup[i];
-            DestroyImmediate(targetView.gameObject);
-        }
-        listShowCardLineup.Clear();
         //清除所有title
         ui_LineupIndexTitle.DestroyAllChild();
         //关闭时兜底保存(上阵/下阵/换位/清空已各自即时落盘,这里防未来新增操作漏存)
@@ -156,13 +165,11 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
         UserDataBean userData = GameDataHandler.Instance.manager.GetUserData();
         List<CreatureBean> listLineupCreature = userData.GetLineupCreature(currentLineupIndex);
         int totalCard = listLineupCreature.Count;
+        lineupHand.Measure(totalCard, true);
         for (int i = 0; i < totalCard; i++)
         {
             var creatureData = listLineupCreature[i];
-            var itemView = GetOrCreateLineupCardView(creatureData);
-            //直接落位到槽位(出现动画为原地淡入放大,不需要起始位置)
-            int posIndex = userData.GetLineupCreaturePosIndex(currentLineupIndex, creatureData.creatureUUId);
-            itemView.transform.localPosition = GetLineupPostion(totalCard, posIndex);
+            var itemView = GetOrCreateLineupCardView(creatureData, lineupHand.IsFolded(i));
             listShowCardLineup.Add(itemView);
             itemView.gameObject.SetActive(true);
         }
@@ -245,49 +252,7 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
     }
 
     /// <summary>
-    /// 获取阵容槽位间距：卡片少时按单卡宽度排布；卡片多到整行放不下时压缩间距，卡片尺寸保持不变
-    /// </summary>
-    /// <param name="totalNum">当前阵容卡片数量</param>
-    /// <returns>相邻卡片的中心间距</returns>
-    protected float GetLineupItemWidth(int totalNum)
-    {
-        float cardW = modelLineupItem.rectTransform.rect.width;
-        float wView = ui_LineupContent.rect.width;
-        //单张卡无相邻间距概念,其它情况数据异常时按原尺寸
-        if (totalNum <= 1 || cardW <= 0f || wView <= 0f)
-            return cardW;
-        //卡片中心可用范围 = 内容区宽度 - 单卡宽度(首尾卡外沿贴边)，均分到 totalNum-1 个间隔
-        float pitch = (wView - cardW) / (totalNum - 1);
-        return Mathf.Clamp(pitch, 0f, cardW);
-    }
-
-    /// <summary>
-    /// 获取阵容卡片位置：首卡左沿贴住 LineupContent 左边界，按槽位间距依次排列(间距未压缩时与按卡宽均分一致)
-    /// </summary>
-    public Vector3 GetLineupPostion(int maxLineupNum, int lineupPosIndex)
-    {
-        float wView = ui_LineupContent.rect.width;
-        float cardW = modelLineupItem.rectTransform.rect.width;
-        float itemW = GetLineupItemWidth(maxLineupNum);
-        return new Vector3(-wView / 2f + cardW / 2f + itemW * lineupPosIndex, 0, 0);
-    }
-
-    /// <summary>
-    /// 由拖拽落点的横坐标反解目标槽位序号(GetLineupPostion 的逆运算)，夹回 [0, 总数-1]
-    /// </summary>
-    public int GetLineupDropPosIndex(float localX, int maxLineupNum)
-    {
-        float wView = ui_LineupContent.rect.width;
-        float cardW = modelLineupItem.rectTransform.rect.width;
-        float itemW = GetLineupItemWidth(maxLineupNum);
-        if (itemW <= 0f)
-            return 0;
-        int posIndex = Mathf.RoundToInt((localX + wView / 2f - cardW / 2f) / itemW);
-        return Mathf.Clamp(posIndex, 0, maxLineupNum - 1);
-    }
-
-        /// <summary>
-    /// 背包列表变化
+    /// 根据当前阵容刷新下方候选卡的选中状态。
     /// </summary>
     public void OnCellChangeForBackpackCreature(int index, UIViewCreatureCardItem itemView, CreatureBean itemData)
     {
@@ -330,6 +295,7 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
     public void AnimForAllLineupCardPosReset(int animType, Action actionForComplete, int focusPosIndex = -1, float moveTimeForFocus = -1f)
     {
         int totalCard = listShowCardLineup.Count;
+        lineupHand.Measure(totalCard);
         //如果没有卡片，直接回调
         if (totalCard == 0)
         {
@@ -338,6 +304,10 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
         }
         //统一按槽位排序:列表顺序=视觉顺序,层级与错开方向都以它为准
         SortShowCardLineupByPos();
+        // 新上阵的卡飞入可见槽位，换位保留拖拽时已展开的区域。
+        if (moveTimeForFocus >= 0f)
+            lineupHand.Reveal(focusPosIndex);
+        lineupHand.Arrange(positionCards: false);
         if (animType == 1)
         {
             //初始化动画:原地淡入+放大(不再从下方弹入,避免遮挡背包列表)
@@ -345,19 +315,15 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
             return;
         }
 
-        var userData = GameDataHandler.Instance.manager.GetUserData();
         int focusIndex = focusPosIndex >= 0 ? focusPosIndex : totalCard - 1;
         //第一遍:未位移卡瞬间吸附(不建tween/不发声),位移卡收集目标位置与延迟
         List<LineupCardMoveInfo> listMoveInfo = new List<LineupCardMoveInfo>(totalCard);
         for (int i = 0; i < totalCard; i++)
         {
             var itemCardView = listShowCardLineup[i];
-            //层级按槽位从左到右置顶(与是否播动画解耦),拖拽/悬停后还原正确层级
-            itemCardView.transform.SetAsLastSibling();
             //杀残留序列并复位缩放/透明度(不改坐标)
             itemCardView.ResetCardAnimStateForReuse();
-            var itemLineupPosIndex = userData.GetLineupCreaturePosIndex(currentLineupIndex, itemCardView.cardData.creatureData.creatureUUId);
-            Vector3 itemLineupPos = GetLineupPostion(totalCard, itemLineupPosIndex);
+            Vector3 itemLineupPos = itemCardView.cardData.originalCardPos;
             if ((itemCardView.transform.localPosition - itemLineupPos).sqrMagnitude <= epsForLineupCardPos * epsForLineupCardPos)
             {
                 //位置没变:瞬间归位,不参与动画
@@ -365,9 +331,9 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
                 continue;
             }
             //错开延迟 = 离操作点的槽位距离 × 间隔,总等待封顶
-            float delay = Mathf.Min(Mathf.Abs(itemLineupPosIndex - focusIndex) * timeForLineupCardStagger, timeForLineupCardStaggerMax);
+            float delay = Mathf.Min(Mathf.Abs(i - focusIndex) * timeForLineupCardStagger, timeForLineupCardStaggerMax);
             //操作点卡片(上阵新卡)可用单独时长,如从背包卡飞入槽位
-            float itemMoveTime = moveTimeForFocus >= 0f && itemLineupPosIndex == focusIndex ? moveTimeForFocus : timeForLineupCardMove;
+            float itemMoveTime = moveTimeForFocus >= 0f && i == focusIndex ? moveTimeForFocus : timeForLineupCardMove;
             listMoveInfo.Add(new LineupCardMoveInfo
             {
                 view = itemCardView,
@@ -417,15 +383,12 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
     /// <param name="actionForComplete">全部动画完成回调</param>
     protected void AnimForAllLineupCardShow(int totalCard, Action actionForComplete)
     {
-        var userData = GameDataHandler.Instance.manager.GetUserData();
         int completeNum = 0;
         for (int i = 0; i < totalCard; i++)
         {
             var itemCardView = listShowCardLineup[i];
-            itemCardView.transform.SetAsLastSibling();
             itemCardView.ResetCardAnimStateForReuse();
-            var itemLineupPosIndex = userData.GetLineupCreaturePosIndex(currentLineupIndex, itemCardView.cardData.creatureData.creatureUUId);
-            Vector3 itemLineupPos = GetLineupPostion(totalCard, itemLineupPosIndex);
+            Vector3 itemLineupPos = itemCardView.cardData.originalCardPos;
             //i 已按槽位排序=左到右级联;错开延迟在方法内按上限封顶
             itemCardView.AnimForCardShowByFadeScale(itemLineupPos, i, timeForLineupCardStagger,
                 timeForLineupCardMoveInit, timeForLineupCardFadeInit, scaleForLineupCardShowStart, scaleForLineupCardShowOvershoot, () =>
@@ -444,8 +407,9 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
     /// 从池中取(或新建)一张阵容卡片并设置数据(不加入展示列表、不播动画)
     /// </summary>
     /// <param name="creatureData">生物数据</param>
+    /// <param name="folded">初始折叠的卡片延后加载骨骼</param>
     /// <returns>设置好数据的卡片视图</returns>
-    protected UIViewCreatureCardItem GetOrCreateLineupCardView(CreatureBean creatureData)
+    protected UIViewCreatureCardItem GetOrCreateLineupCardView(CreatureBean creatureData, bool folded = false)
     {
         UIViewCreatureCardItem lineupView;
         if (queuePoolCardLineup.Count > 0)
@@ -458,6 +422,9 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
             GameObject ObjNewCard = Instantiate(ui_LineupContent.gameObject, modelLineupItem.gameObject);
             lineupView = ObjNewCard.GetComponent<UIViewCreatureCardItem>();
         }
+        // 池内折叠卡须先覆盖旧的待加载形象，再由 Arrange 决定是否展开。
+        if (folded)
+            lineupView.SetHandFolded(true);
         lineupView.SetData(creatureData, CardUseStateEnum.Lineup);
         //池复用时先复位缩放/透明度,避免上一轮动画残留
         lineupView.ResetCardAnimStateForReuse();
@@ -513,6 +480,7 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
             queuePoolCardLineup.Enqueue(targetView);
         }
         listShowCardLineup.Clear();
+        lineupHand.Measure(0, true);
     }
 
     /// <summary>
@@ -529,17 +497,6 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
         });
     }
 
-    /// <summary>
-    /// 重排阵容卡片层级:按槽位从左到右依次置顶(最右卡层级最高),用于悬停结束后还原层级
-    /// </summary>
-    protected void RefreshLineupCardLayer()
-    {
-        SortShowCardLineupByPos();
-        for (int i = 0; i < listShowCardLineup.Count; i++)
-        {
-            listShowCardLineup[i].transform.SetAsLastSibling();
-        }
-    }
     #endregion
     #region  点击相关
 
@@ -647,12 +604,7 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
     /// </summary>
     public void EventForCardPointerEnter(UIViewCreatureCardItem targetView)
     {
-        //仅阵容行卡片响应悬停层级(背包列表卡片不参与,避免打乱列表顺序)
-        if (targetView.cardData.cardUseState != CardUseStateEnum.Lineup)
-            return;
-        if (currentDragCard != null)
-            return;
-        targetView.transform.SetAsLastSibling();
+        lineupHand.Enter(targetView);
     }
 
     /// <summary>
@@ -660,12 +612,7 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
     /// </summary>
     public void EventForCardPointerExit(UIViewCreatureCardItem targetView)
     {
-        if (targetView.cardData.cardUseState != CardUseStateEnum.Lineup)
-            return;
-        if (currentDragCard != null)
-            return;
-        //悬停结束,按槽位重排所有卡片层级
-        RefreshLineupCardLayer();
+        lineupHand.Exit(targetView);
     }
 
     /// <summary>
@@ -716,31 +663,30 @@ public partial class UILineupManager : BaseUIComponent, IRadioGroupCallBack
     }
 
     /// <summary>
-    /// 事件-开始拖拽阵容卡片(卡片自身已置顶跟手,此处记录拖拽卡以屏蔽悬停层级变化)
+    /// 开始阵容换位，拖拽牌置顶并接管悬停。
     /// </summary>
     public void EventForCardBeginDrag(UIViewCreatureCardItem targetView)
     {
-        currentDragCard = targetView;
+        if (targetView.Hand == lineupHand)
+            lineupHand.BeginDrag(targetView);
     }
 
     /// <summary>
-    /// 事件-结束拖拽阵容卡片：按落点横坐标反解目标槽位换位，随后全部卡片吸附归位(夹回)并按新槽位重排层级
+    /// 按手牌最后预览的插入槽位保存顺序，再让拖拽牌吸附归位。
     /// </summary>
     public void EventForCardEndDrag(UIViewCreatureCardItem targetView)
     {
-        currentDragCard = null;
-        int totalCard = listShowCardLineup.Count;
-        //操作点=拖拽落点槽位(拖拽卡自身距离0先吸附,其余位移卡按距离依次跟上)
-        int focusPosIndex = -1;
-        if (totalCard > 1)
+        if (targetView.Hand != lineupHand)
+            return;
+        int focusPosIndex = lineupHand.EndDrag();
+        if (focusPosIndex < 0)
+            return;
+        if (listShowCardLineup.Count > 1 && focusPosIndex != targetView.cardData.originalSibling)
         {
-            focusPosIndex = GetLineupDropPosIndex(targetView.transform.localPosition.x, totalCard);
             var userData = GameDataHandler.Instance.manager.GetUserData();
             userData.MoveLineupCreature(currentLineupIndex, targetView.cardData.creatureData.creatureUUId, focusPosIndex);
             //拖拽换位即时落盘(防止拖完直接强退丢失槽位顺序)
             GameDataHandler.Instance.manager.SaveUserData();
-            //换位后按新槽位重排展示列表,让层级跟随视觉位置(最右最上),避免拖拽卡残留旧层级
-            SortShowCardLineupByPos();
         }
         //所有卡吸附到新槽位(含夹回)
         AnimForAllLineupCardPosReset(0, null, focusPosIndex);

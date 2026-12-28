@@ -724,6 +724,14 @@ EventsInfo.Language_Change                // 语言切换
 
 候选卡片由 `HorizontalLayoutGroup` 根据实际可见项单排居中。`FitCardRowToWidth` 按画布宽度缩放整行并预留卡面放大空间。卡面动画作用于 `ContentBG`，因此刷新候选数量或改变窗口尺寸时，布局组仍可调整卡槽位置。详见 `abyssal-blessing-system`。
 
+### 战斗与阵容手牌
+
+安卓及编辑器触控预览使用 `AndroidHud` 动态安全区。`AndroidInputSetup` 只在 UI 容器实例上替换点击动作，独立处理各指，保留 Point 和 ESC。底层场景触摸面在其他区域之后，按钮、手牌、总览、详情先接收射线。`AndroidTouchButton` 以 pointerId 区分触点并检查全局锁、弹窗和系统取消。战斗底栏 `AndroidFightHand` 与原始卡共用状态，`AndroidFightControls` 负责场景，`AndroidFightAim` 负责选格。战后宝箱用独立的底层点按区域，基地和普通议会用 `AndroidBaseControls`。
+
+安卓 Player 的 UI 点击反馈监听 `leftClick.performed`，只处理触点按下，不重复执行按钮业务事件。气泡定位读取 `UIHandler.TouchPosition`，桌面和编辑器保持原鼠标处理。`AndroidHud.SetFrame` 通过 `IconHandler` 复用 UI 图集，普通按钮、按下、选中、总览面板依次用 `ui_border_2`、`ui_border_1`、`ui_border_3`、`ui_border_15`。灰底选中态配白字，纯手势区不创建标签，装饰不能抢射线。
+
+`UIFightMain` 底栏和 `UILineupManager` 上排分别持有 `CreatureCardHand`。容器宽度和卡片模板决定展开容量，窄边悬停、完整牌点击与阵容拖拽共用同一套逻辑槽位。折叠牌从命中侧向内展开，已展开的牌保持当前范围。贴边展开时牌宽与位置同步过渡 0.15 秒，横向移动容错默认为 3 个屏幕像素，随窄边宽度限幅。`UIViewCreatureCardItem` 仅对绑定手牌的实例启用射线筛选，继续使用原按钮与气泡。折叠时停用 Spine 所在图像层，保留数据与事件。下方背包沿用 `ScrollGrid`。详见 [单排折叠手牌](../creature-card-system/SKILL.md#单排折叠手牌)。
+
 ### 通用卡背与翻牌
 
 `CardBackGraphic.Create(parent)` 创建填满父矩形、忽略布局和射线的魔眼卡背。`CardFlipAnimation.Play(front, delay, onReveal)` 将已绑定数据的卡面从背面翻至正面。按需保留返回的 `Sequence`，中断时 `Kill()` 即可还原。详见 [通用翻牌](../creature-card-system/SKILL.md#魔眼卡背和通用翻牌)。
@@ -767,8 +775,12 @@ EventsInfo.Language_Change                // 语言切换
 - **进度条配色与按钮刷新（`RefreshVatProgress`）**：`ui_ProgressText` 与 `ui_Progress`(fillAmount) 的 `color` 按归一化进度 `ColorUtil.GetProgressColor(progressNormalized)` 分段着色（与献祭成功率同口径）。当完成状态与「完成」按钮的显示状态不一致时，调用 `RefreshVatState`，覆盖达成条件和时钟回拨两种情况。
 - **存档时机**：开始进阶存一次（开始时间戳随之落盘）、点完成存一次；培养过程不主动存档（进度由时间戳算出无需存档）；`GameDataHandler.HandleForAscendData`（独立 unscaled 计时器每秒驱动，暂停照常）将缺失、无效或晚于当前时间的起点重置为当前时间，保留魔晶加速进度，有修正时统一落盘一次，并广播 `CreatureAscend_AddProgress` 刷新。`GetProgress()` 在无效起点修正前返回 0。
 - **测试模式不落盘**：上述两处直接 `SaveUserData()`，不落盘由全局 `GameDataManager.isTestSimulation`（存档层统一拦截）负责——魔物进阶测试（`TestSceneTypeEnum.CreatureVat`）与献祭测试共用该机制，见 test-system skill；本 UI 不再自带测试标记。
-- **开始进阶动画音效（`ScenePrefabForBase.BuildingVatAnimForStart`）**：素材魔物按序号 0.13s 级联错开投入（避开 0.1s 同音效防抖，每只落水各播一次 `AudioEnum.sound_water_3`，最多 10 只时最后一只也在 2s 盖盖前落水）；盖盖播 `AudioEnum.sound_door_2`；水位上升 3s 用 `PlaySoundTimedFade(AudioEnum.sound_water_1, animTimeWater, animTimeWater-0.5f, -1f)` 截断长音效并末段淡出。
-- **完成进阶收尾（`OnClickForComplete`）**：进度达标后给托管生物升稀有度并写入预定 BUFF→`RemoveAscendData`→存档→清空容器后做**反馈**（胜利音效 `AudioEnum.sound_win_1` + 容器处庆祝粒子 `EffectHandler.ShowCreatureAscendCompleteEffect(pos, rarityColor)`——专用粒子 `Effect_AscendComplete_1`(白模板 ParticleSystem,运行时按新稀有度 `ui_board_color` 给 startColor 上色 = 稀有度流光) + 成功 Toast `GetTextById(80013)` state=1 绿色，口径同献祭 61007），并**重建目标列表**（`targetCreatureSelect=null`+清素材+`InitCreaturekDataForTarget()`）以反映升阶后的新稀有度，否则列表停留在进阶前状态。
+- **添加素材**。点击卡片时由 `VatAscendAnimation` 复制该卡的 Spine 图像，在主线程调用 `UpdateMesh()` 提交副本网格并计算轮廓，沿弧线飞到当前舱两侧。再次点击时从当前位置飞回，切舱、换目标或关闭时清理。尾迹、水花和光环由运行时生成的 `VatAscendGraphic` 绘制，原界面层级和布局保持不变。
+- **开始进阶**。`ScenePrefabForBase.BuildingVatPrepareStart` 初始化水位和进度条，`VatAscendAnimation` 依次投放已选副本。首只在 0.72 秒时入水，间隔 0.13～0.28 秒，最后一只落水后 0.36 秒响合盖声。选材、触水、落锁和出舱由 `VatAscendSound` 对齐动作播放。演出结束才由 `CommitVatStart` 扣素材、托管并保存。
+- **舱内体型**。`ScenePrefabForBase.BuildingVatSetState` 在目标预览和培养阶段调用 `VatCreatureFit.Apply`。按玻璃与水体的内部空间及魔物实际待机轮廓居中并等比缩小，仅改舱内 `CreatureObj`。换目标重新测量，空舱复位。
+- **完成进阶**。满进度时由 `ScenePrefabForBase` 按托管记录的 `targetRarity` 设置舱水，切舱和重进基地同样生效。`OnClickForComplete` 升稀有度、写入预定 BUFF、`RemoveAscendData` 归还魔物并保存。蓄力 0.56 秒、跃出 0.72 秒，按原始体型重新计算出舱展示尺寸。落地后由 `CameraVatCloseUp` 推近并复位。`VatAscendPalette` 读取目标卡框 `ui_board_color` 主暗色及卡面 `ui_board_other_color` 亮色，统一舱水、水花、粒子、光环、背光和成功标题。`VatAscendVictory` 用 80013 的首句显示本地化标题，结果栏复用确认框九切片 `ui_border_9` 和 `ui_AscendIcon` 箭头，魔物名与前后稀有度的 `name_language` 分栏限宽。收尾清空舱和选中项，通过 `InitCreaturekDataForTarget` 重建目标列表并刷新状态及进度。
+- **成功演出层级**。`Assets/Resources/UI/ChildView/CreatureVat/UIViewCreatureVatVictory.prefab` 可同时编辑屏幕和世界层。播放时 `VatAscendVictory` 将 `Radiance` 移入培养舱的世界画布（排序 99），`Floor` 跟随实际落地点投影。落地才将魔物骨架排到 `Effect_AscendComplete_1`（排序 100）前面，结束或中断在 `Dispose` 恢复原顺序。屏幕层的 `Result` 下 `Name`、`Before`、`After` 和箭头由水平布局组排版。保留绑定节点名。`VatAscendVictory` 由 `VatAscendAnimation` 驱动，无独立 `Update`。
+- **成功装饰贴图**。四张资源都在 `Assets/LoadResources/Textures/UI/`，白色透明底、16 PPU、Point、Full Rect。直接编辑原 PNG 并保留 .meta，颜色跟随稀有度。`Title` 的左右翼镜像复用 `ui_vat_victory_wing.png`（32×16），`Shadow` 上移一像素做亮边。`Radiance/Rays` 使用 `ui_vat_victory_rays.png`（320×320）整体展开和旋转。`Glint` 绑定 `ui_vat_victory_star.png`（16×24），蓄力、跃出、背光、环星和落地星点都复用它，`VatAscendGraphic.UseStarSprite` 按层独立提交星点网格与图集 UV。`Radiance/Floor` 下 `OuterRing`、`InnerRing` 和 `Impact` 共用 `ui_vat_victory_ring.png`（256×32），分别控制颜色、缩放和淡出。
 - **进阶详情 UI（AscendData）**：仅「素材选择阶段（`userAscendDetails==null`）+ 已选目标」时显示 `ui_AscendData`、隐藏 `ui_ProgressContent`（培养阶段反之），统一在 `RefreshAscendData()` 切换。`ui_ProgressContent` 未序列化进 Component，靠运行时 `AutoLinkUI` 按名绑定（同理 `ui_AscendIcon` 误绑 Image 也由 AutoLink 自愈到 Animator）。
   - 升阶前/后卡牌 `ui_UIViewCreatureCardItem_BeforeAscend/_AfterAscend` 用 `CardUseStateEnum.ShowNoPopup` 关 popup；After 卡走 `BuildAscendPreviewCreature(target,newRarity)`（稀有度+1、**含 `transformItemId`**，预览卡同步显示幻化形象；引用字段共享）；两卡 `PlayCardDropIn` 从上掉落+OutBack 缩放。
   - BUFF 增益面板 `ui_AscendBuffs`：`BuffUtil.GetCreatureAscendBuffChances(newRarity, materials)` 显示可继承词条及其份数占比，有候选时整数百分比合计 100%。子项 `UIViewCreatureVatAscendBuffItem` 实时克隆/复用缓存、一排≤5 个超出 y 轴下移，出现/消失/移动均 DOTween；`SetData(chance,rarity)` 名字+BG(`ui_BG_Image`)按稀有度配色(`RarityInfo.buff_color`)，BG(`ui_BG_PopupButtonCommonView`)悬浮提示 BUFF 内容(`content_language`)。未解锁「进阶增益范围预览」时占位数值显示 `???`。解锁后显示继承闭区间（包括策反死者、震撼到场的 `{Value}`）、实际触发概率和固定条件。`BuffInfoBean.AddEventValueTextReplacements` 提供死亡税 `{ValueRange}`，`BuffInfoBean.ApplyFixedEffectText` 填入震撼到场的固定范围 `{ForwardRange}`。AscendIcon 用向右戳循环 Animator。
@@ -803,6 +815,7 @@ EventsInfo.Language_Change                // 语言切换
 | 2026-11-03 | 修复战斗卡片悬停散开约 1 秒又自动归位（鼠标未移开）：魔晶到账（`GameFightLogic.OnDropCrystalArrived`）/刷怪（`CreatureHandler.CreateAttackCreature`）都会调 `UIHandler.RefreshUI` → `UIFightMain.RefreshUI` → `RefreshCardListPos` → `RefreshCardPos` 无条件把 `anchoredPosition` 写回 `originalCardPos`，打断悬停避让。现 `RefreshCardListPos` 先比对缓存（卡片数量 + `ui_CardContent.rect.width`），未变化直接跳过；真正重排时若仍有悬停卡，重排后调 `UIViewCreatureCardItemForFight.TriggerEventForSelectKeep()` 按新位置重新广播避让恢复散开；`ClearCardList` 重置缓存 | - |
 | 2026-12-26 | 新增通用魔眼卡背和翻牌，孕育单卡与总览共用。 | - |
 | 2026-11-03 | 修复魔物管理/阵容管理关闭后装备与阵容不保存：① `UICreatureManager.SetCreatureEquip`/`UnloadCreatureEquip` 改完内存即时 `SaveUserData()`，`OnClickForExit` 退出时兜底保存；**`CloseUI` 不做统一落盘**（升级药水加点流程经 `OpenUIAndCloseOther<UICreatureAddAttribute>` 会触发本页 `CloseUI`，提前保存会写丢未确认加点）；② `UILineupManager` 上阵/下阵/拖拽换位/清空各自即时 `SaveUserData()`，`CloseUI` 保留兜底保存 | - |
+| 2026-12-27 | 战斗底栏和阵容上排改用单排折叠布局。扫牌、拖拽和快捷键选牌从命中侧向内展开。阵容拖拽支持跨折叠区预览与换位。 | - |
 
 ---
 

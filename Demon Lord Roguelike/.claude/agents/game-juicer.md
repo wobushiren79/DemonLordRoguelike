@@ -33,7 +33,7 @@ watched_files:
 
 ```
 基地场景魔汁机建筑(objBuildingJuicer, 子物体交互碰撞体命名 JuicerInteraction, 层 LayerInfo.Interaction)
-  └─ 玩家靠近按 E → ControlForGameBase.HandleForUseEUp
+  └─ 靠近后松开 E 或点按 Android 的「魔汁机」按钮 → ControlForGameBase.Interact
        case ControlInteractionEnum.JuicerInteraction
        → UIHandler.OpenUIAndCloseOther<UICreatureJuicer>(ui => ui.actionForExit = ()=>Open UIBaseMain)
             └─ UICreatureJuicer.OpenUI: 切 CV_Juicer 镜头 + 关远景 → 多选投入魔物(listSelectCreature,上限门控) → 点 Start
@@ -57,7 +57,7 @@ watched_files:
 
 ### 魔物投入/跳出动画（ScenePrefabForBase，`#region 魔汁机`）
 - **投料点**：场景 prefab 中 `Juicer/DropPoint` 空节点（本地 (0,1,0)，可在编辑器微调）；`GetBuildingJuicerDropPosition()` 查找缓存（`tfJuicerDropPoint`），节点缺失兜底建筑上方 1 米
-- `BuildingJuicerAnimForCreatureJumpIn(creatureData, actionForComplete=null)`：**投入动画**——复用 `objVatMaterialCreature` 模板实例化临时 Spine 模型（`CreatureHandler.SetCreatureData` 刷外观，无装备/武器），投料点旁随机一侧偏上生成（缩放0.8、随机Z角）→ `DOJump` 跳入投料点(0.75s) + 缩到0.2 + 转360° + 后半程淡出；入机瞬间 `PlaySoundRandom(sound_knock_3, sound_knock_5)` 随机敲击音效 + `BuildingJuicerPunch()` 机器抖动(吞入反馈) → 销毁。与升阶 `BuildingVatAnimForStart` 素材跳 vat 同套路
+- `BuildingJuicerAnimForCreatureJumpIn(creatureData, actionForComplete=null)`：**投入动画**——复用 `objVatMaterialCreature` 模板实例化临时 Spine 模型（`CreatureHandler.SetCreatureData` 刷外观，无装备/武器），投料点旁随机一侧偏上生成（缩放0.8、随机Z角）→ `DOJump` 跳入投料点(0.75s) + 缩到0.2 + 转360° + 后半程淡出；入机瞬间 `PlaySoundRandom(sound_knock_3, sound_knock_5)` 随机敲击音效 + `BuildingJuicerPunch()` 机器抖动(吞入反馈) → 销毁。
 - `BuildingJuicerAnimForCreatureJumpOut(creatureData, actionForComplete=null)`：**跳出动画（反向）**——投料点生成(缩放0.2) → `DOJump` 弹到机旁随机一侧(落点=建筑根部上方0.2米) + 放大回0.8 + 反转-360° + **弹出过程直接淡出** → 销毁（无音效）
 - `BuildingJuicerPunch()`：机器 PunchScale 抖动（仿核心建筑 `AnimForBuildingCoreSpit`，先重置 localScale=one）
 - 均为一次性临时实例、播完即毁，不跟踪持久实例；多选连点（上限15只）各自独立互不干扰，CloseUI 无需清理
@@ -65,7 +65,7 @@ watched_files:
 ### 场景交互（ControlForGameBase）
 - `ControlInteractionEnum.JuicerInteraction = 9`（提示文本 textId = 2000+9 = 2009 = "魔汁机"）
 - 交互物体命名必须为 `JuicerInteraction`（`GetInteractionEnum` 用 `Enum.TryParse` 取下划线前段匹配）
-- `HandleForUseEUp` 的 `case JuicerInteraction` 直接 `OpenUIAndCloseOther<UICreatureJuicer>`，并注入 `actionForExit = ()=>OpenUIAndCloseOther<UIBaseMain>()`（场景交互开的界面退出回场景，不回 UIBaseCore；与成就/容器同口径）
+- PC 经 `HandleForUseEUp`，Android 经 `AndroidBaseControls` 的交互按钮和 `ConfirmTouchTarget`，共同进入 `Interact` 的 `JuicerInteraction` 分支，打开 `UICreatureJuicer` 并指定退出返回 `UIBaseMain`。触控松开时须仍在原目标范围内。左下摇杆移动和右侧突进按钮复用基地控制器，突进期间暂停设施交互。
 
 ### 榨汁 UI（UICreatureJuicer : BaseUIComponent）
 - 组件字段（`UICreatureJuicerComponent`）：`ui_BtnStart`/`ui_BtnStartText`/`ui_UIViewBaseInfoContent`/`ui_UIViewCreatureCardList_Target`/**`ui_LimmitText`(TMP,计数)**/`ui_ViewExit`/**`ui_JuicerWater`(Image,魔汁水位)**/**`ui_JuicerText`(TMP,经验预览)**；魔晶行含 `ui_CrystalAddRoot`、`ui_CrystalAddNumText` 及 ±1/±10 四组 `ui_Btn*Crystal[10]_Button`+`ui_Btn*Crystal[10]_LongPressButton`。`ui_LimmitText` 靠 `AutoLinkUI` 按名绑定,**预制体需有同名子物体**
@@ -145,7 +145,7 @@ watched_files:
 | 逻辑入口 | Assets/Scripts/Component/Handler/GameHandler.cs (`StartCreatureJuicer`) |
 | 建筑出现+投入/跳出动画+榨汁流程演出 | Assets/Scripts/Component/Game/Scene/ScenePrefabForBase.cs (`#region 魔汁机`，含 BuildingJuicerAnimForCreatureJumpIn/JumpOut/BuildingJuicerPunch 及 BuildingJuicerProcessBegin/AnimForHammer/AnimForEssenceDrop/ProcessEnd) |
 | 投料点/流程节点 | BaseScene.prefab 中 `Juicer/DropPoint`(本地(0,1,0))、`Juicer/JuicerHammer`、`Juicer/JuicerHammer/JuicerBlood`、`Juicer/JuicerBloodPS`(血液喷溅,锤击播放)、`Juicer/JuicerBottle(/Juicer)`、`Juicer/JuicerHole`(本地(0,0.314,0))、`Juicer/JuicerEssenceDrop`(精华水滴,大小/贴图编辑器调) |
-| E键交互 | Assets/Scripts/Component/Game/Control/ControlForGameBase.cs (`HandleForUseEUp`) |
+| 魔汁机场景交互 | Assets/Scripts/Component/Game/Control/ControlForGameBase.cs（`Interact`）和同目录 AndroidBaseControls.cs |
 | 枚举 | Assets/Scripts/Enums/GameStateEnum.cs (`UnlockEnum.Juicer/JuicerNum` / `ControlInteractionEnum.JuicerInteraction`) |
 | 镜头 | Assets/Scripts/Component/Handler/CameraHandler.cs (`SetJuicerCamera`→CV_Juicer；`GetBaseSceneCamera`/`FocusJuicerCameraOnHole`/`RestoreJuicerCameraFocus`/`ShakeJuicerCamera`) |
 | 投入上限 | Assets/Scripts/Bean/Game/UserUnlockBean.cs (`GetUnlockJuicerCreatureMax`) · UserLimmitBean.cs (`juicerCreatureMax`) |

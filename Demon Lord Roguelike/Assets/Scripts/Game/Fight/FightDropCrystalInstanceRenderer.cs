@@ -220,6 +220,42 @@ public class FightDropCrystalInstanceRenderer
     }
 
     /// <summary>
+    /// 触控按下只找最近一颗，划过时收集线段半径内的全部落地魔晶。槽下标仅当帧使用。
+    /// </summary>
+    public int FindTouchCrystals(Vector2 start, Vector2 end, float radius, List<int> results = null)
+    {
+        results?.Clear();
+        Camera camera = CameraHandler.Instance.manager.mainCamera;
+        if (!IsReady || camera == null)
+            return -1;
+        Vector2 path = end - start;
+        float sqrLength = path.sqrMagnitude;
+        int nearest = -1;
+        float best = radius * radius;
+        for (int i = 0; i < listSlot.Count; i++)
+        {
+            CrystalSlot slot = listSlot[i];
+            if (slot.state != SlotStateEnum.Landed || slot.dead)
+                continue;
+            Vector3 point = camera.WorldToScreenPoint(slot.currentPos);
+            if (point.z <= 0)
+                continue;
+            Vector2 offset = (Vector2)point - start;
+            float t = sqrLength > 0f ? Mathf.Clamp01(Vector2.Dot(offset, path) / sqrLength) : 0f;
+            float distance = (offset - path * t).sqrMagnitude;
+            if (distance > radius * radius)
+                continue;
+            results?.Add(i);
+            if (distance <= best)
+            {
+                nearest = i;
+                best = distance;
+            }
+        }
+        return nearest;
+    }
+
+    /// <summary>
     /// 鼠标点选：把鼠标屏幕点一次转成世界射线，取「魔晶到射线的垂直距离 ≤ 拾取半径 0.25」中最近的一颗 Landed 魔晶。
     /// <para>世界空间判定与旧「逐颗投影屏幕距离」等价(像素拾取半径随深度自适应、对齐旧 BoxCollider 命中手感)，但每颗只剩向量点积/减法的纯标量运算，无逐颗矩阵投影。</para>
     /// </summary>

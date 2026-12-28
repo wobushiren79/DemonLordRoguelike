@@ -57,6 +57,8 @@ PreGame → StartGame → UpdateGame → EndGame → ClearGame
 
 ### 选择/放卡状态（ESC 取消，2026-10）
 
+- **安卓选格**由 `AndroidFightControls` 接收棋盘触点，`GameFightLogic.UpdateGameForSelectCreature` 跳过鼠标跟随。`SelectCard` 暂时隐藏待放实体，精确预览使用共享半透明模型。抬手时按道路碰撞和水面高度重算格子，拒绝越界。仅在 `PutCard` 原有占位、魔力和免耗判断通过后显示实体。撤下模式不切桌面光标，确认时复核原目标，再执行 `SelectCreatureDestoryHandle` 并退出选择。
+
 涉水场地选格时保留 Road 命中点的 X/Z。拖卡和待放置生物沿战斗地面放置，删除图标叠在水面棋盘上。
 - `HasSelectData()`（public）- 是否处于选择状态：`selectCreature`（待放置生物预览）/`selectCreatureCard`（选中卡片UI）/`selectCreatureDestory`（删除生物模式标记）任一非空即 true。
 - `ClearSelectData(bool isDestroyImm=false)` - 取消全部选择：回收预览生物、广播 `GameFightLogic_UnSelectCard`（卡片回 `FightIdle`）、隐藏删除标记、退出删除模式时还原光标，最后置空三个选择字段；`UnSelectCard()`/`UnSelectCreatureDestroy()` 内部均走它。

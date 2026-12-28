@@ -12,16 +12,25 @@ using static ExcelUtil;
 [CustomEditor(typeof(LauncherTest))]
 public partial class GameTestEditor : Editor
 {
+    #region 测试面板
+
     LauncherTest launcher;
 
+    /// <summary>绘制当前测试类型的设置，切换运行状态时暂停接收新的测试请求。</summary>
     public override void OnInspectorGUI()
     {
         base.OnInspectorGUI();
         launcher = (LauncherTest)target;
 
-        EditorGUI.BeginChangeCheck();
-
         DrawTitleHeader();
+        if (EditorApplication.isPlayingOrWillChangePlaymode != EditorApplication.isPlaying ||
+            pendingTest != null || (Application.isPlaying && !launcher.didStart))
+        {
+            EditorGUILayout.HelpBox("正在切换运行状态或初始化测试环境…", MessageType.Info);
+            return;
+        }
+
+        EditorGUI.BeginChangeCheck();
 
         switch (launcher.testSceneType)
         {
@@ -77,6 +86,7 @@ public partial class GameTestEditor : Editor
         }
     }
     
+    /// <summary>保留尚未接入具体测试逻辑的通用按钮。</summary>
     private void DrawGlobalTest()
     {
         EditorGUILayout.Space(10);
@@ -84,26 +94,267 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(5);
 
         GUI.backgroundColor = new Color(0.8f, 0.6f, 0.2f);
-        if (GUILayout.Button("▶️ 执行通用测试", GUILayout.Height(30)) && Application.isPlaying)
+        using (new EditorGUI.DisabledScope(true))
         {
-            // TODO: 后续添加具体执行内容
+            GUILayout.Button(new GUIContent("▶️ 执行通用测试", "尚未配置通用测试内容"), GUILayout.Height(30));
         }
 
         GUI.backgroundColor = Color.white;
         EditorGUILayout.Space(10);
     }
 
+    /// <summary>提示编辑模式下可以直接启动测试。</summary>
     private void DrawTitleHeader()
     {
         EditorGUILayout.Space(10);
         EditorGUILayout.LabelField("🎮 游戏测试工具", EditorStyles.boldLabel);
+        if (!Application.isPlaying)
+            EditorGUILayout.HelpBox("直接点击测试按钮即可进入 Play 并启动所选测试。", MessageType.None);
         EditorGUILayout.Space(5);
     }
+
+    #endregion
+
+    #region 一键启动测试
+
+    private const string PendingTestKey = "GameTestEditor.PendingTest";
+    private static TestRequest pendingTest;
+    private static LauncherTest pendingLauncher;
+
+    /// <summary>仅保存点击时选定的入口和参数，不跨域保留 Inspector、场景对象或运行时数据。</summary>
+    private sealed class TestRequest
+    {
+        public string launcherId;
+        public TestSceneTypeEnum type;
+        public FightTestModeEnum fightMode;
+        public FightSettings fight;
+        public long worldId;
+        public int difficulty;
+        public long challengeRowId;
+        public int saveSlot;
+        public int creatureId;
+        public long npcId;
+        public int? potionIndex;
+        public RewardSelectTestData reward;
+        public long billId;
+        public bool allFixed;
+        public List<long> blessingIds;
+        public string creatureUUId;
+        public bool useManualRate;
+        public float manualRate;
+        public int vatNum;
+        public int progressLevel;
+        public int juicerCreatureMax;
+        public string conversation;
+        public long storyId;
+    }
+
+    /// <summary>运行中立即执行，编辑模式下暂存本次点击，交给同一场景中的启动器执行。</summary>
+    private void StartTest(TestRequest request = null)
+    {
+        request ??= new TestRequest();
+        request.type = launcher.testSceneType;
+        request.fightMode = fightTestMode;
+        if (Application.isPlaying)
+        {
+            RunTest(launcher, request);
+            return;
+        }
+
+        if (EditorApplication.isPlayingOrWillChangePlaymode || pendingTest != null)
+            return;
+        if (!launcher.enabled || !launcher.gameObject.activeInHierarchy ||
+            !launcher.gameObject.scene.isLoaded || EditorUtility.IsPersistent(launcher))
+        {
+            EditorUtility.DisplayDialog("无法启动测试", "请在当前场景中选择并启用 LauncherTest。", "确定");
+            return;
+        }
+        if (string.IsNullOrEmpty(launcher.gameObject.scene.path))
+        {
+            EditorUtility.DisplayDialog("无法定位测试启动器", "请先保存新场景，再点击测试按钮。", "确定");
+            return;
+        }
+
+        SaveAllPreferences();
+        request.launcherId = GlobalObjectId.GetGlobalObjectIdSlow(launcher).ToString();
+        SessionState.SetString(PendingTestKey, JsonConvert.SerializeObject(request));
+        WaitForTestLauncher(request);
+        EditorApplication.EnterPlaymode();
+    }
+
+    /// <summary>脚本域重载后恢复一次性请求。普通 Play 没有请求时不注册轮询。</summary>
+    [InitializeOnLoadMethod]
+    private static void RestorePendingTest()
+    {
+        string json = SessionState.GetString(PendingTestKey, string.Empty);
+        if (string.IsNullOrEmpty(json))
+            return;
+
+        try
+        {
+            WaitForTestLauncher(JsonConvert.DeserializeObject<TestRequest>(json));
+        }
+        catch (JsonException exception)
+        {
+            ClearPendingTest();
+            Debug.LogException(exception);
+        }
+    }
+
+    /// <summary>仅在等待本次启动时监听 Play 切换和启动器的初始化状态。</summary>
+    private static void WaitForTestLauncher(TestRequest request)
+    {
+        pendingTest = request;
+        EditorApplication.playModeStateChanged += OnTestPlayModeChanged;
+        EditorApplication.update += TryRunPendingTest;
+    }
+
+    /// <summary>进入 Play 后定位场景中的启动器，停止或取消时丢弃未执行的请求。</summary>
+    private static void OnTestPlayModeChanged(PlayModeStateChange state)
+    {
+        if (state == PlayModeStateChange.ExitingPlayMode || state == PlayModeStateChange.EnteredEditMode)
+        {
+            ClearPendingTest();
+            return;
+        }
+        if (state != PlayModeStateChange.EnteredPlayMode || pendingTest == null)
+            return;
+
+        if (GlobalObjectId.TryParse(pendingTest.launcherId, out var id))
+            pendingLauncher = GlobalObjectId.GlobalObjectIdentifierToObjectSlow(id) as LauncherTest;
+        if (pendingLauncher == null)
+        {
+            ClearPendingTest();
+            Debug.LogError("无法启动测试，请确认运行场景中存在所选 LauncherTest。");
+        }
+    }
+
+    /// <summary>等待目标启动器的 Start 完成，先清请求再构造依赖游戏环境的测试数据。</summary>
+    private static void TryRunPendingTest()
+    {
+        if (!EditorApplication.isPlayingOrWillChangePlaymode || pendingTest == null)
+        {
+            ClearPendingTest();
+            return;
+        }
+        if (ReferenceEquals(pendingLauncher, null) || !EditorApplication.isPlaying || !Application.isPlaying)
+            return;
+
+        if (pendingLauncher == null || !pendingLauncher.isActiveAndEnabled)
+        {
+            ClearPendingTest();
+            Debug.LogError("无法启动测试，请确认运行场景中存在并启用了所选 LauncherTest。");
+            return;
+        }
+        if (!pendingLauncher.didStart)
+            return;
+
+        var request = pendingTest;
+        var targetLauncher = pendingLauncher;
+        ClearPendingTest();
+        RunTest(targetLauncher, request);
+    }
+
+    /// <summary>移除等待回调和跨域状态，防止下一次 Play 重复执行。</summary>
+    private static void ClearPendingTest()
+    {
+        EditorApplication.update -= TryRunPendingTest;
+        EditorApplication.playModeStateChanged -= OnTestPlayModeChanged;
+        SessionState.EraseString(PendingTestKey);
+        pendingLauncher = null;
+        pendingTest = null;
+    }
+
+    /// <summary>两个启动路径共用同一套运行时入口，保留同一面板中不同按钮的行为。</summary>
+    private static void RunTest(LauncherTest launcher, TestRequest request)
+    {
+        switch (request.type)
+        {
+            case TestSceneTypeEnum.FightSceneTest:
+                RunFightTest(launcher, request);
+                break;
+            case TestSceneTypeEnum.CardTest:
+                if (request.potionIndex.HasValue)
+                {
+                    var potions = GetTransformPotions();
+                    int index = Mathf.Clamp(request.potionIndex.Value, 0, potions.Count);
+                    launcher.StartForTransformPotionTest(index == 0 ? 0 : potions[index - 1].id);
+                }
+                else
+                    launcher.StartForCreatureCardEditor(request.creatureId, request.npcId);
+                break;
+            case TestSceneTypeEnum.Base:
+                var creature = new CreatureBean(request.creatureId);
+                creature.AddSkinForBase();
+                launcher.StartForBaseTest(creature);
+                break;
+            case TestSceneTypeEnum.RewardSelect:
+                launcher.StartForRewardSelect(request.reward);
+                break;
+            case TestSceneTypeEnum.DoomCouncil:
+                if (request.allFixed)
+                    launcher.StartForDoomCouncilAllFixed(request.billId, request.saveSlot);
+                else
+                    launcher.StartForDoomCouncil(request.billId, request.saveSlot);
+                break;
+            case TestSceneTypeEnum.ResearchUI:
+                launcher.StartForResearchUI();
+                break;
+            case TestSceneTypeEnum.AbyssalBlessing:
+                launcher.StartForAbyssalBlessingUI(request.blessingIds);
+                break;
+            case TestSceneTypeEnum.CreatureSacrifice:
+                launcher.StartForCreatureSacrificeTest(request.saveSlot, request.creatureUUId, request.useManualRate, request.manualRate);
+                break;
+            case TestSceneTypeEnum.CreatureVat:
+                launcher.StartForCreatureVatTest(request.saveSlot, request.vatNum, request.progressLevel);
+                break;
+            case TestSceneTypeEnum.CreatureJuicer:
+                launcher.StartForCreatureJuicerTest(request.saveSlot, request.juicerCreatureMax);
+                break;
+            case TestSceneTypeEnum.EffectTest:
+                launcher.StartForEffectTest();
+                break;
+            case TestSceneTypeEnum.ConversationTest:
+                launcher.StartForConversationTest(request.npcId, request.conversation);
+                break;
+            case TestSceneTypeEnum.StoryTest:
+                launcher.StartForStoryTest(request.storyId, request.saveSlot);
+                break;
+            case TestSceneTypeEnum.NormalGame:
+                launcher.StartForNormalGame();
+                break;
+        }
+    }
+
+    /// <summary>按点击时的战斗子模式启动，场景编辑沿用原快照流程。</summary>
+    private static void RunFightTest(LauncherTest launcher, TestRequest request)
+    {
+        switch (request.fightMode)
+        {
+            case FightTestModeEnum.ConquerBoss:
+                launcher.StartForConquerBossTest(request.worldId, request.difficulty);
+                break;
+            case FightTestModeEnum.ChallengeHundred:
+                launcher.StartForChallengeHundredTest(request.challengeRowId, request.saveSlot);
+                break;
+            case FightTestModeEnum.Infinite:
+                launcher.StartForInfiniteTest(request.worldId, request.difficulty, request.saveSlot);
+                break;
+            default:
+                launcher.StartForFightSceneTest(GetTestData(request.fight, request.fightMode));
+                if (request.fightMode == FightTestModeEnum.SceneEdit)
+                    BeginSceneEditSession();
+                break;
+        }
+    }
+
+    #endregion
 
     #region 战斗测试设置
 
     /// <summary>
-    /// 绘制战斗测试模式及其配置，自定义战斗可以选择进攻难度和测试 BUFF。
+    /// 绘制战斗测试模式及其配置，场景编辑的下拉列表额外标明各场景是否已加入正式战斗。
     /// </summary>
     private void DrawFightSceneTest()
     {
@@ -151,16 +402,8 @@ public partial class GameTestEditor : Editor
         string startFightBtnText = fightTestMode == FightTestModeEnum.SingleUnit ? "▶️ 开始单体测试"
             : fightTestMode == FightTestModeEnum.SceneEdit ? "▶️ 开始场景编辑测试"
             : "▶️ 开始战斗测试";
-        if (GUILayout.Button(startFightBtnText, GUILayout.Height(30)) && Application.isPlaying)
-        {
-            FightBean fightData = GetTestData();
-            launcher.StartForFightSceneTest(fightData);
-            //场景编辑模式：清旧快照，等战斗场景加载完成后拍摄初始快照
-            if (fightTestMode == FightTestModeEnum.SceneEdit)
-            {
-                BeginSceneEditSession();
-            }
-        }
+        if (GUILayout.Button(startFightBtnText, GUILayout.Height(30)))
+            StartTest(new TestRequest { fight = CaptureFightSettings() });
         GUI.backgroundColor = Color.white;
         EditorGUILayout.Space(10);
 
@@ -184,7 +427,10 @@ public partial class GameTestEditor : Editor
                 //下拉选择：当前ID不在选项中时回落到首项"(手动输入)"占位(不覆盖原值)，选中有效项后覆盖 fightSceneId
                 int sceneSelectIndex = Array.IndexOf(fightSceneIds, (long)fightSceneId);
                 if (sceneSelectIndex < 0) sceneSelectIndex = 0;
-                sceneSelectIndex = EditorGUILayout.Popup(new GUIContent("测试场景", "从 FightScene 配置表选择战斗场景；当前 ID 不在配置中时显示「(手动输入)」占位，不会覆盖原值"), sceneSelectIndex, fightSceneOptions);
+                string sceneTip = fightTestMode == FightTestModeEnum.SceneEdit
+                    ? "征服普通关、征服 BOSS 关、挑战 100 勇士或无尽模式配置中使用的场景标为【已加入】。重导配置后点击右侧刷新。"
+                    : "从 FightScene 配置表选择战斗场景；当前 ID 不在配置中时显示「(手动输入)」占位，不会覆盖原值";
+                sceneSelectIndex = EditorGUILayout.Popup(new GUIContent("测试场景", sceneTip), sceneSelectIndex, fightSceneOptions);
                 if (sceneSelectIndex > 0) fightSceneId = (int)fightSceneIds[sceneSelectIndex];
             }
             if (GUILayout.Button("🔄", GUILayout.Width(30)))
@@ -193,6 +439,12 @@ public partial class GameTestEditor : Editor
                 fightSceneOptions = null;
                 //Cfg 的 static 缓存只加载一次(不随 JSON 重导失效)，需一并清掉才能读到新行
                 ClearCfgBaseStaticCache(typeof(FightSceneCfg));
+                if (fightTestMode == FightTestModeEnum.SceneEdit)
+                {
+                    ClearCfgBaseStaticCache(typeof(FightTypeConquerInfoCfg));
+                    ClearCfgBaseStaticCache(typeof(FightTypeChallengeHundredInfoCfg));
+                    ClearCfgBaseStaticCache(typeof(FightTypeInfiniteInfoCfg));
+                }
             }
             if (GUILayout.Button("📂 场景表", GUILayout.Width(80)))
             {
@@ -593,13 +845,16 @@ public partial class GameTestEditor : Editor
         BuildNpcOptions(true, out fightEnemyNpcOptions, out fightEnemyNpcIds);
     }
 
+    #region 战斗测试场景选择
+
     /// <summary>
-    /// 懒加载战斗场景下拉选项(首项"(手动输入)"占位，其余为 [id] 备注名，按id排序；备注为空时回退场景预制名)。
-    /// 备注(remark)即中文名直接取自 FightScene 配置，无需读多语言文件。
+    /// 按 ID 缓存场景选项，首项保留手动输入占位。仅场景编辑在备注名或预制名后显示正式战斗使用状态。
     /// </summary>
     private void EnsureFightSceneOptions()
     {
-        if (fightSceneOptions != null) return;
+        bool isSceneEdit = fightTestMode == FightTestModeEnum.SceneEdit;
+        if (fightSceneOptions != null && fightSceneOptionsForSceneEdit == isSceneEdit) return;
+        fightSceneOptionsForSceneEdit = isSceneEdit;
         var allData = FightSceneCfg.GetAllArrayData();
         if (allData == null)
         {
@@ -608,6 +863,7 @@ public partial class GameTestEditor : Editor
             fightSceneIds = new long[0];
             return;
         }
+        var officialSceneIds = isSceneEdit ? GetOfficialFightSceneIds() : null;
         var listEntries = new List<KeyValuePair<long, GUIContent>>();
         for (int i = 0; i < allData.Length; i++)
         {
@@ -615,6 +871,12 @@ public partial class GameTestEditor : Editor
             if (sceneInfo == null) continue;
             //优先显示中文备注，空备注回退场景预制名
             string sceneName = sceneInfo.remark.IsNull() ? sceneInfo.name_res : sceneInfo.remark;
+            if (isSceneEdit)
+            {
+                string status = officialSceneIds == null ? "状态未知"
+                    : officialSceneIds.Contains(sceneInfo.id) ? "已加入" : "未加入";
+                sceneName = $"{sceneName} 【{status}】";
+            }
             listEntries.Add(new KeyValuePair<long, GUIContent>(sceneInfo.id, new GUIContent($"[{sceneInfo.id}] {sceneName}")));
         }
         //按 id 排序保证下拉顺序稳定
@@ -630,6 +892,39 @@ public partial class GameTestEditor : Editor
             fightSceneOptions[i + 1] = listEntries[i].Value;
         }
     }
+
+    /// <summary>
+    /// 汇总正式战斗各世界和难度引用的场景 ID。模式表缺失时返回 null，避免把场景误标为未加入。
+    /// </summary>
+    private static HashSet<long> GetOfficialFightSceneIds()
+    {
+        var conquer = FightTypeConquerInfoCfg.GetAllArrayData();
+        var challenge = FightTypeChallengeHundredInfoCfg.GetAllArrayData();
+        var infinite = FightTypeInfiniteInfoCfg.GetAllArrayData();
+        if (conquer == null || challenge == null || infinite == null) return null;
+
+        var ids = new HashSet<long>();
+        foreach (var row in conquer)
+        {
+            if (row == null) continue;
+            ids.UnionWith(row.fight_scene_ids.SplitForArrayLong('&'));
+            ids.UnionWith(row.fight_scene_boss_ids.SplitForArrayLong('&'));
+        }
+        foreach (var row in challenge)
+        {
+            if (row == null) continue;
+            ids.UnionWith(row.fight_scene_ids.SplitForArrayLong(','));
+        }
+        // 无尽未指定场地时回退征服 BOSS 场景，已在上方统计。
+        foreach (var row in infinite)
+        {
+            if (row != null && row.fight_scene_id > 0)
+                ids.Add(row.fight_scene_id);
+        }
+        return ids;
+    }
+
+    #endregion
 
     #region 战斗测试 BUFF 选择器
 
@@ -1122,16 +1417,14 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制征服模式BOSS关测试配置(指定世界与难度，直接进入征服BOSS关)
+    /// 绘制征服模式 BOSS 关设置，按所选世界与难度启动。
     /// </summary>
     private void DrawFightSceneTestConquerBoss()
     {
         // 运行按钮
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 进入征服BOSS关", GUILayout.Height(30)) && Application.isPlaying)
-        {
-            launcher.StartForConquerBossTest(conquerTestWorldId, conquerTestDifficultyLevel);
-        }
+        if (GUILayout.Button("▶️ 进入征服BOSS关", GUILayout.Height(30)))
+            StartTest(new TestRequest { worldId = conquerTestWorldId, difficulty = conquerTestDifficultyLevel });
         GUI.backgroundColor = Color.white;
         EditorGUILayout.Space(10);
 
@@ -1172,13 +1465,13 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制挑战100勇士测试配置(下拉选配置行+存档槽位，冻结该行直接进入挑战100勇士战斗；测试模拟不落盘)
+    /// 按点击时的配置行 ID 和存档槽位启动挑战 100 勇士测试，测试模拟不落盘。
     /// </summary>
     private void DrawFightSceneTestChallengeHundred()
     {
         // 运行按钮
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始挑战100勇士测试", GUILayout.Height(30)) && Application.isPlaying)
+        if (GUILayout.Button("▶️ 开始挑战100勇士测试", GUILayout.Height(30)))
         {
             if (challengeHundredRowIds == null || challengeHundredRowIds.Length == 0)
             {
@@ -1186,7 +1479,7 @@ public partial class GameTestEditor : Editor
                 return;
             }
             int index = Mathf.Clamp(challengeHundredTestRowSelectIndex, 0, challengeHundredRowIds.Length - 1);
-            launcher.StartForChallengeHundredTest(challengeHundredRowIds[index], challengeHundredTestSaveSlot);
+            StartTest(new TestRequest { challengeRowId = challengeHundredRowIds[index], saveSlot = challengeHundredTestSaveSlot });
         }
         GUI.backgroundColor = Color.white;
         EditorGUILayout.Space(10);
@@ -1267,13 +1560,13 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制无尽模式测试配置(下拉选配置行(世界+难度)+存档槽位，冻结该难度直接进入无尽战斗；测试模拟不落盘)
+    /// 按点击时的世界、难度和存档槽位启动无尽模式测试，测试模拟不落盘。
     /// </summary>
     private void DrawFightSceneTestInfinite()
     {
         // 运行按钮
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始无尽模式测试", GUILayout.Height(30)) && Application.isPlaying)
+        if (GUILayout.Button("▶️ 开始无尽模式测试", GUILayout.Height(30)))
         {
             if (infiniteRowWorldIds == null || infiniteRowWorldIds.Length == 0)
             {
@@ -1281,7 +1574,12 @@ public partial class GameTestEditor : Editor
                 return;
             }
             int index = Mathf.Clamp(infiniteTestRowSelectIndex, 0, infiniteRowWorldIds.Length - 1);
-            launcher.StartForInfiniteTest(infiniteRowWorldIds[index], infiniteRowLevels[index], infiniteTestSaveSlot);
+            StartTest(new TestRequest
+            {
+                worldId = infiniteRowWorldIds[index],
+                difficulty = infiniteRowLevels[index],
+                saveSlot = infiniteTestSaveSlot
+            });
         }
         GUI.backgroundColor = Color.white;
         EditorGUILayout.Space(10);
@@ -1375,6 +1673,9 @@ public partial class GameTestEditor : Editor
         }
     }
 
+    #region 卡片与幻化药测试
+
+    /// <summary>绘制卡片编辑器和幻化药测试的独立启动入口。</summary>
     private void DrawCardTest()
     {
         showCardTest = EditorGUILayout.Foldout(showCardTest, "🃏 卡片测试", true);
@@ -1384,14 +1685,12 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(5);
 
         GUI.backgroundColor = new Color(0.4f, 0.7f, 0.9f);
-        if (GUILayout.Button("🎛️ 卡片编辑器(自由设置稀有度/等级/颜色/尺寸)", GUILayout.Height(30)) && Application.isPlaying)
-        {
-            launcher.StartForCreatureCardEditor(creatureId, npcInfoId);
-        }
+        if (GUILayout.Button("🎛️ 卡片编辑器(自由设置稀有度/等级/颜色/尺寸)", GUILayout.Height(30)))
+            StartTest(new TestRequest { creatureId = creatureId, npcId = npcInfoId });
         GUI.backgroundColor = Color.white;
 
         //Mod幻化药测试: 下拉选择幻化药, 实时显示真实展示效果(小卡=Chess基础形象/大卡=Avator高清)
-        DrawTransformPotionTest(launcher);
+        DrawTransformPotionTest();
 
         EditorGUILayout.HelpBox("「卡片编辑器」= 纯代码GUI面板实时预览小卡+大卡详情+场景Spine模型，可自由设置稀有度/等级/生物或NPC，自定义稀有度板色/等级颜色、卡片图标缩放与位置、场景模型大小(均可写回配置表)；「Mod幻化药测试」= 四个页签(单个预览/小卡列表/大卡列表/场景列表)批量预览幻化药，悬停滚轮调缩放、拖拽调位置，一键保存全部修改回Mod项目。", MessageType.Info);
         EditorGUILayout.Space(10);
@@ -1406,44 +1705,34 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制 Mod 幻化药测试区（下拉选择幻化药 + 启动按钮；下拉候选仅 Play 模式配置可用时构建）
+    /// 编辑模式沿用上次选择，运行模式加载 Mod 配置后允许更换幻化药。
     /// </summary>
-    /// <param name="launcher">测试启动器</param>
-    private void DrawTransformPotionTest(LauncherTest launcher)
+    private void DrawTransformPotionTest()
     {
         EditorGUILayout.BeginVertical("box");
-        if (!Application.isPlaying)
+        if (Application.isPlaying)
         {
-            EditorGUILayout.HelpBox("Mod 幻化药测试：进入 Play 模式后可下拉选择幻化药。", MessageType.None);
-            EditorGUILayout.EndVertical();
-            return;
+            EnsureTransformPotionOptions();
+            transformPotionTestSelectIndex = Mathf.Clamp(transformPotionTestSelectIndex, 0, transformPotionOptions.Length - 1);
+            transformPotionTestSelectIndex = EditorGUILayout.Popup(new GUIContent("幻化药", "要显示效果的幻化药（含 Mod 幻化药），「无幻化」= 显示原形象"), transformPotionTestSelectIndex, transformPotionOptions);
         }
-        EnsureTransformPotionOptions();
-        if (transformPotionItemIds == null || transformPotionItemIds.Length == 0)
+        else
         {
-            EditorGUILayout.HelpBox("配置表中没有幻化药（请确认 Mod 已加载且 ItemsInfo 已合并）。", MessageType.Warning);
-            EditorGUILayout.EndVertical();
-            return;
+            EditorGUILayout.HelpBox("启动后沿用上次的幻化药选项，首次默认无幻化。可在 Play 中更换。", MessageType.None);
         }
-        transformPotionTestSelectIndex = Mathf.Clamp(transformPotionTestSelectIndex, 0, transformPotionItemIds.Length - 1);
-        transformPotionTestSelectIndex = EditorGUILayout.Popup(new GUIContent("幻化药", "要显示效果的幻化药（含 Mod 幻化药），「无幻化」= 显示原形象"), transformPotionTestSelectIndex, transformPotionOptions);
 
         GUI.backgroundColor = new Color(0.85f, 0.6f, 0.9f);
         if (GUILayout.Button("🧪 Mod幻化药测试(实时显示展示效果)", GUILayout.Height(30)))
-        {
-            launcher.StartForTransformPotionTest(transformPotionItemIds[transformPotionTestSelectIndex]);
-        }
+            StartTest(new TestRequest { potionIndex = transformPotionTestSelectIndex });
         GUI.backgroundColor = Color.white;
         EditorGUILayout.EndVertical();
     }
 
     /// <summary>
-    /// 懒加载幻化药下拉候选（首项「无幻化」，其后为配置表全部幻化药，显示名=道具名[自ID]；仅 Play 模式调用）
+    /// 在 Mod 初始化后按完整 ID 排序，供下拉列表和自动启动共用。
     /// </summary>
-    private void EnsureTransformPotionOptions()
+    private static List<ItemsInfoBean> GetTransformPotions()
     {
-        if (transformPotionOptions != null) return;
-        const long ModIdDivisor = 100000000000000L;//与 BaseBean.CombineModId 拼接规则一致, 用于从完整id拆自ID
         var listPotions = new List<ItemsInfoBean>();
         foreach (var itemInfo in ItemsInfoCfg.GetAllArrayData())
         {
@@ -1454,39 +1743,46 @@ public partial class GameTestEditor : Editor
         }
         //按完整id排序(含modId前缀, 即先按modId再按自ID)
         listPotions.Sort((a, b) => a.id.CompareTo(b.id));
-        transformPotionItemIds = new long[listPotions.Count + 1];
+        return listPotions;
+    }
+
+    /// <summary>按需生成幻化药选项，首项为无幻化。</summary>
+    private void EnsureTransformPotionOptions()
+    {
+        if (transformPotionOptions != null) return;
+        const long ModIdDivisor = 100000000000000L;
+        var listPotions = GetTransformPotions();
         transformPotionOptions = new GUIContent[listPotions.Count + 1];
-        transformPotionItemIds[0] = 0;
         transformPotionOptions[0] = new GUIContent("无幻化（原形象）");
         for (int i = 0; i < listPotions.Count; i++)
         {
             var itemInfo = listPotions[i];
             long selfId = itemInfo.id % ModIdDivisor;
             string name = itemInfo.name_language;
-            transformPotionItemIds[i + 1] = itemInfo.id;
             transformPotionOptions[i + 1] = new GUIContent(name.IsNull() ? $"[{selfId}]" : $"{name} [{selfId}]");
         }
     }
 
+    #endregion
+
+    #region 基地与奖励测试
+
+    /// <summary>配置基地测试，进入 Play 后再创建魔王生物。</summary>
     private void DrawBaseTest()
     {
         showBaseSceneTest = EditorGUILayout.Foldout(showBaseSceneTest, "🏰 基地测试", true);
-        if (!showBaseSceneTest) return;
-        if (!showBaseSceneTest) return;
         if (!showBaseSceneTest) return;
 
         EditorGUI.indentLevel++;
         EditorGUILayout.Space(5);
 
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始基地测试", GUILayout.Height(30)) && Application.isPlaying)
+        if (GUILayout.Button("▶️ 开始基地测试", GUILayout.Height(30)))
         {
             if (fightCardIds.Count > 0)
-            {
-                CreatureBean creatureData = new CreatureBean(creatureId);
-                creatureData.AddSkinForBase();
-                launcher.StartForBaseTest(creatureData);
-            }
+                StartTest(new TestRequest { creatureId = creatureId });
+            else
+                EditorUtility.DisplayDialog("提示", "请先添加手下生物。", "确定");
         }
         GUI.backgroundColor = Color.white;
         EditorGUILayout.Space(10);
@@ -1501,6 +1797,7 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(10);
     }
 
+    /// <summary>配置奖励选择参数并按本次选择启动。</summary>
     private void DrawRewardSelectTest()
     {
         showRewardSelectTest = EditorGUILayout.Foldout(showRewardSelectTest, "🎁 奖励选择测试", true);
@@ -1510,7 +1807,7 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(5);
 
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始奖励选择", GUILayout.Height(30)) && Application.isPlaying)
+        if (GUILayout.Button("▶️ 开始奖励选择", GUILayout.Height(30)))
         {
             RewardSelectTestData testData = new RewardSelectTestData(
                 rewardSelectRarity, 
@@ -1520,7 +1817,7 @@ public partial class GameTestEditor : Editor
                 rewardSelectCreateItemNum,
                 rewardSelectNumMax,
                 rewardSelectEquipDemonLordRate);
-            launcher.StartForRewardSelect(testData);
+            StartTest(new TestRequest { reward = testData });
         }
         GUI.backgroundColor = Color.white;
         EditorGUILayout.Space(10);
@@ -1539,9 +1836,11 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(10);
     }
 
+    #endregion
+
     #region 终焉议会测试
     /// <summary>
-    /// 绘制终焉议会测试配置(议案内容下拉 + 存档槽位 + 打开配置表)
+    /// 选择议案和存档槽位，启动普通议会或全部固定议员测试。
     /// </summary>
     private void DrawDoomCouncilTest()
     {
@@ -1553,10 +1852,10 @@ public partial class GameTestEditor : Editor
         EnsureDoomCouncilBillOptions();
 
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始终焉议会", GUILayout.Height(30)) && Application.isPlaying)
+        if (GUILayout.Button("▶️ 开始终焉议会", GUILayout.Height(30)))
         {
             if (TryGetSelectedDoomCouncilBillId(out long billId))
-                launcher.StartForDoomCouncil(billId, doomCouncilTestSaveSlot);
+                StartTest(new TestRequest { billId = billId, saveSlot = doomCouncilTestSaveSlot });
             else
                 EditorUtility.DisplayDialog("提示", "议案列表为空，请点「刷新列表」或检查配置表导出。", "确定");
         }
@@ -1566,10 +1865,10 @@ public partial class GameTestEditor : Editor
 
         // 直接进入议会并加载所有固定议员(用于测试全部固定议员的显示/参数)
         GUI.backgroundColor = new Color(0.4f, 0.6f, 0.9f);
-        if (GUILayout.Button("▶️ 查看所有固定议员", GUILayout.Height(30)) && Application.isPlaying)
+        if (GUILayout.Button("▶️ 查看所有固定议员", GUILayout.Height(30)))
         {
             if (TryGetSelectedDoomCouncilBillId(out long billId))
-                launcher.StartForDoomCouncilAllFixed(billId, doomCouncilTestSaveSlot);
+                StartTest(new TestRequest { billId = billId, saveSlot = doomCouncilTestSaveSlot, allFixed = true });
             else
                 EditorUtility.DisplayDialog("提示", "议案列表为空，请点「刷新列表」或检查配置表导出。", "确定");
         }
@@ -1666,6 +1965,9 @@ public partial class GameTestEditor : Editor
     }
     #endregion
 
+    #region 其他测试入口
+
+    /// <summary>启动研究界面测试。</summary>
     private void DrawResearchTest()
     {
         showResearchTest = EditorGUILayout.Foldout(showResearchTest, "🔬 研究 UI 测试", true);
@@ -1675,16 +1977,15 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(5);
 
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 打开研究 UI", GUILayout.Height(30)) && Application.isPlaying)
-        {
-            launcher.StartForResearchUI();
-        }
+        if (GUILayout.Button("▶️ 打开研究 UI", GUILayout.Height(30)))
+            StartTest();
         GUI.backgroundColor = Color.white;
 
         EditorGUI.indentLevel--;
         EditorGUILayout.Space(10);
     }
 
+    /// <summary>配置并启动深渊馈赠界面测试。</summary>
     private void DrawAbyssalBlessingTest()
     {
         showAbyssalBlessingTest = EditorGUILayout.Foldout(showAbyssalBlessingTest, "🌀 深渊馈赠 UI 测试", true);
@@ -1694,10 +1995,8 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(5);
 
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 打开深渊馈赠 UI", GUILayout.Height(30)) && Application.isPlaying)
-        {
-            launcher.StartForAbyssalBlessingUI(abyssalBlessingTestIds);
-        }
+        if (GUILayout.Button("▶️ 打开深渊馈赠 UI", GUILayout.Height(30)))
+            StartTest(new TestRequest { blessingIds = abyssalBlessingTestIds });
         GUI.backgroundColor = Color.white;
         EditorGUILayout.Space(10);
 
@@ -1747,7 +2046,7 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制正常游戏启动测试(走真实开始流程，免去切换 GameScene)
+    /// 通过测试启动器进入正常游戏流程，无需切换到 GameScene。
     /// </summary>
     private void DrawNormalGameTest()
     {
@@ -1758,10 +2057,8 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(5);
 
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 正常启动游戏", GUILayout.Height(30)) && Application.isPlaying)
-        {
-            launcher.StartForNormalGame();
-        }
+        if (GUILayout.Button("▶️ 正常启动游戏", GUILayout.Height(30)))
+            StartTest();
         GUI.backgroundColor = Color.white;
 
         EditorGUILayout.HelpBox("走与正式游戏一致的开始流程：清理运行时数据 → 加载基地场景 → 打开主菜单(UIMainStart)。无需切换到 GameScene。", MessageType.Info);
@@ -1771,7 +2068,7 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制粒子特效测试(打开纯代码特效测试面板，下拉选特效id后在10x10平面随机位置播放)
+    /// 启动粒子特效面板，可下拉选择特效并在 10×10 平面随机位置播放。
     /// </summary>
     private void DrawEffectTest()
     {
@@ -1782,10 +2079,8 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(5);
 
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始粒子特效测试", GUILayout.Height(30)) && Application.isPlaying)
-        {
-            launcher.StartForEffectTest();
-        }
+        if (GUILayout.Button("▶️ 开始粒子特效测试", GUILayout.Height(30)))
+            StartTest();
         GUI.backgroundColor = Color.white;
 
         EditorGUILayout.HelpBox("打开纯代码特效测试面板(不依赖预制)：下拉选择特效id，点播放后在10x10平面(顶面高度0)上方1格随机位置播放。注意：持久型特效为全局单例，同一特效重复播放会复用/移动原实例。", MessageType.Info);
@@ -1795,7 +2090,7 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制对话系统测试(说话NPC下拉/手动输入 + 自由文本 + 开始展示对话)
+    /// 校验并记录说话 NPC 与自由文本，启动对话展示。
     /// </summary>
     private void DrawConversationTest()
     {
@@ -1856,7 +2151,7 @@ public partial class GameTestEditor : Editor
 
         // 运行按钮
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始对话展示", GUILayout.Height(30)) && Application.isPlaying)
+        if (GUILayout.Button("▶️ 开始对话展示", GUILayout.Height(30)))
         {
             //解析目标NPC：手动ID非0优先，否则取下拉选择
             long targetNpcId = conversationTestNpcId;
@@ -1880,7 +2175,7 @@ public partial class GameTestEditor : Editor
                 EditorUtility.DisplayDialog("提示", "对话文本为空，请输入要展示的文本。", "确定");
                 return;
             }
-            launcher.StartForConversationTest(targetNpcId, conversationTestContent);
+            StartTest(new TestRequest { npcId = targetNpcId, conversation = conversationTestContent });
         }
         GUI.backgroundColor = Color.white;
 
@@ -1900,7 +2195,7 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制故事演出测试(故事下拉/手动输入 + 播放演出)
+    /// 校验并记录故事 ID 和存档槽位，启动故事演出。
     /// </summary>
     private void DrawStoryTest()
     {
@@ -1960,7 +2255,7 @@ public partial class GameTestEditor : Editor
 
         // 运行按钮
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 播放故事演出", GUILayout.Height(30)) && Application.isPlaying)
+        if (GUILayout.Button("▶️ 播放故事演出", GUILayout.Height(30)))
         {
             //解析目标故事：手动ID非0优先，否则取下拉选择
             long targetStoryId = storyTestId;
@@ -1979,7 +2274,7 @@ public partial class GameTestEditor : Editor
                 EditorUtility.DisplayDialog("提示", $"找不到故事配置: {targetStoryId}", "确定");
                 return;
             }
-            launcher.StartForStoryTest(targetStoryId, storyTestSaveSlot);
+            StartTest(new TestRequest { storyId = targetStoryId, saveSlot = storyTestSaveSlot });
         }
         GUI.backgroundColor = Color.white;
 
@@ -2250,7 +2545,7 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制生物献祭升级测试配置(选存档→选目标生物→手动/真实成功率→进入献祭)
+    /// 选择存档、目标生物及成功率，按点击时的生物 UUID 启动献祭。
     /// </summary>
     private void DrawCreatureSacrificeTest()
     {
@@ -2263,11 +2558,18 @@ public partial class GameTestEditor : Editor
         // 存档槽位选择 + 加载存档生物
         EditorGUILayout.BeginVertical("box");
         EditorGUILayout.BeginHorizontal();
+        int previousSlot = sacrificeTestSaveSlot;
         sacrificeTestSaveSlot = EditorGUILayout.IntPopup(
             new GUIContent("存档槽位", "要读取数据的存档槽位(1~3，与游戏一致：UserData_1/2/3)"),
             sacrificeTestSaveSlot,
             new[] { new GUIContent("存档 1"), new GUIContent("存档 2"), new GUIContent("存档 3") },
             new[] { 1, 2, 3 });
+        if (previousSlot != sacrificeTestSaveSlot)
+        {
+            sacrificeTestCreatureUUIds.Clear();
+            sacrificeTestCreatureNames = Array.Empty<GUIContent>();
+            sacrificeTestSelectIndex = 0;
+        }
         if (GUILayout.Button("📂 加载存档生物", GUILayout.Width(120)))
         {
             LoadSacrificeTestCreatures();
@@ -2305,7 +2607,7 @@ public partial class GameTestEditor : Editor
 
         // 运行按钮
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始献祭升级测试", GUILayout.Height(30)) && Application.isPlaying)
+        if (GUILayout.Button("▶️ 开始献祭升级测试", GUILayout.Height(30)))
         {
             if (sacrificeTestCreatureUUIds == null || sacrificeTestCreatureUUIds.Count == 0)
             {
@@ -2314,11 +2616,13 @@ public partial class GameTestEditor : Editor
             else
             {
                 int index = Mathf.Clamp(sacrificeTestSelectIndex, 0, sacrificeTestCreatureUUIds.Count - 1);
-                launcher.StartForCreatureSacrificeTest(
-                    sacrificeTestSaveSlot,
-                    sacrificeTestCreatureUUIds[index],
-                    sacrificeTestUseManualRate,
-                    sacrificeTestManualRate);
+                StartTest(new TestRequest
+                {
+                    saveSlot = sacrificeTestSaveSlot,
+                    creatureUUId = sacrificeTestCreatureUUIds[index],
+                    useManualRate = sacrificeTestUseManualRate,
+                    manualRate = sacrificeTestManualRate
+                });
             }
         }
         GUI.backgroundColor = Color.white;
@@ -2358,7 +2662,7 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制魔物进阶(生物升阶容器)测试配置(选存档→选解锁VAT数量/加速等级→进入基地直接打开进阶UI)
+    /// 按所选存档、容器数量和加速等级启动魔物进阶测试。
     /// </summary>
     private void DrawCreatureVatTest()
     {
@@ -2391,10 +2695,8 @@ public partial class GameTestEditor : Editor
 
         // 运行按钮
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始魔物进阶测试", GUILayout.Height(30)) && Application.isPlaying)
-        {
-            launcher.StartForCreatureVatTest(creatureVatTestSaveSlot, creatureVatTestVatNum, creatureVatTestProgressLevel);
-        }
+        if (GUILayout.Button("▶️ 开始魔物进阶测试", GUILayout.Height(30)))
+            StartTest(new TestRequest { saveSlot = creatureVatTestSaveSlot, vatNum = creatureVatTestVatNum, progressLevel = creatureVatTestProgressLevel });
         GUI.backgroundColor = Color.white;
 
         EditorGUILayout.HelpBox("读取所选存档的真实数据作为运行时数据，进入基地后直接打开魔物进阶UI。全程只是模拟(测试模拟标记，不会写回真实存档)。", MessageType.Info);
@@ -2404,7 +2706,7 @@ public partial class GameTestEditor : Editor
     }
 
     /// <summary>
-    /// 绘制魔汁机(魔物回收)测试配置(选存档→选投入数量上限→进入基地直接打开魔汁机UI)
+    /// 按所选存档和投入数量上限启动魔汁机测试。
     /// </summary>
     private void DrawCreatureJuicerTest()
     {
@@ -2434,10 +2736,8 @@ public partial class GameTestEditor : Editor
 
         // 运行按钮
         GUI.backgroundColor = new Color(0.4f, 0.8f, 0.4f);
-        if (GUILayout.Button("▶️ 开始魔汁机测试", GUILayout.Height(30)) && Application.isPlaying)
-        {
-            launcher.StartForCreatureJuicerTest(juicerTestSaveSlot, juicerTestCreatureMax);
-        }
+        if (GUILayout.Button("▶️ 开始魔汁机测试", GUILayout.Height(30)))
+            StartTest(new TestRequest { saveSlot = juicerTestSaveSlot, juicerCreatureMax = juicerTestCreatureMax });
         GUI.backgroundColor = Color.white;
 
         EditorGUILayout.HelpBox("读取所选存档的真实数据作为运行时数据，进入基地后直接打开魔汁机UI。全程只是模拟(测试模拟标记，不会写回真实存档)。", MessageType.Info);
@@ -2446,39 +2746,92 @@ public partial class GameTestEditor : Editor
         EditorGUILayout.Space(10);
     }
 
+    #endregion
+
     #region 战斗测试数据
 
-    /// <summary>
-    /// 构建自定义战斗及重开快照，传入进攻难度和三组测试 BUFF。
-    /// </summary>
+    /// <summary>自定义战斗启动参数，保留长整型 ID 和测试列表，不序列化运行时战斗对象。</summary>
+    private sealed class FightSettings
+    {
+        public int sceneId;
+        public int roadNum;
+        public int roadLength;
+        public int attackNum;
+        public float attackDelay;
+        public long difficultyId;
+        public List<long> enemies;
+        public int cardNum;
+        public List<long> cards;
+        public int defenseCoreId;
+        public float demonLordMP;
+        public int defenseAttackMode;
+        public List<FightBuffTestItem> attackBuffs;
+        public List<FightBuffTestItem> defenseBuffs;
+        public List<FightBuffTestItem> globalBuffs;
+        public List<FightFixedAttributeItem> fixedAttributes;
+        public List<AbyssalBlessingFightTestItem> blessings;
+    }
+
+    /// <summary>记录点击时的自定义战斗配置，避免域重载后依赖 Inspector 的临时状态。</summary>
+    private FightSettings CaptureFightSettings()
+    {
+        return new FightSettings
+        {
+            sceneId = fightSceneId,
+            roadNum = fightSceneRoadNum,
+            roadLength = fightSceneRoadLength,
+            attackNum = fightSceneAttackNum,
+            attackDelay = fightSceneAttackDelay,
+            difficultyId = fightEnemyConquerDifficultyId,
+            enemies = enemyIds,
+            cardNum = testDataCardNum,
+            cards = fightCardIds,
+            defenseCoreId = fightDefenseCoreId,
+            demonLordMP = fightDemonLordMP,
+            defenseAttackMode = attackModeDefenseTestId,
+            attackBuffs = fightAttackSelfBuffSettings,
+            defenseBuffs = fightDefenseSelfBuffSettings,
+            globalBuffs = fightGlobalAttackBuffSettings,
+            fixedAttributes = fightFixedAttributes,
+            blessings = abyssalBlessingFightTestList
+        };
+    }
+
+    /// <summary>按面板当前参数构建自定义战斗及重开快照。</summary>
     public FightBean GetTestData()
     {
+        return GetTestData(CaptureFightSettings(), fightTestMode);
+    }
+
+    /// <summary>运行时根据选中的战斗子模式、难度、BUFF 和馈赠构造本场战斗。</summary>
+    private static FightBean GetTestData(FightSettings settings, FightTestModeEnum mode)
+    {
         // 单体测试模式：道路长度/道路数量/进攻生物数量/进攻间隔强制使用固定值
-        bool isSingleUnit = fightTestMode == FightTestModeEnum.SingleUnit;
-        int roadNum = isSingleUnit ? SINGLE_UNIT_ROAD_NUM : fightSceneRoadNum;
-        int roadLength = isSingleUnit ? SINGLE_UNIT_ROAD_LENGTH : fightSceneRoadLength;
-        int attackNum = isSingleUnit ? SINGLE_UNIT_ATTACK_NUM : fightSceneAttackNum;
-        float attackDelay = isSingleUnit ? SINGLE_UNIT_ATTACK_DELAY : fightSceneAttackDelay;
+        bool isSingleUnit = mode == FightTestModeEnum.SingleUnit;
+        int roadNum = isSingleUnit ? SINGLE_UNIT_ROAD_NUM : settings.roadNum;
+        int roadLength = isSingleUnit ? SINGLE_UNIT_ROAD_LENGTH : settings.roadLength;
+        int attackNum = isSingleUnit ? SINGLE_UNIT_ATTACK_NUM : settings.attackNum;
+        float attackDelay = isSingleUnit ? SINGLE_UNIT_ATTACK_DELAY : settings.attackDelay;
 
         FightBeanForTest fightData = new FightBeanForTest();
         fightData.sceneRoadNum = roadNum;
         fightData.sceneRoadLength = roadLength;
         fightData.gameFightType = GameFightTypeEnum.Test;
-        fightData.testAttackSelfBuffs = BuildFightTestBuffs(fightAttackSelfBuffSettings);
-        var defenseSelfBuffs = BuildFightTestBuffs(fightDefenseSelfBuffSettings);
-        fightData.testGlobalAttackBuffs = BuildFightTestBuffs(fightGlobalAttackBuffSettings);
+        fightData.testAttackSelfBuffs = BuildFightTestBuffs(settings.attackBuffs);
+        var defenseSelfBuffs = BuildFightTestBuffs(settings.defenseBuffs);
+        fightData.testGlobalAttackBuffs = BuildFightTestBuffs(settings.globalBuffs);
 
         // 复用征服首关的倍率，生成各个自定义进攻波次。
         float intensityRate = 1f;
-        if (fightEnemyConquerDifficultyId != 0 &&
-            FightTypeConquerInfoCfg.GetAllData().TryGetValue(fightEnemyConquerDifficultyId, out var conquerDifficulty))
+        if (settings.difficultyId != 0 &&
+            FightTypeConquerInfoCfg.GetAllData().TryGetValue(settings.difficultyId, out var conquerDifficulty))
         {
             intensityRate = conquerDifficulty.GetCurrentIntensityRate(1);
         }
         fightData.fightAttackData = new FightAttackBean();
         for (int i = 0; i < attackNum; i++)
         {
-            FightAttackDetailsBean fightAttackDetails = new FightAttackDetailsBean(attackDelay, enemyIds)
+            FightAttackDetailsBean fightAttackDetails = new FightAttackDetailsBean(attackDelay, settings.enemies)
             {
                 intensityRate = intensityRate
             };
@@ -2488,9 +2841,8 @@ public partial class GameTestEditor : Editor
 
         // 防守方固定属性: 列表转字典(同一属性重复配置时以最后一行为准)；由 GameFightLogicTest 应用到魔王核心，此处预设到卡片生物
         fightData.dicTestDefenseFixedAttribute.Clear();
-        for (int i = 0; i < fightFixedAttributes.Count; i++)
+        foreach (var itemFixedAttribute in settings.fixedAttributes)
         {
-            var itemFixedAttribute = fightFixedAttributes[i];
             if (itemFixedAttribute == null || itemFixedAttribute.attributeType == CreatureAttributeTypeEnum.None)
                 continue;
             fightData.dicTestDefenseFixedAttribute[itemFixedAttribute.attributeType] = itemFixedAttribute.value;
@@ -2498,8 +2850,8 @@ public partial class GameTestEditor : Editor
 
         // 所有的卡片数据(卡片生物ID列表为空时兜底2002，避免取模除零)
         fightData.dlDefenseCreatureData.Clear();
-        long[] ids = fightCardIds.Count > 0 ? fightCardIds.ToArray() : new long[] { 2002 };
-        for (int i = 0; i < testDataCardNum; i++)
+        long[] ids = settings.cards.Count > 0 ? settings.cards.ToArray() : new long[] { 2002 };
+        for (int i = 0; i < settings.cardNum; i++)
         {
             int index = i % ids.Length;
             CreatureBean itemData = new CreatureBean(ids[index]);
@@ -2519,28 +2871,27 @@ public partial class GameTestEditor : Editor
             }
 
             // 攻击模式测试
-            if (attackModeDefenseTestId != 0)
+            if (settings.defenseAttackMode != 0)
             {
-                itemData.creatureInfo.attack_mode = attackModeDefenseTestId;
+                itemData.creatureInfo.attack_mode = settings.defenseAttackMode;
             }
 
             itemData.testSelfBuffs = defenseSelfBuffs;
         }
 
-        FightCreatureBean fightDefCoreData = CreatureHandler.Instance.GetFightCreatureData(fightDefenseCoreId, CreatureFightTypeEnum.FightDefenseCore);
+        FightCreatureBean fightDefCoreData = CreatureHandler.Instance.GetFightCreatureData(settings.defenseCoreId, CreatureFightTypeEnum.FightDefenseCore);
         fightDefCoreData.creatureData.AddSkinForBase();
         fightData.fightDefenseCoreData = fightDefCoreData;
         //传递测试魔王蓝量(由 GameFightLogicTest 在防守核心创建后统一应用)
-        fightData.testDemonLordMP = fightDemonLordMP;
+        fightData.testDemonLordMP = settings.demonLordMP;
         fightData.InitData();
-        fightData.fightSceneId = fightSceneId;
+        fightData.fightSceneId = settings.sceneId;
 
         // 设置深渊馈赠：解析"族根+等级"→具体馈赠行id存入战斗数据，由 GameFightLogicTest 在防守核心创建后统一添加
         // （不可在此直接调 BuffHandler.AddAbyssalBlessing——战斗场景尚未启动，防守核心未创建，必空引用）
         fightData.testAbyssalBlessingIds.Clear();
-        for (int i = 0; i < abyssalBlessingFightTestList.Count; i++)
+        foreach (var item in settings.blessings)
         {
-            var item = abyssalBlessingFightTestList[i];
             if (item == null) continue;
             long targetId = item.familyRootId;
             //升级链族按目标等级取对应行；可重复馈赠(level=0)直接用族根行

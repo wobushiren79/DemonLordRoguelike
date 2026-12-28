@@ -41,6 +41,8 @@ watched_files:
 - **ScenePrefabForRewardSelect** - 奖励选择场景
 
 ### 战斗控制
+
+- **安卓**用 `AndroidFightControls` 处理单指平移、双指缩放和点选。`FightDropCrystalInstanceRenderer.FindTouchCrystals` 对已落地的存活槽按屏幕线段距离检测，点按仅选最近一颗，划取从魔晶上起手且在当帧消费槽号，调用原 `PickupCrystalByRenderer`。PC 仍用世界射线，飞回到账时钟共用。
 - **ControlForGameBase** - 基础游戏控制
 - **ControlForGameFight** - 战斗游戏控制；`ClampCameraTargetPosition` 在开场、WASD、右键拖拽中统一限制 X/Z，读取 `FightScene.camera_move_limit`（`x:min,max&z:min,max`，可按轴省略）。默认实际相机世界 X=[3,8]、Z=[-4.5,-1]，竞技场 50001 配 `z:-4,-1`，所有路数一致。
 

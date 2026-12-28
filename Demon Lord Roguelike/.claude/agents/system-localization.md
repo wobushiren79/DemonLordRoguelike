@@ -25,14 +25,15 @@ watched_files:
 - **UITextLanguageView** - 多语言文本组件，自动根据 key 切换语言 [FrameWork/Scripts/Component/UI/UITextLanguageView.cs](Assets/FrameWork/Scripts/Component/UI/UITextLanguageView.cs)
 
 ### 多语言数据
-- **LanguageBean / LanguageBeanPartial** - 多语言数据模型；`LanguageBeanPartial.cs` 中的 `LanguageCfg` 静态构造与 `GetInitialLanguage()` 负责默认语言判定（Steam 优先）
+- **LanguageBean / LanguageBeanPartial** - 多语言数据模型。`LanguageBeanPartial.cs` 中的 `LanguageCfg` 静态构造与 `GetInitialLanguage()` 按平台判定默认语言。
 - **UITextBean / UITextBeanPartial** - UI 文本数据模型
 - **GameConfigBean** - `language` 字段默认空串；`GetLanguage()` 空串时回落到 `LanguageCfg.GetInitialLanguage()`
 
-### 默认语言初始化（Steam 优先）
-首次启动且无 GameConfig 存档时按以下规则决定语言：
-1. `SteamManager.Initialized == true` → `SteamApps.GetCurrentGameLanguage()`：`schinese`→`cn`、`tchinese`→`tw`、其他含 `chinese`→`cn`、`japanese`→`jp`、`koreana`→`kr`、`german`→`de`、`french`→`fr`、`russian`→`ru`、`spanish`/`latam`→`es`、`brazilian`/`portuguese`→`br`、`polish`→`pl`、`turkish`→`tr`，其余 → `en`
-2. 未连上 Steam / 抛异常 → `en`
+### 默认语言初始化
+首次启动或 `GameConfigBean.language` 为空时按平台判定，已有的语言偏好保持不变。
+
+- 安卓真机（`UNITY_ANDROID && !UNITY_EDITOR`）读取 `Application.systemLanguage`，不访问 Steam。`Chinese` 和 `ChineseSimplified` 用 `cn`，`ChineseTraditional` 用 `tw`，葡萄牙语用 `br`，其余按现有 12 种语言映射，未匹配用 `en`。完整映射见[多语言指南](../skills/localization-system/SKILL.md#初始化策略)。
+- PC 和编辑器沿用 `SteamManager.Initialized` 和 `SteamApps.GetCurrentGameLanguage()`。映射为 `schinese`→`cn`、`tchinese`→`tw`、其他含 `chinese`→`cn`、`japanese`→`jp`、`koreana`→`kr`、`german`→`de`、`french`→`fr`、`russian`→`ru`、`spanish`/`latam`→`es`、`brazilian`/`portuguese`→`br`、`polish`→`pl`、`turkish`→`tr`。未匹配、未连上 Steam 或抛异常时回退 `en`。
 
 语言枚举 `LanguageEnum`：`cn=0 / en=1 / jp=2 / kr=3 / tw=4 / de=5 / fr=6 / ru=7 / es=8 / br=9(巴西葡萄牙语) / pl=10 / tr=11`（追加不改旧值，存档兼容）。玩家切换入口在主界面 UIMainStart 的语言选择列表（`UIViewLanguageItem`，文本格式 `cn/中文`，展示名见 `LanguageCfg.GetLanguageShowName`，顺序与 LanguageEnum 一致）；设置界面 UIGameSettingForGame 的语言下拉代码已注释。
 

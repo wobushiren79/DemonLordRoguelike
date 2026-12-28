@@ -43,6 +43,7 @@ public partial class GameTestEditor
     // 战斗场景下拉选项缓存(首项为"(手动输入)"占位；不持久化，懒加载，配置重导后点「🔄」重建)
     private GUIContent[] fightSceneOptions;
     private long[] fightSceneIds;
+    private bool fightSceneOptionsForSceneEdit;
     // 卡片生物ID列表(战斗测试防守方卡片/基地测试手下生物共用；每行可手动输入或下拉选择已有生物)
     public List<long> fightCardIds = new List<long>() { 2002 };
     public int fightSceneRoadNum = 1;
@@ -62,11 +63,10 @@ public partial class GameTestEditor
     public int npcInfoId = 1010010001;
 
     // Mod幻化药测试参数
-    // 幻化药下拉选择索引(完整id列表见 transformPotionItemIds，含首项「无幻化」)
+    // 幻化药下拉选择索引，按完整 ID 排序，首项为无幻化
     public int transformPotionTestSelectIndex = 0;
     // 幻化药下拉选项缓存(不持久化，懒加载，仅Play模式配置可用时构建)
     private GUIContent[] transformPotionOptions;
-    private long[] transformPotionItemIds;
 
     public int attackModeAttackTestId = 0;
     public int attackModeDefenseTestId = 0;

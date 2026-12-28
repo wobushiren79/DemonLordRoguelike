@@ -4,6 +4,14 @@ description: Demon Lord Roguelike 游戏的控制系统(Control)开发指南。�
 watched_files:
   - Assets/FrameWork/Scripts/Component/Control/BaseControl.cs
   - Assets/Scripts/Component/Game/Control/ControlForGameBase.cs
+  - Assets/Scripts/Component/Game/Control/AndroidBaseControls.cs
+  - Assets/Scripts/Component/Game/Control/AndroidHud.cs
+  - Assets/Scripts/Component/Game/Control/AndroidTouchButton.cs
+  - Assets/Scripts/Component/Game/Control/AndroidInputSetup.cs
+  - Assets/Scripts/Component/UI/Game/FightMain/AndroidFightControls.cs
+  - Assets/Scripts/Component/UI/Game/FightMain/AndroidFightAim.cs
+  - Assets/Scripts/Component/UI/Game/BaseMain/UIBaseMain.cs
+  - Assets/Scripts/Component/UI/Game/DoomCouncil/UIDoomCouncilMain.cs
   - Assets/Scripts/Component/Game/Control/ControlForGameFight.cs
   - Assets/Scripts/Component/Handler/GameControlHandler.cs
   - Assets/Scripts/Component/Manager/GameControlManager.cs
@@ -39,6 +47,7 @@ controlTargetForCreature - 基地可控角色(子节点 Renderer=Spine, Interact
 | [GameControlHandler.cs](Assets/Scripts/Component/Handler/GameControlHandler.cs) | 游戏 | 控制切换：`SetFightControl`/`SetBaseControl`/`AnimForBaseControlShow`(从天而降出场：保留 Renderer 的幻化 world_data 偏移 + 起跳即播 Idle) |
 | [GameControlManager.cs](Assets/Scripts/Component/Manager/GameControlManager.cs) | 游戏 | 加载/持有控制目标、懒加载控制器、`EnableAllControl` |
 | [ControlForGameBase.cs](Assets/Scripts/Component/Game/Control/ControlForGameBase.cs) | 游戏 | 基地角色移动/交互 |
+| [AndroidBaseControls.cs](Assets/Scripts/Component/Game/Control/AndroidBaseControls.cs) | 游戏 | 安卓横屏基地和普通议会的摇杆与操作键 |
 | [ControlForGameFight.cs](Assets/Scripts/Component/Game/Control/ControlForGameFight.cs) | 游戏 | 战斗镜头/放卡/删卡 |
 | [AfterimageGhostMesh.cs](Assets/FrameWork/Scripts/Component/Other/AfterimageGhostMesh.cs) | **框架** | 冲刺残影用的框架层通用网格残影(原 DashGhostSpawner,已移入 FrameWork/Component/Other 并去 Spine 耦合)。控制层只 `Init(skeletonAnimation.gameObject)`+`StartSpawn` 使用，实现细节属 framework-core 域 |
 | [GameStateEnum.cs](Assets/Scripts/Enums/GameStateEnum.cs) | 游戏 | `ControlInteractionEnum` 交互枚举 |
@@ -62,15 +71,15 @@ GameControlHandler.Instance.manager.controlForGameBase.EnabledControl(false);
 
 | 环节 | 位置 | 要点 |
 |------|------|------|
-| 移动 | `FixedUpdate → HandleForMoveUpdate` | 读 `inputActionMove`，按生物 `MSPD` 经 `MathUtil.InterpolationLerp(msp,0,100,2,5)` 映射速度；`CheckSceneBoard`(BOX 边界)拦边界；按 x 翻转 localScale |
+| 移动 | `FixedUpdate → HandleForMoveUpdate` | PC 读 `inputActionMove`，触控读 `TouchMove`，按生物 `MSPD` 经 `MathUtil.InterpolationLerp(msp,0,100,2,5)` 映射速度，按 x 翻转 localScale |
 | 移动边界 | `CheckSceneBoard` | 基地和议会各用场景预制的 `objBoard`，按当前场景实例刷新缓存。走路和突进都把候选落点转到 Board 本地空间，检查 X/Z 是否超出单位盒半边 |
 | 动画 | `PlayAnimForControlTarget` | `SpineAnimationStateEnum`(Idle/Walk)，去重避免重复切；走路动画速度 = `moveSpeedFinal*0.8`；`SetCreatureData` 换骨架后重置 `creatureAnimEnum=None`（轨道已清空，不重置则再进基地/换幻化后 Idle 被去重跳过、角色一直静止） |
 | 出场动画 | `GameControlHandler.AnimForBaseControlShow`（`WorldHandler.EnterGameForBaseScene` 且 `isAnimForBuildingShow=true` 时，读档/新游戏进基地都会触发） | 从天而降 DOMove 直接驱动 **Renderer 世界坐标**：起跳前先捕获 `Renderer.localPosition`（=`SetCreatureData` 刚注入的幻化 world_data 偏移），起跳点与 DOMove 落点都加上该偏移——否则落地后 localPosition 归零、幻化偏移整场丢失；**起跳即播 Idle**（此前要等落地后 UIBaseMain 打开经 `EnabledControl` 才播，坠落全程是静止姿势）；落地 OnComplete 播 `Effect_BodySlam_1`+`sound_hit_6` |
 | 走路声 | 移动/静止/禁用三处 | 移动 `PlayLoopSound(sound_walk_1, pitch:1.5f)`（加快脚步节奏, 1.5 倍速）；静止、禁用、打开界面均 `StopLoopSound`（幂等） |
 | 朝向 | `dashFacing` | 水平面朝向，默认进入基地朝上 `(0,0,1)`；移动时更新为最近移动方向；`EnabledControl` 切换时重置为默认朝上 |
-| 空格突进 | `HandleForDashDown`(Jump/Space) + `HandleForDashUpdate`(FixedUpdate) | 研究门控：`UnlockEnum.SpaceDash` 等级>0 才可突进，距离=等级×`dashDistancePerLevel`(默认引用 `UserUnlockBean.SPACE_DASH_DISTANCE_PER_LEVEL`=1.5，1/2/3级=1.5/3/4.5单位，研究气泡文本同引该常量保持单一真实源)，`dashDuration`(0.2s) 内**逐帧移动非瞬移**；命中 `CheckSceneBoard`/`CheckDashObstacle`(Obstacle层) 即 `EndDash` 停住不穿建筑/出界 |
+| 空格突进 | `HandleForDashDown`(Jump/Space) → `TryDash` + `HandleForDashUpdate`(FixedUpdate) | 研究门控：`UnlockEnum.SpaceDash` 等级>0 才可突进，距离=等级×`dashDistancePerLevel`(默认引用 `UserUnlockBean.SPACE_DASH_DISTANCE_PER_LEVEL`=1.5，1/2/3级=1.5/3/4.5单位，研究气泡文本同引该常量保持单一真实源)，`dashDuration`(0.2s) 内**逐帧移动非瞬移**；命中 `CheckSceneBoard`/`CheckDashObstacle`(Obstacle层) 即 `EndDash` 停住不穿建筑/出界 |
 | 突进冷却 | `HandleForDashCdUpdate`(Update) | 冷却剩余存 `_dashCdRemain`(对外只读属性 `DashCdRemain`)，起始 = `GetUnlockSpaceDashCD()`(默认3s，`UnlockEnum.SpaceDashCD` 每级-0.5s，最低1s；数值在 UserUnlockBean 的 `SPACE_DASH_CD_BASE/PER_LEVEL/MIN` 常量)，每帧递减，归零可再突进；突进期间 FixedUpdate 接管移动忽略常规 WASD |
-| 突进特效 | `ShowDashBurstEffect` + `AfterimageGhostMesh` | 起步 `Effect_BodySlam_1` 冲击(EffectBean 直构、`isDestoryPlayEnd=false` 走对象池)；**已去掉 `Effect_Smoke_1` 烟雾拖尾**。**恶魔城式残影** = 框架层 `AfterimageGhostMesh` 对 Spine `Renderer` 网格快照+材质淡出(MPB 覆盖 `_Color`、PMA 整体乘)压身后半透明虚影，`HandleForDashDown` StartSpawn / `EndDash`·`CancelDash` StopSpawn |
+| 突进特效 | `ShowDashBurstEffect` + `AfterimageGhostMesh` | 起步 `Effect_BodySlam_1` 冲击(EffectBean 直构、`isDestoryPlayEnd=false` 走对象池)；**已去掉 `Effect_Smoke_1` 烟雾拖尾**。**恶魔城式残影** = 框架层 `AfterimageGhostMesh` 对 Spine `Renderer` 网格快照+材质淡出(MPB 覆盖 `_Color`、PMA 整体乘)压身后半透明虚影，`TryDash` StartSpawn / `EndDash`·`CancelDash` StopSpawn |
 | 残影对象池 | `AfterimageGhostMesh`(框架层,基类 `AfterimageGhostBase` 管 `listActive`/`poolIdle`/`listAll`) | 残影淡出即 `Recycle` 回池复用**不销毁**(频繁突进不反复 Instantiate/Destroy)；网格每对象各持一份 `Mesh`、`CopyMesh` 原地刷新；材质共享角色 `sharedMaterials`(不克隆)。**数量按突进等级**：`StartSpawn(count,duration)`，`count=dashLevel*dashGhostCountPerLevel(3)`(1级3/3级9)，`spawnInterval=duration/count` 均匀铺满。**清理在 `EnabledControl(false)`**(打开界面/切场景经 `EnableAllControl` 都会走到)：`_dashGhost.ClearAll()`；`OnDestroy` 兜底 |
 | 交互探测 | `Update → HandleForInteraction` | 每 `0.2s`(timeMaxForInteraction) `RayUtil.OverlapToSphere` 探 `LayerInfo.Interaction`，命中显示提示气泡 |
 | 交互触发 | `HandleForUseEUp` | E 键抬起 → `GetInteractionEnum` → 按 `ControlInteractionEnum` 开 UI/调逻辑，命中有效物体播 `sound_btn_1` |
@@ -78,7 +87,16 @@ GameControlHandler.Instance.manager.controlForGameBase.EnabledControl(false);
 
 > **空格突进研究**（强化类）：解锁研究 `UnlockEnum.SpaceDash`(200600001，3级) 决定突进距离，子研究 `UnlockEnum.SpaceDashCD`(200700001，4级) 缩短 CD；运行时读取 `GameDataHandler.Instance.manager.GetUserData().GetUserUnlockData().GetUnlockSpaceDashLevel()/GetUnlockSpaceDashCD()`。研究节点/解锁配置属 **research-system** 领域。
 
-**交互枚举 → 动作映射**（`HandleForUseEUp` 内 switch）：
+### 安卓基地与普通议会
+
+- `AndroidHud.Active` 开启时才在 `UIBaseMain.OpenUI` 和 `UIDoomCouncilMain.OpenUI` 调用 `AndroidBaseControls.Bind`。运行时将原资源条、议案通过率挂到安全区，隐藏键盘提示组。基地菜单复用 ESC 的 `OpenMenu`，普通议会保留原讲台流程。
+- 摇杆使用 `AtlasForUI` 中的 `ui_border_24`、旋转四次的 `ui_next_1` 和 `ui_slider_1`，装饰关闭射线。按钮常态 `ui_border_2`、按压 `ui_border_1`，抬起或取消后清除覆盖图。空标签的热区不创建按钮框和文字，移动与交互仍独立持有触点。
+- Android Player 在 `AndroidInputSetup.OnEnable` 订阅实际的 `leftClick.performed`，仅将开始按下的 `TouchControl` 交给 `UIHandler.HandleForTouchPress`，禁用时解绑。点击反馈与气泡跟随最近按下的手指，按钮业务动作仍由原 UI 事件派发。
+- 左下 40% 宽、50% 高区域接收移动。按下定位摇杆原点，拖动扣除 15% 死区，最大行程 38 dp，斜向也限幅。每个 `AndroidTouchButton` 单独持有手指。右侧交互与突进占用固定位置，突进根据 `User_AddUnlock` 和重开界面时读取的研究等级显示。按下调用 `TryDash`，优先用当前摇杆方向，松开摇杆时按最近朝向。冷却遮罩和剩余秒数读 `DashCdRemain`。
+- `FindTouchTarget` 使用现有 0.1 半径探测，重叠时优先保留原目标，否则取最近的有效交互体。按下锁定当前显示的碰撞体，松手时 `ConfirmTouchTarget` 复核同一实例仍在范围内，再走共用 `Interact`。离开按钮、换目标、突进及输入锁定时不提交。进阶容器、同名议员等不能仅按枚举判等。
+- 失焦、后台、界面关闭、输入锁或安全区尺寸变化时 `CancelActions` 释放所有触点，`CancelTouchControl` 清空移动、交互与进行中的突进，保留冷却。恢复后需重新按下。
+
+**交互枚举 → 动作映射**（`Interact` 内 switch，PC 的 `HandleForUseEUp` 仍取首个命中）：
 
 | ControlInteractionEnum | 动作 |
 |------------------------|------|
@@ -97,6 +115,15 @@ GameControlHandler.Instance.manager.controlForGameBase.EnabledControl(false);
 **供 UI 轮询的只读状态**（按键提示组 `UIViewPressControlForGameBase` 仅 GameBase 模式每帧读取；GameFight 战斗模式不轮询——E 恒隐、无突进 CD，见 ui-framework / ui-components 域）：`IsInteractionShowing`(=交互提示物体 `controlTargetForInteraction.activeSelf`，即「当前可交互」)、`DashCdRemain`(=突进冷却剩余 `_dashCdRemain` 只读)；CD 总时长由 UI 侧实时读 `UserUnlockBean.GetUnlockSpaceDashCD()`。
 
 ## 战斗场景控制（ControlForGameFight）
+
+### 安卓横屏战斗
+
+- 安卓 Player 自动启用。编辑器仅在非 Play 时通过「游戏 → 安卓触控预览」切换，默认关闭。桌面 Player 固定走原键鼠路径。`AndroidInputSetup` 在 UI 容器实例上将点击动作设为 PassThrough，位置仍用原 UI/Point。按钮按 pointerId 持有各自触点，避免突进抢走摇杆。
+- `AndroidHud.Root` 为全屏界面添加安全区。布局使用 `Scale` 换算画布单位，屏幕位移使用 `Pixels`。UI 锁、弹窗、失焦、切后台、关界面及战斗控制关闭都会中断操作。安卓后台恢复在解锁后打开战斗菜单。
+- `AndroidFightControls` 位于手牌和按钮下方。未选卡时单指拖动镜头，从魔晶上按下则点取或扫取。选中卡后轻点部署，移动超过 10 dp 先于按满 0.2 秒则平移，先长按则用 `AndroidFightAim` 放大指尖附近九格。双指缩放 1–1.6 倍，松手不提交，复位回本关开局位置。平移、缩放与定位均复用 `ClampCameraPosition`。
+- 撤下先点活着且占格的防守者，再确认撤下并休整。确认时重新核对实体、战斗数据和格子。返回依次关闭详情、总览、选择，最后打开原系统菜单。阵容和长按不改战斗速度。
+
+### 桌面键鼠
 
 | 输入 | 处理 | 行为 |
 |------|------|------|

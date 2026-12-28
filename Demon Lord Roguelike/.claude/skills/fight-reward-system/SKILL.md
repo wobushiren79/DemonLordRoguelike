@@ -151,7 +151,10 @@ InitRewardList(conquerInfo, testData)   // 各 InitData* 入口最终都收口�
   - 宝箱落地动画链路：`RewardSelectBoxComponent.InitData` 只做数据初始化（图标/数量/藏道具藏箱子）→ `SetPrewarmActive(true)` 预热显隐 → `PlayShowAnim(delay)` 恢复 `speed=1` 播 Show（时长运行时从 Animator 读 `timeBoxShowAnim`）→ 播完放落地音 `sound_hit_6`。
   - **宝箱布局与镜头FOV自适应**：宝箱沿 X 轴居中排开，间距 `ScenePrefabForRewardSelect.SpacingBox=2.5`；宝箱>=6 个时默认镜头 FOV(60) 装不下两侧宝箱（只能看到一半），`InitRewardBox` 生成宝箱后调 `CameraHandler.RefreshRewardSelectCameraFov(halfWidth)` 按几何关系（横向半宽=间距×(n-1)/2+`PaddingBoxHalfWidth=1.0`，tan(hFov/2)=半宽/相机到箱排 z 距离≈6，tan(hFov/2)=tan(vFov/2)×aspect）放大垂直 FOV，只在默认不够装时才放大（遮罩盖住期间完成，玩家不可见）。
   - **首箱保底自动开**：`await PlayAllBoxShowAnim()` 全部落地完成后 `await AutoOpenFirstRewardBox()`——Idle 检查通过才 `await firstBox.OpenBox()` 等开箱动画播完（道具升起落定），随后 `GrantRewardItemToBackpack` 入账并展示道具详情；**不自增 `selectNum`**（保底赠送不占选择次数）。**UI 全程保持隐藏直到首箱开完才 `SetActive(true)` 显示**（此期间点击/跳过被 `activeSelf` 检查屏蔽），玩家在剩余宝箱按 `selectNumMax` 选择。**`isAutoOpenFirstBox=false`（挑战100勇士 3箱3抽）时跳过整个 AutoOpenFirstRewardBox**——无首箱保底、落地动画播完直接显示 UI 全手动开箱，且可开数=总箱数（不套用征服 `selectNumMax=Min(...,Count-1)` 的 -1 钳制，该钳制在 `GameFightLogicConquer` 内只对征服生效）。
-- 点击宝箱 `OnClickForSelectBox`：射线检测命中宝箱 → `scenePrefab.OpenRewardBox` 返回状态：
+- **宝箱输入**分为两条路径。两者均在领奖 UI 显示后生效。
+  - 桌面默认由 `InputActionUIEnum.Click` 调用无参 `OnClickForSelectBox()`，使用 `RayUtil.RayToScreenPointForMousePosition`。
+  - 安卓及开启触控预览的编辑器在 `Awake` 用 `AndroidHud.Button` 创建透明的 `RewardTouch`，放在现有 UI 后面。此时跳过 `InputActionUIEnum.Click` 分支，避免重复开箱。`AndroidTouchButton` 绑定单个触点并处理输入锁与中断。抬手仍命中该触摸层且整个手势离按下点的最大距离不超过 `Screen.height / 36f` 时，按抬手坐标调用 `RayUtil.RayToScreenPoint`。跳过按钮、对话框和遮罩优先处理输入。
+- 两条路径共用 `OnClickForSelectBox(Vector2? touch)`。收起旧详情后向 `LayerInfo.Other` 层投射射线，命中宝箱后由 `scenePrefab.OpenRewardBox` 返回状态。
   - `0` 没有次数 → Toast 提示
   - `1` 打开宝箱 → `GrantRewardItemToBackpack(userData, itemData)` 入账 + `selectNum++` + 展示道具详情
 - **入账统一入口 `GrantRewardItemToBackpack`**（2026-10-08 起，首箱保底与手动开箱共用）：`AddBackpackItem(itemData)` 后若入账道具是幻化药（`GetItemType()==ItemTypeEnum.TransformPotion`），附赠 1 瓶幻原药——走 id 版本 `AddBackpackItem((long)ItemIdEnum.RestorePotion, 1)`（可堆叠合并进既有道具堆，上限 num_max=99）+ Toast 61025「额外获得幻原药×1」；幻原药消耗对应走 `RemoveBackpackItem(itemData, 1)` 递减重载（item-system）。

@@ -93,6 +93,7 @@ public partial class UIGameConversation : BaseUIComponent
     /// <param name="actionForEnd">点击结束回调</param>
     public void SetDataForStory(GameObject creatureObj, StoryTalkInfoBean talkData, Action actionForEnd)
     {
+        string content = GetControlHint(talkData);
         if (talkData.IsNarration())
         {
             //旁白：双立绘入口与贿赂全隐藏，名字置空，直接以配置文本起打字机
@@ -104,7 +105,7 @@ public partial class UIGameConversation : BaseUIComponent
             ui_Gift.gameObject.SetActive(false);
             ui_IconContent.SetData(null, PopupEnum.CreatureCardDetails);
             SetName("");
-            SetContent(talkData.content_language);
+            SetContent(content);
             return;
         }
         //NPC模式：复用现有立绘/静态头像/名字/打字机管线，仅强制隐藏贿赂入口
@@ -115,8 +116,27 @@ public partial class UIGameConversation : BaseUIComponent
             actionForEnd?.Invoke();
             return;
         }
-        SetData(creatureObj, new CreatureBean(npcInfo), talkData.content_language, actionForEnd);
+        SetData(creatureObj, new CreatureBean(npcInfo), content, actionForEnd);
         ui_Gift.gameObject.SetActive(false);
+    }
+
+    /// <summary>只替换涉及操作方式的手机提示，沿用原剧情步骤、角色、打字机及完成记录。</summary>
+    private static string GetControlHint(StoryTalkInfoBean talk)
+    {
+        if (!AndroidHud.Active)
+            return talk.content_language;
+        return talk.content switch
+        {
+            1003 => AndroidHud.T("我乃监视之塔，可管理魔物大军。拖动左下角摇杆靠近我，再点右下角的交互按钮。",
+                "I am the Watchtower. Use the left stick to approach me and tap Interact to manage your army."),
+            2003 => AndroidHud.T("点选下方的魔物，再点空格部署。按住棋盘可精确选格，松手放置。左右滑动手牌，长按查看详情。",
+                "Tap a card, then an empty tile. Hold the board to aim and release to deploy. Swipe through cards or hold one for details."),
+            2005 => AndroidHud.T("想调整部署，先点右下角的撤下，再点场上的魔物。确认后，魔物将进入休整。",
+                "Tap Remove, then a defender. Confirm to withdraw it and start its rest."),
+            3001 => AndroidHud.T("没有选牌或撤下魔物时，点按魔晶即可拾取。从一颗魔晶开始划过其他魔晶，就能一路收集。",
+                "Cancel any selection first. Tap a crystal to collect it, or start on one and swipe across the others."),
+            _ => talk.content_language
+        };
     }
 
     /// <summary>

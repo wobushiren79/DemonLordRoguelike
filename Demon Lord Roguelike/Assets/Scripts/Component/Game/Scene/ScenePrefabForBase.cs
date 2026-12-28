@@ -694,8 +694,8 @@ public class ScenePrefabForBase : ScenePrefabBase
             BuildingVatSetState(itemVat, 0, null);
             return;
         }
-        //进度已是秒数,水色按归一化(0~1)Lerp
-        BuildingVatSetState(itemVat, 3, creatureData, itemAscendDetails.GetProgressNormalized());
+        // 领取前魔物仍是原稀有度，满进度水色取托管记录中的目标值。
+        BuildingVatSetState(itemVat, 3, creatureData, itemAscendDetails.GetProgressNormalized(), itemAscendDetails.targetRarity);
     }
 
     /// <summary>
@@ -749,13 +749,13 @@ public class ScenePrefabForBase : ScenePrefabBase
     /// 设置容器的状态
     /// </summary>
     /// <param name="state">0关闭未设置生物 1打开未设置生物 2打开设置了生物 3关闭开始加强</param>
-    public void BuildingVatSetState(Transform targetVat, int state, CreatureBean creatureData, float progress = 0)
+    public void BuildingVatSetState(Transform targetVat, int state, CreatureBean creatureData, float progress = 0, int targetRarity = 0)
     {
         Animator vatAnim = targetVat.GetComponent<Animator>();
         Transform tfWater = targetVat.Find("Water");
         MeshRenderer renderWater = targetVat.Find("Water/Water").GetComponent<MeshRenderer>();
         Transform tfCreature = targetVat.Find("CreatureObj");
-        SkeletonAnimation skeletonAnimation = tfCreature.GetComponentInChildren<SkeletonAnimation>();
+        SkeletonAnimation skeletonAnimation = tfCreature.GetComponentInChildren<SkeletonAnimation>(true);
         switch (state)
         {
             case 0:
@@ -791,12 +791,18 @@ public class ScenePrefabForBase : ScenePrefabBase
                 if (progress != -1)
                 {
                     Color water = Color.Lerp(vatColorStart, vatColorEnd, progress);
+                    if (progress >= 1f && targetRarity > 0)
+                    {
+                        water = new VatAscendPalette(RarityInfoCfg.GetItemData(targetRarity)).main;
+                        water.a = vatColorEnd.a;
+                    }
                     renderWater.material.SetColor("_Color", water);
                 }
                 //进阶中:显示进度条并按归一化进度刷新填充量与分段配色
                 BuildingVatSetProgress(targetVat, true, progress);
                 break;
         }
+        VatCreatureFit.Apply(tfCreature, skeletonAnimation, renderWater, state == 2 || state == 3 ? creatureData : null);
     }
 
     /// <summary>
@@ -825,90 +831,16 @@ public class ScenePrefabForBase : ScenePrefabBase
         renderProgress.material.SetColor("_FillColor", ColorUtil.GetProgressColor(progressClamp));
     }
 
-    /// <summary>
-    /// 开始添加
-    /// </summary>
-    public void BuildingVatAnimForStart(Transform targetVat, CreatureBean creatureData, List<CreatureBean> listMaterialCreatureData, Action actionForComplete)
+    /// <summary>开启进阶注水。水位、入水顺序和合盖共用界面的演出时间轴。</summary>
+    public void BuildingVatPrepareStart(Transform targetVat)
     {
-        //加水 加生物
-        float animTimeWater = 3f;
-        float animTimeAddCreature = 2;
-        float timeAnimJump = 0.75f;
-        //打开舱门
-        Animator vatAnim = targetVat.GetComponent<Animator>();
-        vatAnim.SetInteger("State", 1);
-
-        Transform tfCreature = targetVat.Find("CreatureObj");
-        tfCreature.gameObject.SetActive(true);
-
-        Transform tfWater = targetVat.Find("Water");
-        tfWater.gameObject.SetActive(true);
-        MeshRenderer renderWater = targetVat.Find("Water/Water").GetComponent<MeshRenderer>();
-        renderWater.material.SetFloat("_WaterLevel", -1);
-        renderWater.material.SetColor("_Color", vatColorStart);
-        //随水位一起显示进阶进度条,起始进度0(后续由被动tick刷新)
-        BuildingVatSetProgress(targetVat, true, 0);
-        //水位上升动画
-        renderWater.material.DOFloat(1, "_WaterLevel", animTimeWater).OnComplete(() =>
-        {
-            actionForComplete?.Invoke();
-        });
-        //水位上升音效:长音效按水位动画时长截断播放,末段0.5s线性淡出收尾
-        AudioHandler.Instance.PlaySoundTimedFade(AudioEnum.sound_water_1, animTimeWater, animTimeWater - 0.5f, -1f);
-        //生物添加完毕之后关闭盖子
-        DOVirtual.DelayedCall(animTimeAddCreature, () =>
-        {
-            vatAnim.SetInteger("State", 0);
-            AudioHandler.Instance.PlaySound(AudioEnum.sound_door_2);
-        });
-        //材料生物生成
-        if (!listMaterialCreatureData.IsNull())
-        {
-            for (int i = 0; i < listMaterialCreatureData.Count; i++)
-            {
-                var itemCreatureData = listMaterialCreatureData[i];
-                var targetCreatureObj = Instantiate(gameObject, objVatMaterialCreature);
-                targetCreatureObj.SetActive(false);
-                //按序号0.13s级联错开+微抖动:保证各素材落水间隔>0.1s(避开同音效防抖,每只落水声都能播),且最多10只时最后一只也在盖盖(2s)前落水
-                float delayShowTime = i * 0.13f + UnityEngine.Random.Range(0f, 0.02f);
-                DOVirtual.DelayedCall(delayShowTime, () =>
-                {
-                    //设置生物样子      
-                    SkeletonAnimation skeletonAnimation = targetCreatureObj.GetComponentInChildren<SkeletonAnimation>();
-                    CreatureHandler.Instance.SetCreatureData(skeletonAnimation, itemCreatureData, isNeedEquip: false, isNeedWeapon: false);
-                    targetCreatureObj.SetActive(true);
-                    //设置生物位置
-                    float randomX = UnityEngine.Random.Range(0, 2) == 0 ? -1f : 1f;
-                    float randomY = UnityEngine.Random.Range(1f, 1.5f);
-                    Vector3 startPosition = tfCreature.position + new Vector3(randomX, randomY, 0);
-                    targetCreatureObj.transform.position = startPosition;
-                    targetCreatureObj.transform.localScale = Vector3.one * 0.8f;
-                    targetCreatureObj.transform.eulerAngles = new Vector3(0, 0, UnityEngine.Random.Range(0, 360));
-                    Sequence itemJumAnim = DOTween.Sequence();
-
-                    Color startColor = Color.white;
-                    Color endColor = new Color(1, 1, 1, 0);
-                    var colorAnim = DOTween
-                    .To(() => startColor, x => startColor = x, endColor, timeAnimJump / 2f)
-                    .SetDelay(timeAnimJump / 2f)
-                    .OnUpdate(() =>
-                    {
-                        // 在每帧更新时执行的操作
-                        skeletonAnimation.skeleton.SetColor(startColor);
-                    });
-                    itemJumAnim.Append(targetCreatureObj.transform.DOJump(tfCreature.position + new Vector3(0, 0.5f, 0), 1.75f, 1, timeAnimJump));
-                    itemJumAnim.Join(targetCreatureObj.transform.DOScale(Vector3.one * 0.2f, timeAnimJump));
-                    itemJumAnim.Join(targetCreatureObj.transform.DORotate(new Vector3(0, 0, 360), timeAnimJump, RotateMode.WorldAxisAdd));
-                    itemJumAnim.OnComplete(() =>
-                    {
-                        //落水瞬间播水声(每只素材各播一次)
-                        AudioHandler.Instance.PlaySound(AudioEnum.sound_water_3);
-                        targetCreatureObj.gameObject.SetActive(false);
-                        Destroy(targetCreatureObj);
-                    });
-                });
-            }
-        }
+        targetVat.GetComponent<Animator>().SetInteger("State", 1);
+        targetVat.Find("CreatureObj").gameObject.SetActive(true);
+        targetVat.Find("Water").gameObject.SetActive(true);
+        Material water = targetVat.Find("Water/Water").GetComponent<MeshRenderer>().material;
+        water.SetFloat("_WaterLevel", -1f);
+        water.SetColor("_Color", vatColorStart);
+        BuildingVatSetProgress(targetVat, true, 0f);
     }
     
     /// <summary>

@@ -4,6 +4,7 @@ description: 游戏启动器开发：LauncherGame/LauncherTest、游戏初始化
 tools: Read, Write, Edit, Glob, Grep, Bash
 watched_files:
   - Assets/Scripts/Game/Launcher/
+  - Assets/Scripts/Component/Game/Control/AndroidInputSetup.cs
   - Assets/Scripts/Common/GameCommonInfo.cs
   - Assets/Scripts/Common/PathInfo.cs
   - Assets/Scripts/Common/ProjectConfigInfo.cs
@@ -21,6 +22,10 @@ watched_files:
 - **LauncherTest** - 测试启动器
 
 ### 启动流程
+
+安卓真机在 `BaseLauncher.Launch` 允许左右横屏，跳过桌面 Mod 扫描与桌面分辨率初始化，默认语言由 `LanguageCfg` 读取设备语言。启动后 `AndroidInputSetup.Install` 在 UI 容器上接入多指点击和画布 Expand 模式。编辑器「游戏 → 安卓触控预览」只切换输入、提示和布局，保留编辑器启动流程。以下 Mod 初始化顺序适用于桌面与编辑器。
+
+安卓 Player 在 `AndroidInputSetup.OnEnable` 订阅当前 UI 模块的 `leftClick.performed`，只在手指按下时将触点交给 `UIHandler` 做点击反馈与气泡定位。`OnDisable` 对称退订。`OnDestroy` 仅释放本实例创建的动作和引用，保留共享输入资产与 PC 输入流程。
 
 ```
 1. 初始化框架层 Handler（自动创建 Manager）

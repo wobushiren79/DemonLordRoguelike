@@ -1,6 +1,7 @@
 ﻿
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using Unity.Cinemachine;
 using DG.Tweening;
 using UnityEngine;
@@ -51,6 +52,7 @@ public partial class UICreatureVat : BaseUIComponent
     //长按魔晶加速的支付音最小间隔:长按回调每0.1秒触发一次,取 0.15 秒≈隔一次响一次(约每0.2秒一声);直接取 0.2 会因整帧累加的抖动退化成每 0.3 秒
     protected const float AddProgressLongPressSoundInterval = 0.15f;
 
+    /// <summary>缓存原卡片布局和词条模板，绑定长按加速。</summary>
     public override void Awake()
     {
         base.Awake();
@@ -71,9 +73,11 @@ public partial class UICreatureVat : BaseUIComponent
             ui_UIViewCreatureVatAscendBuffItem.gameObject.SetActive(false);
     }
 
+    /// <summary>预热进阶音效，打开原有容器界面。</summary>
     public override void OpenUI()
     {
         base.OpenUI();
+        VatAscendSound.Preload();
 
         this.RegisterEvent<UIViewCreatureCardItem>(EventsInfo.UIViewCreatureCardItem_OnClickSelect, EventForCardClickSelect);
         this.RegisterEvent(EventsInfo.CreatureAscend_AddProgress, EventForRefreshVatProgress);
@@ -92,8 +96,10 @@ public partial class UICreatureVat : BaseUIComponent
         RefreshVatProgress();
     }
 
+    /// <summary>收回演出层，关闭列表并恢复基地操作。</summary>
     public override void CloseUI()
     {
+        StopVatAnimation();
         base.CloseUI();
         listTargetCreatureShow.Clear();
         listMaterialCreatureShow.Clear();
@@ -176,6 +182,7 @@ public partial class UICreatureVat : BaseUIComponent
     /// </summary>
     public void SetCurrentVat(int indexVat)
     {
+        StopVatAnimation();
         targetCreatureSelect = null;
         listMaterialCreatureSelect.Clear();
 
@@ -401,6 +408,7 @@ public partial class UICreatureVat : BaseUIComponent
     /// </summary>
     public void OnClickForStart()
     {
+        if (IsAnimating || userAscendDetails != null) return;
         if (targetCreatureSelect == null)
         {
             string hintStr = TextHandler.Instance.GetTextById(80008);
@@ -422,39 +430,8 @@ public partial class UICreatureVat : BaseUIComponent
         dialogData.content = string.Format(TextHandler.Instance.GetTextById(80010), materialCreatureName, targetCreatureSelect.creatureName);
         dialogData.actionSubmit = (view, data) =>
         {
-            //先关闭UI
-            UIHandler.Instance.ShowScreenLock();
-            gameObject.SetActive(false);
-            Action actionForAnimEnd = () =>
-            {
-                UserDataBean userData = GameDataHandler.Instance.manager.GetUserData();
-                UserAscendBean userAscend = userData.GetUserAscendData();
-
-                //开始时一次确定实际耗时和从素材继承的BUFF
-                int newRarity = GetTargetNewRarity();
-                float timeMax = GetAscendDuration();
-                BuffBean ascendBuff = BuffUtil.CreateAscendRarityBuff((RarityEnum)newRarity, listMaterialCreatureSelect);
-
-                for (int i = 0; i < listMaterialCreatureSelect.Count; i++)
-                {
-                    var itemCreatureData = listMaterialCreatureSelect[i];
-                    //脱掉所有素材生物的装备
-                    itemCreatureData.RemoveAllEquipToBackpack();
-                    //删除素材生物
-                    userData.RemoveBackpackCreature(itemCreatureData);
-                }
-                //写入进阶数据并托管目标生物(AddAscendData 内部:置Vat状态/移出所有阵容/从背包物理移除,完成或取消时归还背包)
-                userAscendDetails = userAscend.AddAscendData(currentIndexVat, targetCreatureSelect, newRarity, timeMax, ascendBuff);
-                //开始进阶保存一次(测试模拟模式由 GameDataManager 统一拦截不落盘)
-                GameDataHandler.Instance.manager.SaveUserData();
-                //解锁UI锁定
-                UIHandler.Instance.HideScreenLock();
-                gameObject.SetActive(true);
-                //刷新状态
-                RefreshVatState();
-                RefreshVatProgress();
-            };
-            scenePrefab.BuildingVatAnimForStart(targetVat, targetCreatureSelect, listMaterialCreatureSelect, actionForAnimEnd);
+            if (IsAnimating || userAscendDetails != null || targetCreatureSelect == null || listMaterialCreatureSelect.Count == 0) return;
+            PlayVatAnimation(null);
         };
         UIHandler.Instance.ShowDialogNormal(dialogData);
     }
@@ -491,7 +468,7 @@ public partial class UICreatureVat : BaseUIComponent
     /// </summary>
     public void OnClickForComplete()
     {
-        if (userAscendDetails == null || !userAscendDetails.IsComplete())
+        if (IsAnimating || userAscendDetails == null || !userAscendDetails.IsComplete())
         {
             return;
         }
@@ -510,26 +487,8 @@ public partial class UICreatureVat : BaseUIComponent
         userAscendDetails = null;
         //完成进阶保存一次(把落地后的正式数据写盘并清除临时数据;测试模拟模式由 GameDataManager 统一拦截不落盘)
         GameDataHandler.Instance.manager.SaveUserData();
-        //设置状态
-        scenePrefab.BuildingVatSetState(targetVat,0, null);
-        //进阶完成反馈:胜利音效 + 容器处按新稀有度上色的"稀有度流光"庆祝粒子 + 成功提示(state=1 绿色)
-        AudioHandler.Instance.PlaySound(AudioEnum.sound_win_1);
-        if (targetVat != null)
-        {
-            //庆祝粒子按升阶后新稀有度主色(RarityInfo.ui_board_color)上色
-            Color rarityColor = Color.white;
-            var newRarityInfo = RarityInfoCfg.GetItemData(completedRarity);
-            if (newRarityInfo != null)
-                rarityColor = ColorUtil.ParseHtmlString(newRarityInfo.ui_board_color);
-            EffectHandler.Instance.ShowCreatureAscendCompleteEffect(targetVat.position + new Vector3(0, 0.1f, 0), rarityColor);
-        }
-        UIHandler.Instance.ToastHintText(TextHandler.Instance.GetTextById(80013), 1);
-        //复位本次选择并重建目标列表,反映升阶后的新稀有度(否则列表仍是进阶前状态)
-        targetCreatureSelect = null;
-        listMaterialCreatureSelect.Clear();
-        InitCreaturekDataForTarget();
-        RefreshVatState();
-        RefreshVatProgress();
+        // 先完成结算和保存，再让舱中原角色破水出舱。中断演出不会重复发放。
+        PlayVatAnimation(targetCreature);
     }
 
     /// <summary>
@@ -602,10 +561,12 @@ public partial class UICreatureVat : BaseUIComponent
     /// </summary>
     public void EventForCardClickSelect(UIViewCreatureCardItem selectItemView)
     {
+        if (IsAnimating || userAscendDetails != null) return;
         var selectCreatureData = selectItemView.cardData.creatureData;
         //目标选择
         if (selectItemView.cardData.cardUseState == CardUseStateEnum.CreatureAscendTarget)
         {
+            StopVatAnimation();
             listMaterialCreatureSelect.Clear();
             if (selectItemView.cardData.cardState == CardStateEnum.CreatureAscendSelect)
             {
@@ -635,9 +596,11 @@ public partial class UICreatureVat : BaseUIComponent
         {
             if (selectItemView.cardData.cardState == CardStateEnum.CreatureAscendSelect)
             {
-                if (listMaterialCreatureSelect.Contains(selectCreatureData))
+                int index = listMaterialCreatureSelect.IndexOf(selectCreatureData);
+                if (index >= 0)
                 {
-                    listMaterialCreatureSelect.Remove(selectCreatureData);
+                    listMaterialCreatureSelect.RemoveAt(index);
+                    vatAnimation?.Deselect(index, selectItemView.rectTransform);
                 }
             }
             else
@@ -653,6 +616,7 @@ public partial class UICreatureVat : BaseUIComponent
                     else
                     {
                         listMaterialCreatureSelect.Add(selectCreatureData);
+                        GetVatAnimation().Select(selectItemView);
                     }
                 }
             }
@@ -662,6 +626,146 @@ public partial class UICreatureVat : BaseUIComponent
             RefreshTimeSpend();
             RefreshAscendBuffs();
         }
+    }
+    #endregion
+
+    #region 进阶演出
+    private VatAscendAnimation vatAnimation;
+    private GTaskCancel animationCancel;
+    private bool showingResult;
+
+    /// <summary>仅确认后注水和出舱期间锁定输入，选材阶段允许继续操作。</summary>
+    public bool IsAnimating { get; private set; }
+
+    /// <summary>同一次选材和注水共用副本及时间轴，避免确认时重新生成素材。</summary>
+    private VatAscendAnimation GetVatAnimation()
+    {
+        if (vatAnimation != null) return vatAnimation;
+        vatAnimation = new VatAscendAnimation(this, targetVat);
+        if (animationCancel == null) animationCancel = GTask.NewCancel(gameObject);
+        else animationCancel.Reset();
+        _ = RunVatAnimation(vatAnimation);
+        return vatAnimation;
+    }
+
+    /// <summary>锁定时沿用原有隐藏方式，光效和卡片副本独立于列表生命周期。</summary>
+    private void PlayVatAnimation(CreatureBean completed)
+    {
+        showingResult = completed != null;
+        IsAnimating = true;
+        try
+        {
+            UIHandler.Instance.ShowScreenLock();
+            var animation = GetVatAnimation();
+            gameObject.SetActive(false);
+            if (showingResult)
+            {
+                animation.BeginReveal(completed);
+            }
+            else
+            {
+                animation.BeginFill(scenePrefab, listMaterialCreatureSelect.Count);
+            }
+        }
+        catch
+        {
+            EndVatAnimation(false);
+            throw;
+        }
+    }
+
+    /// <summary>统一推进素材重排、水位与破舱。旧任务取消后不能清理新容器。</summary>
+    private async UniTaskVoid RunVatAnimation(VatAscendAnimation animation)
+    {
+        bool ended = false;
+        try
+        {
+            do
+            {
+                await GTask.WaitFrame(animationCancel);
+                if (animation != vatAnimation || targetVat == null) return;
+            }
+            while (animation.Step());
+            ended = true;
+        }
+        finally
+        {
+            if (this != null && animation == vatAnimation) EndVatAnimation(ended);
+        }
+    }
+
+    /// <summary>收尾时只执行一次原业务逻辑，异常退出也归还输入锁。</summary>
+    private void EndVatAnimation(bool ended)
+    {
+        bool locked = IsAnimating;
+        bool reveal = showingResult;
+        StopVatAnimation();
+        if (!locked || targetVat == null || scenePrefab == null) return;
+        gameObject.SetActive(true);
+        if (reveal)
+        {
+            scenePrefab.BuildingVatSetState(targetVat, 0, null);
+            targetCreatureSelect = null;
+            listMaterialCreatureSelect.Clear();
+            InitCreaturekDataForTarget();
+        }
+        else if (ended)
+        {
+            CommitVatStart();
+        }
+        else
+        {
+            scenePrefab.BuildingVatSetState(targetVat, 2, targetCreatureSelect);
+        }
+        RefreshVatState();
+        RefreshVatProgress();
+    }
+
+    /// <summary>按确认时的选择结算素材和计时，仍在水位升满后保存一次。</summary>
+    private void CommitVatStart()
+    {
+        UserDataBean userData = GameDataHandler.Instance.manager.GetUserData();
+        UserAscendBean userAscend = userData.GetUserAscendData();
+
+        //开始时一次确定实际耗时和从素材继承的BUFF
+        int newRarity = GetTargetNewRarity();
+        float timeMax = GetAscendDuration();
+        BuffBean ascendBuff = BuffUtil.CreateAscendRarityBuff((RarityEnum)newRarity, listMaterialCreatureSelect);
+
+        for (int i = 0; i < listMaterialCreatureSelect.Count; i++)
+        {
+            var itemCreatureData = listMaterialCreatureSelect[i];
+            //脱掉所有素材生物的装备
+            itemCreatureData.RemoveAllEquipToBackpack();
+            //删除素材生物
+            userData.RemoveBackpackCreature(itemCreatureData);
+        }
+        //写入进阶数据并托管目标生物(AddAscendData 内部:置Vat状态/移出所有阵容/从背包物理移除,完成或取消时归还背包)
+        userAscendDetails = userAscend.AddAscendData(currentIndexVat, targetCreatureSelect, newRarity, timeMax, ascendBuff);
+        //开始进阶保存一次(测试模拟模式由 GameDataManager 统一拦截不落盘)
+        GameDataHandler.Instance.manager.SaveUserData();
+    }
+
+    /// <summary>退出、换舱及销毁时立即清理临时副本，禁止确认回调延迟扣除素材。</summary>
+    private void StopVatAnimation()
+    {
+        var previous = vatAnimation;
+        vatAnimation = null;
+        animationCancel?.Cancel();
+        previous?.Dispose();
+        if (IsAnimating)
+        {
+            IsAnimating = false;
+            UIHandler.Instance.HideScreenLock();
+        }
+        showingResult = false;
+    }
+
+    /// <summary>界面销毁时也要回收同级演出层。</summary>
+    public override void OnDestroy()
+    {
+        StopVatAnimation();
+        base.OnDestroy();
     }
     #endregion
 

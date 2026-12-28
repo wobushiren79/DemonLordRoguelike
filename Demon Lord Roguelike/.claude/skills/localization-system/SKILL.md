@@ -75,95 +75,46 @@ LanguageEnum
 
 1. **枚举**：`LanguageEnum` 末尾追加新值（**只能追加，禁止改已有值**，展示名数组 `languageShowNames` 顺序与之绑定）。
 2. **展示名**：`LanguageBeanPartial.cs` 的 `languageShowNames` 末尾追加 `简称/该语言自称`（如 `es/Español`、`br/Português (Brasil)`）。
-3. **Steam 映射**：`LanguageCfg.GetInitialLanguage()` 补充 Steam 语言串→新枚举的映射（见上文）。
+3. **平台映射**　`LanguageCfg.GetInitialLanguage()` 同步补充安卓 `SystemLanguage` 和 Steam 语言串对应的新枚举。
 4. **Excel**：给 `excel_language` **全部工作表**加列——16 列结构的表加 `content_{lang}`，30 列结构的表加 `content_{lang}` 与 `content_1_{lang}`；元数据行（第 2 行类型 `string`、第 3 行中文描述）一并补齐。
 5. **导出**：ExcelEditorWindow 导出后自动生成 `Language_{sheet}_{lang}.txt`（导出器 `ExcelToJsonItemForLanguage` 按 `EnumExtension.GetEnumNames<LanguageEnum>()` 驱动，加完枚举即自动识别新列，无需改导出代码）。
 6. **字体**：主 UI 字体 `fusion-pixel-10px-monospaced-zh_hans SDF` 的回退链为 zh_hant→ko→ja→**latin**；`fusion-pixel-10px-monospaced-latin SDF` 已烘焙 Latin-1 + Latin Extended-A（西/葡/波/土特殊字符全覆盖），新增其他文字体系的语言时需先核对 SDF 字符表。
 
 ---
 
-## 默认语言初始化（Steam 优先）
+## 默认语言初始化
 
 ### 初始化策略
 
-新用户（无 GameConfig 存档）首次启动时按下列优先级决定语言，已有存档则保留用户保存的偏好：
+首次访问 `LanguageCfg` 时，静态构造调用 `GetInitialLanguage()` 设定默认值。`GameConfigBean.GetLanguage()` 优先返回已保存的语言，仅在字段为空时使用平台默认值。
 
-```
-1. Steam 已连上（SteamManager.Initialized == true）
-   └─ SteamApps.GetCurrentGameLanguage() 返回值
-      ├─ schinese → cn   tchinese → tw   其他含 chinese → cn
-      ├─ japanese → jp   koreana → kr
-      ├─ german → de     french → fr     russian → ru
-      ├─ spanish/latam → es   brazilian/portuguese → br
-      ├─ polish → pl     turkish → tr
-      └─ 其他（english / ...）→ en
-2. 未连上 Steam 或异常 → en
-```
+| 项目语言 | 安卓包的 `Application.systemLanguage` | PC 和编辑器的 `SteamApps.GetCurrentGameLanguage()` |
+|---|---|---|
+| cn | Chinese、ChineseSimplified | schinese、其他含 chinese 的值（tchinese 除外） |
+| tw | ChineseTraditional | tchinese |
+| en | English、其他未匹配值 | english、其他未匹配值、Steam 不可用或异常 |
+| jp | Japanese | japanese |
+| kr | Korean | koreana |
+| de | German | german |
+| fr | French | french |
+| ru | Russian | russian |
+| es | Spanish | spanish、latam |
+| br | Portuguese | brazilian、portuguese |
+| pl | Polish | polish |
+| tr | Turkish | turkish |
 
 ### 关键代码
 
-**[LanguageBeanPartial.cs](Assets/FrameWork/Scripts/Bean/MVC/LanguageBeanPartial.cs)** — 在 `LanguageCfg` 中提供 `GetInitialLanguage()` 和静态构造（映射全表：schinese→cn、tchinese→tw、含 chinese→cn、japanese→jp、koreana→kr、german→de、french→fr、russian→ru、spanish/latam→es、brazilian/portuguese→br、polish→pl、turkish→tr，其余→en）：
+[LanguageBeanPartial.cs](Assets/FrameWork/Scripts/Bean/MVC/LanguageBeanPartial.cs) 用 `#if UNITY_ANDROID && !UNITY_EDITOR` 隔离安卓包的语言检测。安卓分支直接读取设备语言。PC 与编辑器在 `#else` 中保留 Steam 检测，切换构建目标到 Android 时编辑器仍走原分支。
 
 ```csharp
-public partial class LanguageCfg
+static LanguageCfg()
 {
-    static LanguageCfg()
-    {
-        // 覆盖自动生成文件中的 currentLanguage = ""
-        currentLanguage = GetInitialLanguage();
-    }
-
-    public static string GetInitialLanguage()
-    {
-        try
-        {
-            if (SteamManager.Initialized)
-            {
-                string steamLanguage = SteamApps.GetCurrentGameLanguage();
-                if (!string.IsNullOrEmpty(steamLanguage))
-                {
-                    if (steamLanguage.Equals("schinese", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.cn.GetEnumName();
-                    if (steamLanguage.Equals("tchinese", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.tw.GetEnumName();
-                    if (steamLanguage.IndexOf("chinese", StringComparison.OrdinalIgnoreCase) >= 0)
-                        return LanguageEnum.cn.GetEnumName();
-                    if (steamLanguage.Equals("japanese", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.jp.GetEnumName();
-                    if (steamLanguage.Equals("koreana", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.kr.GetEnumName();
-                    if (steamLanguage.Equals("german", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.de.GetEnumName();
-                    if (steamLanguage.Equals("french", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.fr.GetEnumName();
-                    if (steamLanguage.Equals("russian", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.ru.GetEnumName();
-                    if (steamLanguage.Equals("spanish", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.es.GetEnumName();
-                    if (steamLanguage.Equals("latam", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.es.GetEnumName();
-                    if (steamLanguage.Equals("brazilian", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.br.GetEnumName();
-                    if (steamLanguage.Equals("portuguese", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.br.GetEnumName();
-                    if (steamLanguage.Equals("polish", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.pl.GetEnumName();
-                    if (steamLanguage.Equals("turkish", StringComparison.OrdinalIgnoreCase))
-                        return LanguageEnum.tr.GetEnumName();
-                    return LanguageEnum.en.GetEnumName();
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            LogUtil.LogError($"读取 Steam 语言失败，回退到默认语言 en：{ex.Message}");
-        }
-        return LanguageEnum.en.GetEnumName();
-    }
+    currentLanguage = GetInitialLanguage();
 }
 ```
 
-**[GameConfigBean.cs](Assets/FrameWork/Scripts/Bean/GameConfigBean.cs)** — `language` 默认空串，`GetLanguage()` 空串时回落到 Steam 检测：
+[GameConfigBean.cs](Assets/FrameWork/Scripts/Bean/GameConfigBean.cs) 的 `language` 默认空串，`GetLanguage()` 空串时回落到平台检测。
 
 ```csharp
 //语言（留空时由 LanguageCfg.GetInitialLanguage 判定）
@@ -185,7 +136,7 @@ BaseLauncher.Start()
       ├─ Load() 成功 → 用户保存的 language（"cn" / "en"）
       └─ Load() == null → new GameConfigBean() → language = ""
    └─ gameConfig.GetLanguage()
-      └─ language 为空时 → LanguageCfg.GetInitialLanguage()（Steam → cn/en, 否则 cn）
+      └─ language 为空时 → LanguageCfg.GetInitialLanguage()（安卓包读设备语言，PC 和编辑器读 Steam）
    └─ ChangeLanguageEnum(language)
       └─ LanguageCfg.ChangeLanguageData(language)
          └─ currentLanguage = language
@@ -195,8 +146,8 @@ BaseLauncher.Start()
 
 1. **`LanguageBean.cs` 是自动生成文件**：`public static string currentLanguage = "";` 不能直接改，必须通过 `LanguageBeanPartial.cs` 的静态构造覆盖。
 2. **静态构造时机**：静态构造在首次访问 `LanguageCfg` 任意成员时触发，由 C# 运行时保证在字段初始化器之后执行——所以 `""` 会被 `GetInitialLanguage()` 的结果覆盖。
-3. **Steam 未初始化的窗口**：若 `LanguageCfg` 比 `SteamHandler.Awake()` 更早被访问，`SteamManager.Initialized` 为 false，会回退到 cn，符合"未连上 Steam"的预期。
-4. **`GameConfigBean.language` 不再硬编码 `"cn"`**：旧存档中字面值为空串的会触发 Steam 检测，已显式存了 `cn`/`en` 的不变。
+3. 安卓包不能先查询 `SteamManager.Initialized` 再回退到设备语言。运行时该属性可触发管理器创建，进而执行 Steam 启动检查并请求退出。
+4. 旧存档中的空语言字段仍走平台判定，已显式保存的语言不变。
 
 ---
 
@@ -624,7 +575,7 @@ string text = TextHandler.Instance.GetTextByIdNoBreakingSpace("BuffInfo", 10001)
 | 功能 | 文件路径 |
 |------|----------|
 | 多语言数据Bean（自动生成） | `Assets/FrameWork/Scripts/Bean/MVC/LanguageBean.cs` |
-| 多语言Bean手写扩展（含 Steam 默认语言判定） | `Assets/FrameWork/Scripts/Bean/MVC/LanguageBeanPartial.cs` |
+| 多语言Bean手写扩展（安卓设备语言与 Steam 默认语言判定） | `Assets/FrameWork/Scripts/Bean/MVC/LanguageBeanPartial.cs` |
 | UI文本Bean | `Assets/FrameWork/Scripts/Bean/MVC/UITextBean.cs` |
 | 游戏配置（含 language 字段、`GetLanguage()` 空串回退） | `Assets/FrameWork/Scripts/Bean/GameConfigBean.cs` |
 | 语言枚举 | `Assets/FrameWork/Scripts/Enums/BaseGameEnum.cs` |

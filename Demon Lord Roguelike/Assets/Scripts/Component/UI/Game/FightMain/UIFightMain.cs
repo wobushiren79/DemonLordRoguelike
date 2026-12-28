@@ -9,15 +9,27 @@ public partial class UIFightMain : BaseUIComponent
     //所有生成的卡片
     public List<UIViewCreatureCardItemForFight> listCreatureCard = new List<UIViewCreatureCardItemForFight>();
 
-    //上次排布使用的卡片数量与 CardContent 宽度缓存：两者都未变化时目标位置与上次一致，直接跳过重排
-    //(魔晶到账/刷怪等会经 UIHandler.RefreshUI 周期性刷新 UIFightMain，重排把坐标写回原位会打断鼠标悬停时的避让散开)
-    protected int lastLayoutCardCount = -1;
-    protected float lastLayoutCardContentWidth = -1f;
+    private CreatureCardHand cardHand;
+    private AndroidFightControls touchControls;
 
+    /// <summary>
+    /// 以原有底部轴心高度为基准，按容器实际宽度排布战斗手牌。
+    /// </summary>
     public override void Awake()
     {
         base.Awake();
         ui_UIViewCreatureCardItemForFight.gameObject.SetActive(false);
+        cardHand = new CreatureCardHand(ui_CardContent, ui_UIViewCreatureCardItemForFight, listCreatureCard, -80f, AndroidHud.Active);
+        if (AndroidHud.Active)
+        {
+            var safeRoot = AndroidHud.Root(transform);
+            var hand = safeRoot.gameObject.AddComponent<AndroidFightHand>();
+            hand.Init(this);
+            var surface = AndroidHud.Panel(safeRoot, "Battlefield", Color.clear, true);
+            surface.transform.SetAsFirstSibling();
+            touchControls = surface.gameObject.AddComponent<AndroidFightControls>();
+            touchControls.Init(this, safeRoot, hand);
+        }
     }
 
     public override void RefreshUI(bool isOpenInit = false)
@@ -82,6 +94,8 @@ public partial class UIFightMain : BaseUIComponent
         base.OnInputActionForStarted(inputType, callback);
         if (inputType == InputActionUIEnum.ESC)
         {
+            if (touchControls != null && touchControls.Back())
+                return;
             //有选择(待放置卡片/删除生物模式)时 ESC 仅取消选择，不打开系统界面；再次按 ESC 才调出系统界面
             GameFightLogic gameFightLogic = GameHandler.Instance.manager.GetGameLogic<GameFightLogic>();
             if (gameFightLogic != null && gameFightLogic.HasSelectData())
@@ -106,18 +120,20 @@ public partial class UIFightMain : BaseUIComponent
     /// </summary>
     public void InitData()
     {
+        if (touchControls != null)
+            touchControls.BeginBattle();
         var gameFightLogic = GameHandler.Instance.manager.GetGameLogic<GameFightLogic>();
         var listCreatureData = gameFightLogic.fightData.dlDefenseCreatureData.List;
 
         //按键提示组切换为战斗模式(WASD移动镜头/F1 2倍速/F2 加快进攻节奏/Space 0倍速)
-        if (ui_UIViewPressControlForGameBase != null)
+        if (!AndroidHud.Active && ui_UIViewPressControlForGameBase != null)
             ui_UIViewPressControlForGameBase.SetShowMode(UIViewPressControlForGameBase.ShowModeEnum.GameFight);
         //初始所有卡片
         SetCreatureCardList(listCreatureData);
         //初始进攻进度
         ui_UIViewFightMainAttCreateProgress.SetProgress(0);
         //设置删除生物按钮的按键提示(快捷键 C，与 ControlForGameFight 中的删除模式开关一致)
-        if (ui_UIViewPressButton_Remove != null)
+        if (!AndroidHud.Active && ui_UIViewPressButton_Remove != null)
             ui_UIViewPressButton_Remove.SetData(KeyCode.C);
         //刷新一次UI
         RefreshUIData();
@@ -203,7 +219,7 @@ public partial class UIFightMain : BaseUIComponent
         }
         ui_UIViewFightMainAttCreateProgress.SetQuickButtonShow(isShowQuick);
         //同步 F2(加快进攻节奏)按键提示显隐,与Quick按钮同门控
-        if (ui_UIViewPressControlForGameBase != null)
+        if (!AndroidHud.Active && ui_UIViewPressControlForGameBase != null)
             ui_UIViewPressControlForGameBase.SetQuickKeyShow(isShowQuick);
     }
 
@@ -227,7 +243,7 @@ public partial class UIFightMain : BaseUIComponent
         if (isShowSpeed2)
             ui_UIViewFightMainAttCreateProgress.RefreshSpeed2State();
         //同步 F1(2倍速)按键提示显隐,与2倍速按钮同门控
-        if (ui_UIViewPressControlForGameBase != null)
+        if (!AndroidHud.Active && ui_UIViewPressControlForGameBase != null)
             ui_UIViewPressControlForGameBase.SetSpeed2KeyShow(isShowSpeed2);
     }
 
@@ -251,7 +267,7 @@ public partial class UIFightMain : BaseUIComponent
         if (isShowSpeed0)
             ui_UIViewFightMainAttCreateProgress.RefreshSpeed0State();
         //同步 Space(0倍速)按键提示显隐,与0速按钮同门控
-        if (ui_UIViewPressControlForGameBase != null)
+        if (!AndroidHud.Active && ui_UIViewPressControlForGameBase != null)
             ui_UIViewPressControlForGameBase.SetSpeed0KeyShow(isShowSpeed0);
     }
 
@@ -270,7 +286,7 @@ public partial class UIFightMain : BaseUIComponent
     {
         //先清空一下卡片
         ClearCardList();
-        if (listCreatureData.IsNull())
+        if (listCreatureData == null)
         {
             LogUtil.LogError($"初始化卡片列表失败，卡片数据为null");
             return;
@@ -283,20 +299,24 @@ public partial class UIFightMain : BaseUIComponent
             })
             .ToList();
 
+        cardHand.Measure(listCreatureData.Count, true);
         for (int i = 0; i < listCreatureData.Count; i++)
-        {
-            var itemData = listCreatureData[i];
-            var itemCardObj = Instantiate(ui_CardContent.gameObject, ui_UIViewCreatureCardItemForFight.gameObject);
-            var itemCardView = itemCardObj.GetComponent<UIViewCreatureCardItemForFight>();
-            var posTarget = GetCardItemPos(i, listCreatureData.Count);
-            //设置数据
-            itemCardView.SetData(itemData, CardUseStateEnum.Fight, posTarget);
-
-            listCreatureCard.Add(itemCardView);
-        }
-
-        //展示卡片创建动画(统一由下方弹入带回弹，与 UILineupManager 一致)
+            CreateHandCard(listCreatureData[i], i);
+        cardHand.Arrange();
         ShowCardCreateAnim();
+    }
+
+    /// <summary>
+    /// 先确定可见性，折叠牌在首次展开前不加载生物骨骼。
+    /// </summary>
+    private UIViewCreatureCardItemForFight CreateHandCard(CreatureBean creatureData, int index)
+    {
+        var obj = Instantiate(ui_CardContent.gameObject, ui_UIViewCreatureCardItemForFight.gameObject);
+        var card = obj.GetComponent<UIViewCreatureCardItemForFight>();
+        card.SetHandFolded(cardHand.IsFolded(index));
+        card.SetData(creatureData, CardUseStateEnum.Fight, index);
+        listCreatureCard.Add(card);
+        return card;
     }
 
     /// <summary>
@@ -319,14 +339,9 @@ public partial class UIFightMain : BaseUIComponent
             }
         }
 
-        //实例化单张卡片(位置先给0，随后统一重排)
-        var itemCardObj = Instantiate(ui_CardContent.gameObject, ui_UIViewCreatureCardItemForFight.gameObject);
-        var itemCardView = itemCardObj.GetComponent<UIViewCreatureCardItemForFight>();
-        itemCardView.SetData(creatureData, CardUseStateEnum.Fight, Vector2.zero);
-        listCreatureCard.Add(itemCardView);
-
-        //数量变化后重新计算所有卡片位置
-        RefreshCardListPos();
+        cardHand.Measure(listCreatureCard.Count + 1);
+        var itemCardView = CreateHandCard(creatureData, listCreatureCard.Count);
+        cardHand.Arrange();
 
         //新卡片单独播放创建动画(由下方弹入带回弹，与首次加载一致)
         itemCardView.AnimForCreateShow(0);
@@ -349,35 +364,12 @@ public partial class UIFightMain : BaseUIComponent
     }
 
     /// <summary>
-    /// 重新计算并应用所有卡片的布局位置(卡片数量或 CardContent 宽度变化后才会真正重排)。
-    /// <para>周期性 UI 刷新(魔晶到账/刷怪)传入的布局输入未变化时直接跳过：重排会无条件把卡片坐标写回原位，
-    /// 导致鼠标悬停散开的其它卡片被强行归位(应只在指针移开/切换悬停卡时才归位)。</para>
+    /// 仅在卡数、容器或模板尺寸变化时重排，避免周期性 UI 刷新打断悬停。
     /// </summary>
     public void RefreshCardListPos()
     {
-        int count = listCreatureCard.Count;
-        float contentWidth = ui_CardContent.rect.width;
-        //数量和容器宽度都没变化时目标位置与上次一致，无需重排
-        if (count == lastLayoutCardCount && Mathf.Approximately(contentWidth, lastLayoutCardContentWidth))
-            return;
-        lastLayoutCardCount = count;
-        lastLayoutCardContentWidth = contentWidth;
-
-        //记录悬停中的卡片：重排写坐标会覆盖避让偏移，重排结束后需要它重新广播避让恢复散开
-        UIViewCreatureCardItemForFight hoverCard = null;
-        for (int i = 0; i < count; i++)
-        {
-            var itemView = listCreatureCard[i];
-            if (itemView == null)
-                continue;
-            if (itemView.IsPointerHovered)
-                hoverCard = itemView;
-            var posTarget = GetCardItemPos(i, count);
-            itemView.RefreshCardPos(posTarget, i);
-        }
-        //真正重排时若仍有卡片被悬停(如窗口拉伸/新增卡片)：重新广播避让，其它卡片按新位置重算散开偏移
-        if (hoverCard != null)
-            hoverCard.TriggerEventForSelectKeep();
+        if (cardHand != null && cardHand.Measure(listCreatureCard.Count))
+            cardHand.Arrange();
     }
 
     /// <summary>
@@ -433,31 +425,6 @@ public partial class UIFightMain : BaseUIComponent
     #endregion
 
     /// <summary>
-    /// 获取卡片原始位置
-    /// </summary>
-    /// <param name="currentIndex"></param>
-    /// <param name="maxIndex"></param>
-    /// <returns></returns>
-    public Vector2 GetCardItemPos(int currentIndex, int maxIndex)
-    {
-        float cardW = ui_UIViewCreatureCardItemForFight.sizeDelta.x + 10;
-        float cardH = ui_UIViewCreatureCardItemForFight.sizeDelta.y;
-        //可用宽度直接取预制里CardContent的运行时实际宽度(锚点拉伸后的rect.width)，排布范围在预制体上调节即可
-        float screenWidth = ui_CardContent.rect.width - cardW;
-
-        //如果超出了屏幕
-        if ((cardW * maxIndex) > screenWidth)
-        {
-            //算出超出的宽度 每个卡片都减去这个宽度
-            float ovrW = (cardW * maxIndex) - screenWidth;
-            cardW = cardW - (ovrW / maxIndex);
-        }
-
-        float posOffset = cardW * currentIndex - (cardW * maxIndex / 2) + (cardW / 2);
-        return new Vector2(posOffset, -80);
-    }
-
-    /// <summary>
     /// 清空卡片
     /// </summary>
     public void ClearCardList()
@@ -470,9 +437,7 @@ public partial class UIFightMain : BaseUIComponent
             DestroyImmediate(itemCard.gameObject);
         }
         listCreatureCard.Clear();
-        //卡片清空后布局缓存失效，下次排布必须重新计算
-        lastLayoutCardCount = -1;
-        lastLayoutCardContentWidth = -1f;
+        cardHand.Measure(0, true);
     }
 
     #region 快捷按键
@@ -510,6 +475,11 @@ public partial class UIFightMain : BaseUIComponent
     #region 点击按钮
     public void OnClickForRemoveCreature()
     {
+        if (touchControls != null)
+        {
+            touchControls.ToggleRemove();
+            return;
+        }
         var gameFightLogic = GameHandler.Instance.manager.GetGameLogic<GameFightLogic>();
         gameFightLogic.SelectCreatureDestroy();
     }
@@ -522,7 +492,9 @@ public partial class UIFightMain : BaseUIComponent
     /// <param name="targetData"></param>
     public void EventForGameFightLogicSelectCard(UIViewCreatureCardItem targetView)
     {
-        
+        // 快捷键始终对应原阵容序号，被选中的折叠牌需要展开以显示选中框。
+        if (targetView != null && targetView.Hand == cardHand)
+            cardHand.RevealSelection(targetView.cardData.originalSibling);
     }
 
     /// <summary>
@@ -555,7 +527,7 @@ public partial class UIFightMain : BaseUIComponent
     /// </summary>
     public void EventForCardPointerEnter(UIViewCreatureCardItem targetView)
     {
-
+        cardHand.Enter(targetView);
     }
 
     /// <summary>
@@ -563,7 +535,7 @@ public partial class UIFightMain : BaseUIComponent
     /// </summary>
     public void EventForCardPointerExit(UIViewCreatureCardItem targetView)
     {
-
+        cardHand.Exit(targetView);
     }
 
     /// <summary>

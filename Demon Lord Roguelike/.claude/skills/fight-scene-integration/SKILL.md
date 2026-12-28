@@ -70,6 +70,17 @@ watched_files:
   - Assets/LoadResources/Fbx/Building/Palace/Building_Palace_Emerald_Atlas/EmeraldPalace_BattleStoneFloor.asset
   - Assets/FrameWork/Scripts/Component/Other/PlanarReflection.cs
   - Assets/LoadResources/Prefabs/Town/Building_Town_CenterSquare_1.prefab
+  - Assets/LoadResources/Prefabs/Town/Building_Town_CenterSquare_Editable_1.prefab
+  - Assets/LoadResources/Prefabs/Town/Building_Town_CenterSquare_Optimized_1.prefab
+  - Assets/LoadResources/Fbx/Building/Town/TownCenterSquare_Architecture.asset
+  - Assets/LoadResources/Fbx/Building/Town/TownCenterSquare_Streets.asset
+  - Assets/LoadResources/Fbx/Building/Town/TownCenterSquare_Shadows.asset
+  - Assets/LoadResources/Fbx/Building/Town/TownCenterSquare_AdventurerProps.asset
+  - Assets/LoadResources/Textures/Building/Town/town_center_square_prop_palette_1.asset
+  - Assets/LoadResources/Textures/Building/Town/town_center_square_window_mask_1.asset
+  - Assets/Settings/TownCenterSquareBattle.asset
+  - Assets/Settings/TownCenterSquarePanorama.asset
+  - Assets/Scenes/TownCenterSquare.unity
   - Assets/LoadResources/Fbx/Building/Town/TownCenterSquare_CombinedMeshes.asset
   - Assets/LoadResources/Materials/Building/TownCenterSquare/
   - Assets/LoadResources/Prefabs/Town/Building_Town_CastleMarketSquare_1.prefab
@@ -210,13 +221,13 @@ watched_files:
 
 ## 城镇中心广场 BOSS 场地
 
-- `FightScene` ID `100001`，Addressables 地址 `Assets/LoadResources/FightScene/FightScene_TownCenterSquare_1.prefab`。包装层内嵌 `Building_Town_CenterSquare_1`，局部位置为 `(5.5, -0.033, 9.25)`、等比缩放 `0.70`，保留源 prefab 根的 `+90° X` FBX 轴转换。前庭两侧花坛在各自局部 X 方向对称向外移 `1.90` 米，桥、喷泉、城门沿广场中轴布置。 战斗预制体内，广场侧的 `Bridge Pier Left 2`、`Bridge Pier Right 2` 柱高减半（源模型局部 Z 缩放 `0.5`），对应的 `Bridge Lantern*` 子物体关闭，给近端棋盘留出视线。
-- 道路透明度 `0.26`，使用 `Skybox_2`、旋转 `-15,0,0`、环境光 `#9AA7BA` 与线性雾 `#ACBBCB`（26–95）。镜头使用默认移动范围，景深为 `Bokeh/240/12`。
-- 广场 Blender 源工程及 FBX 已移除白色线条和菱形地饰，保留喷泉外围的环形铺装。两侧长椅在源工程和正式建筑预制体中位于局部 X=`±9.0`，与花坛灌木分开。
-- 预览场景和战斗包装层共用的建筑预制体已移除 `Distant Woodland/Layered hills beyond the town`，Blender 源工程和 FBX 同步移除对应网格。其余建筑继续使用共享的 `Mat_Building_Town_CenterSquare_StoneAtlas_1`。
-- 广场共用建筑预制体按塔楼、房屋、花坛等现有节点，将 519 个石材图集 MeshRenderer 离线合并成 54 个单子网格。网格资产为 `Assets/LoadResources/Fbx/Building/Town/TownCenterSquare_CombinedMeshes.asset`。启用的 MeshRenderer 在独立预览中由 549 个降至 84 个，在正式战斗中由 539 个降至 80 个。源节点、MeshFilter 和原 MeshRenderer 留作后续重烘，原 MeshRenderer 已停用。修改源几何后，按相同节点分组重烘，使用组节点的 worldToLocalMatrix 乘源渲染器的 localToWorldMatrix，核对顶点数和索引数。桥灯在自身子树内单独合并，让战斗版的停用覆盖继续生效。桥柱与花坛的合并网格也保留在各自节点下，以继承缩放和位置覆盖。
-- 旧水流、飞溅、静态涟漪和河面反光网格（`Falling water and droplets`、`Water ripples`、`Canal reflections`）已从源模型移除。循环喷泉粒子挂在 Unity 正式建筑预制体上。河道和两层喷泉继续使用 `FrameWork/URP/WaterSimple`，河道保留较慢的青绿微波，喷泉更亮、波速更快；两套材质分别控制水色、岸边软融和倒影强度。
-- 预览场景和战斗包装层共用的建筑预制体中，三个水面均在 Water 层。仅 `Canal water` 启用 `PlanarReflection`，`waterRenderer` 指向本节点的 MeshRenderer，`useRendererBoundsTop` 让镜面高度随实例取水面包围盒顶面。河道倒影跟随 Cinemachine 更新后的主相机，纹理高度 192，静止时每秒最多刷新 12 次，出视野时跳过。镜像相机用 `URP-Performant-Renderer`，排除 Water、UI 和 Road 层。喷泉 `Lower pool` 与 `Upper pool` 的 `PlanarReflection` 均已停用，水面使用 `WaterSimple` 的环境反射和高光，喷泉粒子继续播放。独立预览使用带 MainCamera 标签的 `Town Square Camera`。
+- `FightScene` ID `100001` 沿用 `FightScene` 组中的 `Assets/LoadResources/FightScene/FightScene_TownCenterSquare_1.prefab`，GUID 为 `14fb7348b4577e8409dd2970bcdeadf3`。战斗根以单位变换嵌套 `Assets/LoadResources/Prefabs/Town/Building_Town_CenterSquare_Optimized_1.prefab`，根位置由 `WorldHandler` 按路数调整。喷泉中心在 `(5.5, -0.047, 10.65)`，西侧公会和东侧补给摊沿街摆放，罗盘 `Wayfinder Compass` 在战斗中关闭。
+- `FightScene` 第 100001 条用 `TFF_Skybox_Sunset_01A.mat`、旋转 `0,0,0`、环境光 `#64749D`、线性雾 `#D79B91`（15.8–51）。保留道路透明度 `0.26`、默认镜头范围和 `Bokeh/240/12`。包装下的 `Town Twilight` 全局 Volume 仅叠加泛光、色彩调整、暗角和色调映射，优先级 10，使用 `Assets/Settings/TownCenterSquareBattle.asset`。战斗景深由游戏相机与配表控制。
+- 正式展示场景 `Assets/Scenes/TownCenterSquare.unity` 共用优化版建筑，单独启用罗盘和 `Town Square Camera`，使用 `Assets/Settings/TownCenterSquarePanorama.asset` 的高斯景深。不要把展示相机或展示 Volume 带入战斗。
+- `Building_Town_CenterSquare_Editable_1.prefab` 保留完整可编辑布局与 130 个可见网格渲染器，依赖原始 `Building_Town_CenterSquare_1.prefab` 和 `TownCenterSquare_CombinedMeshes.asset`，不引用战斗包装。基础建筑继续使用原 FBX 和 Blender 源工程，新增 18 件道具的独立源模型为仓库根 `资源/建筑/Building_Town_CenterSquare_AdventurerProps_1.glb`。
+- 优化网格在 `Assets/LoadResources/Fbx/Building/Town/`，`TownCenterSquare_Architecture.asset` 和 `TownCenterSquare_Streets.asset` 按材质、街区合并并筛去采样视角不可见的建筑面，`TownCenterSquare_Shadows.asset` 存储按主光方向筛选的投影面，`TownCenterSquare_AdventurerProps.asset` 供独立道具使用。战斗中保留 44 个可见网格渲染器、15 个 ShadowsOnly 渲染器、11 盏灯和 27 个喷泉粒子系统。改动建筑、镜头范围或主光方向需以可编辑版重做受影响网格，核对正面、倒影和投影。仅修改可编辑版不会更新战斗。
+- 三个水面均在 Water 层，使用 `FrameWork/URP/WaterSimple`。仅 `Canal water` 启用 `PlanarReflection`，引用自身 MeshRenderer，取水面包围盒顶面。镜像纹理高 192，静止时上限每秒 12 次，视锥外跳过。`URP-Performant-Renderer` 镜像相机的遮罩排除 Water、UI、Road 和 WaterReflectionDetail，远街细节及喷泉粒子仅在主画面可见。两层喷泉水面使用环境反射。
+- 1920×1080、Ultra 编辑模式，六路开场用正式配置、棋盘和后处理实测 262 次 Draw Calls、238 批，模拟镜像刷新为 287 次、263 批。未计角色、战斗 UI 和技能特效。
 - 城镇中心广场是世界 1 征服难度 1 的固定决战场地，也是难度 2–10 的候选场地。各档场地池见[征服模式](../conquer-system/SKILL.md)。新生成场地时等概率抽取并冻结，已有传送门沿用有效的 `bossFightSceneId`。
 - 手动验收时，在 `TestScene` 的 `Launcher` 选「战斗场景测试 → 普通模式」及 `[100001] 城镇中心广场_BOSS`，以 6 路、长度 10 检查棋盘、落子、刷怪和镜头边界。在同一画质和机位记录静止及拖镜头时的 Batches，检查桥边倒影是否贴合水面，以及喷泉水波、高光与粒子是否照常显示。河道可见并刷新时，Frame Debugger 应只有河道的镜像相机。征服 BOSS 测试按对应难度的场地池抽取。
 

@@ -37,6 +37,7 @@ UICreatureManager(升级按钮) → GameHandler.StartCreatureSacrifice
 
 ### 献祭逻辑
 - **CreatureSacrificeLogic** (BaseGameLogic) - 献祭流程、掷骰、`SettleSacrificeData` 结算(仅失败时立即落盘,成功只改内存)、`OnSacrificeAnimEnd` 动画后表现收尾、祭坛动画。**失败在动画前即结算落盘防退出规避；成功落盘延后到加点确认后的 `SaveAndEndGame`**
+- **点击加速**。确认后选择界面已关闭，由 `PlaySacrificeAnimation` 临时监听 `InputActionUIEnum.Click`。首次有效点击让本次献祭剩余动画以 6 倍速播完，连点不叠加。仅主序列正常完成时调用一次 `OnSacrificeAnimEnd`，清场中断时注销输入并复位特效与镜头。
 - 成功/失败事件：`CreatureSacrifice_SacrificeSuccess`(→`EventForSacrificeSuccess`，Toast textId 61007、`state=1`) / `CreatureSacrifice_SacrificeFail`(→`EventForSacrificeFail`，Toast textId 61008、`state=0`)
 - ⚠️ **`UIHandler.ToastHintText(content, state)` 的 state 约定**：`0`=失败(红色 `ui_other_3` 图标)，`1`=成功(绿色 `ui_other_6` 图标)，默认 `0`。正向反馈传 `1`、负向反馈传 `0`，别传错图标
 

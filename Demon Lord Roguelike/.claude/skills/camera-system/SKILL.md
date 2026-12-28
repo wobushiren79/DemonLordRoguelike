@@ -7,6 +7,7 @@ watched_files:
   - Assets/Scripts/Component/Handler/CameraHandler.cs
   - Assets/Scripts/Component/Manager/CameraManager.cs
   - Assets/Scripts/Component/Game/Camera/CameraDoomCouncilLimits.cs
+  - Assets/Scripts/Component/Game/Camera/CameraVatCloseUp.cs
   - Assets/Scripts/Enums/GameStateEnum.cs
 ---
 
@@ -121,6 +122,10 @@ CameraHandler.Instance.SetCustomCamera(p, e);                     // CV_Custom �
 ```
 
 > 新增一个基地子镜头：在场景预制体的 `CV_List` 下放一个命名为 `CV_Xxx` 的 `CinemachineCamera`，再在游戏层 `CameraHandler` 的「基地场景摄像头相关」region 里加一个语义方法转调 `SetCameraForBaseScene(priority, isEnable, "CV_Xxx")` 即可。
+
+### 进阶落地特写
+
+进阶落地特写由 `CameraHandler.GetVatCloseUp` 为当前 `CV_CreatureVat` 取得 `CameraVatCloseUp` 扩展。`FrameSubject` 以落地轮廓确定焦点、取景高度和混合权重，在 `Finalize` 阶段只改本帧的视场角与位置修正。保留 Follow、LookAt 和原始镜头设置，演出结束或中断时权重归零。
 
 ### 3.5 运行期聚焦/震动（魔汁机滴嘴特写范式）
 

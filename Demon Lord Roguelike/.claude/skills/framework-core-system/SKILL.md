@@ -439,6 +439,8 @@ public class BaseUIComponent : BaseUIInit
 
 ### 框架层通用 UI 组件（`Assets/FrameWork/Scripts/Component/UI/`）
 
+安卓 Player 的 UI 容器在点击动作按下时向 `UIHandler.HandleForTouchPress` 传入 Input System 的 `TouchControl`。框架统一派发点击反馈，并将最近按下的触点坐标通过 `TouchPosition` 提供给 `PopupShowView.InitPosition`，使第二指打开气泡时位置不受摇杆影响。按钮动作仍由 EventSystem 处理。桌面与编辑器保留原光标和点击检测。
+
 框架层另有一批开箱即用的通用 UI 组件（ScrollGrid、SelectView、ProgressView、DialogView、PopupShowView、ToastView 等，完整清单见 ui-components agent）。近期新增：
 
 - **UIHoverCardView** - 小丑牌(Balatro)风格通用悬停组件：鼠标进入弹起放大(OutBack)+上抬，卡面内移动时朝光标方向 3D 倾斜(欠阻尼弹簧驱动，快速划过甩动、松手回摆)，悬停静止期间叠加双轴错相持续摆动(`idleSwayAngle`/`idleSwayFrequency`，0=关闭)，移出还原；大列表性能设计：不调基类Awake(不反射链接/不注册按钮)、输入注册重写为空、父Canvas缓存；支持 `SetHoverSuppressed(bool)` 被其他动画独占变换时抑制、`RefreshOriginalTransform()` 外部永久改变换后重缓存(Awake+Start 自动各缓存一次)；事件沿射线接收层冒泡，可挂 item 根节点或独立子节点

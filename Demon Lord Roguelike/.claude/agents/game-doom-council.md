@@ -66,7 +66,7 @@ watched_files:
 - **DoomCouncilBean** - 终焉议会配置数据
 
 ### 议会 UI
-- **UIDoomCouncilMain** - 议会场景主界面（议会进行中替换 UIBaseMain；通过 `ui_SuccessText` 显示「当前议案通过率」，文案 UIText id `53014`，`MathUtil.GetPercentage(success_rate,2)` + `string.Format`；并挂与 UIBaseMain 同款按键提示组 `ui_UIViewPressControlForGameBase`，议会场景走同一 `ControlForGameBase`，E/Space 显隐逻辑自动生效）
+- **UIDoomCouncilMain** 在普通议会替换 `UIBaseMain`。通过率显示在 `ui_SuccessText`，沿用 UIText 53014 和 `MathUtil.GetPercentage(success_rate, 2)`。PC 保留 E 和空格提示。Android 横屏通过 `AndroidBaseControls.Bind` 复用基地摇杆、目标交互与突进按钮，把资源栏和通过率放在安全区，沿用议会自己的退出流程。两端都由 `ControlForGameBase` 处理议员和讲台交互，突进共用原有冷却、碰撞、起步特效和残影。
 - **UIDoomCouncilBill** - 终焉议会议案选择界面
 - **UIDoomCouncilVote** - 终焉议会投票界面
 - **UIDoomCouncilVoteEnd** - 终焉议会结算界面
